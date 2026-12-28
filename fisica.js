@@ -89,7 +89,7 @@ export const FASES = [
     '#G.########',
     '###########'] },
 ];
-export const LARG = 11, RAIO = .32, PASSO = 1/120, ESP = .28;
+export const LARG = 11, RAIO = .42, PASSO = 1/120, ESP = .28;
 const GRAV = 22, PULO = 8.4, VEL = 5, QUEDA = 11;
 
 export function criarMundo(n){

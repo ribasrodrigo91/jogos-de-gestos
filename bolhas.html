@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Estoura Bolhas</title>
 <style>
-  html,body{margin:0;height:100%;background:#10241f;overflow:hidden;font-family:"Chalkboard SE","Comic Sans MS",sans-serif;color:#fff6df}
+  html,body{margin:0;height:100%;background:#0c0a28;overflow:hidden;font-family:"Chalkboard SE","Comic Sans MS",sans-serif;color:#fff1e8}
   canvas{position:fixed;inset:0;width:100%;height:100%}
   video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
-  #capa{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px;background:#10241f}
+  #capa{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px;background:#0c0a28}
   #capa[hidden]{display:none}
   h1{font-size:clamp(44px,9vw,110px);margin:0;line-height:1}
   p{font-size:clamp(18px,2.2vw,26px);margin:0;max-width:30em;line-height:1.45}
-  button{font:inherit;font-size:32px;font-weight:bold;padding:14px 44px;border:0;border-radius:18px;background:#ffc93c;color:#10241f;cursor:pointer}
-  button:hover{background:#ffd76b} button:disabled{opacity:.6;cursor:default}
-  button:focus-visible{outline:4px solid #fff6df;outline-offset:4px}
-  #erro{color:#ffb4a2}
+  button{font:inherit;font-size:32px;font-weight:bold;padding:14px 44px;border:0;border-radius:18px;background:#ffec27;color:#0c0a28;cursor:pointer}
+  button:hover{background:#fff1e8} button:disabled{opacity:.6;cursor:default}
+  button:focus-visible{outline:4px solid #fff1e8;outline-offset:4px}
+  #erro{color:#ff77a8}
 </style>
 <link rel="stylesheet" href="comum.css">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
@@ -28,15 +28,15 @@
 <div id="capa">
   <h1>Estoura Bolhas</h1>
   <p>Fiquem lado a lado, a um passo e meio da tela. Estourem as bolhas com as mãos e fujam dos cactos!</p>
-  <div id="nomes"></div>
   <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
   <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
-  <p><a href="./" style="color:#ffc93c">Bolinha Maluca</a> · <a href="comilanca.html" style="color:#ffc93c">Comilança</a></p>
+  <p><a href="./" style="color:#ffec27">Bolinha Maluca</a> · <a href="comilanca.html" style="color:#ffec27">Comilança</a></p>
 </div>
 <script type="module">
-import { NOMES } from './comum.js';
+import { NOMES, pixelao, texto, foto, fotografar } from './comum.js';
 import { FilesetResolver, HandLandmarker } from './vendor/vision_bundle.mjs';
+import { Rostos } from './rosto.js';
 
 // ---------- ajustes fáceis ----------
 const DURACAO = 60;                    // segundos por partida
@@ -44,34 +44,32 @@ const PODER_EM = 15;                   // bolhas para carregar o superpoder
 const PREMIOS = ['🦖','🚀','⚽','🍉','🐙','🦁','🍕','🚗','🐸','🍓'];
 // ------------------------------------
 
-const CORES = ['#3fa7ff', '#ff8b2b'], CREME = '#fff6df', AMARELO = '#ffc93c';
-const FONTE = '"Chalkboard SE","Comic Sans MS",sans-serif';
+const CORES = ['#29adff', '#ffa300'], CREME = '#fff1e8', AMARELO = '#ffec27';
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 const video = document.getElementById('v'), capa = document.getElementById('capa');
 const botao = document.getElementById('ir'), erro = document.getElementById('erro');
-let W = 0, H = 0, U = 0;
+let W = 0, H = 0, U = 0, K = 1;
 function medir(){
-  const d = Math.min(devicePixelRatio || 1, 1.5);
   W = innerWidth; H = innerHeight; U = Math.min(W / 1.6, H);
-  cv.width = W * d; cv.height = H * d; g.setTransform(d,0,0,d,0,0);
+  K = pixelao(H); cv.width = Math.round(W / K); cv.height = Math.round(H / K); g.setTransform(1/K,0,0,1/K,0,0);
 }
 addEventListener('resize', medir); medir();
 
-let detector, audio, maos = [], ultimoFrame = -1;
+let detector, rostos, audio, maos = [], ultimoFrame = -1;
 const J = { fase:'espera', t:0, pontos:[0,0], ativos:[false,false], pronto:[0,0], bolhas:[], cacos:[], textos:[],
             poder:0, punho:[-9,-9], recorde:lerRecorde(), novoRecorde:false, spawn:0, sozinho:0, clarao:0 };
 window.jogo = { J, maos: () => maos };
 function lerRecorde(){ try { return +localStorage.getItem('bolhas-recorde') || 0 } catch { return 0 } }
 
 // ---------- som ----------
-function som(f1, f2, dur = .12, tipo = 'sine', vol = .18, atraso = 0){
+function som(f1, f2, dur = .12, tipo = 'square', vol = .06, atraso = 0){
   if (!audio) return;
   const t = audio.currentTime + atraso, o = audio.createOscillator(), a = audio.createGain();
   o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
   a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + dur);
   o.connect(a).connect(audio.destination); o.start(t); o.stop(t + dur);
 }
-const melodia = ns => ns.forEach((n, i) => som(n, n, .2, 'triangle', .2, i * .11));
+const melodia = ns => ns.forEach((n, i) => som(n, n, .16, 'square', .07, i * .11));
 
 // ---------- câmera e mãos ----------
 botao.onclick = async () => {
@@ -82,7 +80,8 @@ botao.onclick = async () => {
     const fluxo = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } });
     video.srcObject = fluxo; await video.play();
     detector ??= await criarDetector();
-    capa.hidden = true; novaEspera(); antes = performance.now(); requestAnimationFrame(quadro);
+    rostos ??= await Rostos.criar(await FilesetResolver.forVisionTasks('./vendor/wasm'));
+    capa.hidden = true; await fotografar(video, rostos, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); novaEspera(); antes = performance.now(); requestAnimationFrame(quadro);
   } catch (e) {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
@@ -142,7 +141,7 @@ const alvo = i => ({ x: W * (i ? .75 : .25), y: H * .6, r: U * .15 });
 function comecar(){
   J.ativos = J.pronto.map(p => p >= 1);
   Object.assign(J, { fase:'contagem', t:3, pontos:[0,0], bolhas:[], cacos:[], textos:[], poder:0, punho:[-9,-9], spawn:0, novoRecorde:false });
-  som(440, 440, .2, 'triangle');
+  som(440, 440, .2, 'square');
 }
 function soltar(){ // os dois lados recebem bolhas iguais, para ser justo
   const s = Math.random(), tipo = s < .08 ? 'estrela' : s < .22 ? 'cacto' : 'bolha';
@@ -158,9 +157,9 @@ function estourar(b, lado, comPoder){
   b.fim = true;
   const pts = b.tipo === 'estrela' ? 5 : b.tipo === 'cacto' ? -2 : 1;
   J.pontos[lado] = Math.max(0, J.pontos[lado] + pts);
-  J.textos.push({ x:b.x, y:b.y, s:(pts > 0 ? '+' : '−') + Math.abs(pts), cor: pts > 0 ? AMARELO : '#ff6b5e', vida:1 });
+  J.textos.push({ x:b.x, y:b.y, s:(pts > 0 ? '+' : '-') + Math.abs(pts), cor: pts > 0 ? AMARELO : '#ff004d', vida:1 });
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, v = U * (.25 + Math.random() * .4);
-    J.cacos.push({ x:b.x, y:b.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:U*.009, cor: pts > 0 ? CORES[lado] : '#5fae57', vida:1 }) }
+    J.cacos.push({ x:b.x, y:b.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:U*.009, cor: pts > 0 ? CORES[lado] : '#00e436', vida:1 }) }
   if (b.tipo === 'cacto') som(190, 70, .28, 'sawtooth', .12);
   else if (b.tipo === 'estrela') melodia([880, 1175, 1568]);
   else som(420 + Math.random()*260, 1100, .1);
@@ -189,8 +188,8 @@ function atualizar(dt, agora){
     if (n === 2) comecar(); else if (n === 1 && (J.sozinho += dt) > 7) comecar();
   } else if (J.fase === 'contagem') {
     const n = Math.ceil(J.t); J.t -= dt;
-    if (J.t <= 0) { J.fase = 'jogo'; J.t = DURACAO; som(880, 880, .4, 'triangle') }
-    else if (Math.ceil(J.t) !== n) som(440, 440, .2, 'triangle');
+    if (J.t <= 0) { J.fase = 'jogo'; J.t = DURACAO; som(880, 880, .4, 'square') }
+    else if (Math.ceil(J.t) !== n) som(440, 440, .2, 'square');
   } else if (J.fase === 'jogo') {
     J.t -= dt; J.spawn -= dt;
     if (J.spawn <= 0) { soltar(); J.spawn = .95 - .45 * (1 - J.t / DURACAO) }
@@ -214,26 +213,24 @@ function atualizar(dt, agora){
 }
 
 // ---------- desenho ----------
-function escrever(s, x, y, tam, cor = CREME, al = 'center'){
-  g.font = `bold ${tam}px ${FONTE}`; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  g.lineWidth = tam * .2; g.strokeStyle = '#10241f'; g.strokeText(s, x, y); g.fillStyle = cor; g.fillText(s, x, y);
-}
+function escrever(s, x, y, tam, cor = CREME, al = 'center', max = W * .94){ texto(g, K, s, x, y, tam, cor, al, max) }
 function circulo(x, y, r, preench, traco, lw){
   g.beginPath(); g.arc(x, y, r, 0, 6.2832);
   if (preench) { g.fillStyle = preench; g.fill() } if (traco) { g.strokeStyle = traco; g.lineWidth = lw; g.stroke() }
 }
 function emoji(s, x, y, t){ g.font = `${t}px "Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, x, y + t*.05) }
+function vencedor(quem, y){ const s = U*.22; quem.forEach((i, k) => foto(g, i, W/2 + (k - quem.length/2) * s * 1.25 + s*.125, y, s)) }
 function desenhar(){
   const e = encaixe();
   g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(video, e.x, e.y, e.w, e.h); g.restore();
-  g.fillStyle = 'rgba(16,36,31,.38)'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(12,10,40,.38)'; g.fillRect(0, 0, W, H);
   const dupla = J.ativos[0] && J.ativos[1];
   if (J.fase === 'espera' || dupla) {
-    g.setLineDash([U*.025, U*.025]); g.strokeStyle = 'rgba(255,246,223,.5)'; g.lineWidth = 4;
+    g.setLineDash([U*.025, U*.025]); g.strokeStyle = 'rgba(255,241,232,.5)'; g.lineWidth = 4;
     g.beginPath(); g.moveTo(W/2, H*.2); g.lineTo(W/2, H*.88); g.stroke(); g.setLineDash([]);
   }
   for (const b of J.bolhas) {
-    const cor = b.tipo === 'cacto' ? '#ff5a4d' : b.tipo === 'estrela' ? AMARELO : CORES[dupla ? b.lado : J.ativos[0] ? 0 : 1];
+    const cor = b.tipo === 'cacto' ? '#ff004d' : b.tipo === 'estrela' ? AMARELO : CORES[dupla ? b.lado : J.ativos[0] ? 0 : 1];
     g.globalAlpha = .35; circulo(b.x, b.y, b.r, cor); g.globalAlpha = 1; circulo(b.x, b.y, b.r, null, cor, U*.007);
     emoji(b.cara, b.x, b.y, b.r * 1.15);
     g.beginPath(); g.arc(b.x, b.y, b.r*.8, 3.6, 4.4); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = U*.008; g.lineCap = 'round'; g.stroke();
@@ -245,14 +242,14 @@ function desenhar(){
   for (const k of J.cacos) { g.globalAlpha = k.vida; circulo(k.x, k.y, k.r, k.cor) }
   for (const k of J.textos) { g.globalAlpha = Math.min(1, k.vida*2); escrever(k.s, k.x, k.y, U*.07, k.cor) }
   g.globalAlpha = 1;
-  if (J.clarao) { g.fillStyle = `rgba(255,201,60,${J.clarao*.6})`; g.fillRect(0, 0, W, H) }
+  if (J.clarao) { g.fillStyle = `rgba(255,236,39,${J.clarao*.6})`; g.fillRect(0, 0, W, H) }
 
   if (J.fase === 'espera') {
     escrever('Mão no círculo para começar', W/2, H*.13, U*.075);
     if (J.recorde) escrever('Recorde da dupla: ' + J.recorde, W/2, H*.23, U*.042, AMARELO);
     for (const i of [0,1]) {
       const a = alvo(i), ok = J.pronto[i] >= 1;
-      circulo(a.x, a.y, a.r, ok ? CORES[i] : 'rgba(16,36,31,.45)', 'rgba(255,246,223,.6)', U*.012);
+      circulo(a.x, a.y, a.r, ok ? CORES[i] : 'rgba(12,10,40,.45)', 'rgba(255,241,232,.6)', U*.012);
       g.beginPath(); g.arc(a.x, a.y, a.r, -1.5708, -1.5708 + 6.2832*J.pronto[i]); g.strokeStyle = CORES[i]; g.lineWidth = U*.028; g.stroke();
       emoji(ok ? '👍' : '✋', a.x, a.y, a.r); escrever(NOMES[i], a.x, a.y - a.r - U*.06, U*.065, CORES[i]);
     }
@@ -263,18 +260,19 @@ function desenhar(){
   } else {
     for (const i of [0,1]) if (J.ativos[i]) {
       const x = i ? W - U*.05 : U*.05, al = i ? 'right' : 'left';
-      escrever(NOMES[i], x, U*.06, U*.05, CORES[i], al); escrever(J.pontos[i], x, U*.15, U*.11, CREME, al);
+      const px = i ? W - U*.2 : U*.04, tx = i ? W - U*.24 : U*.24;
+      foto(g, i, px, U*.04, U*.16); escrever(NOMES[i], tx, U*.07, U*.045, CORES[i], al); escrever(J.pontos[i], tx, U*.155, U*.11, CREME, al);
     }
   }
   if (J.fase === 'jogo') {
-    escrever(Math.ceil(J.t), W/2, U*.08, U*.09, J.t < 10 ? '#ff6b5e' : CREME);
+    escrever(Math.ceil(J.t), W/2, U*.08, U*.09, J.t < 10 ? '#ff004d' : CREME);
     const w = Math.min(W*.4, U*.7), h = U*.032, x = (W-w)/2, y = H - U*.07, cheio = J.poder >= PODER_EM;
-    g.fillStyle = 'rgba(16,36,31,.8)'; g.beginPath(); g.roundRect(x, y, w, h, h/2); g.fill();
-    if (J.poder) { g.fillStyle = AMARELO; g.beginPath(); g.roundRect(x, y, Math.max(h, w*J.poder/PODER_EM), h, h/2); g.fill() }
+    g.fillStyle = 'rgba(12,10,40,.8)'; g.beginPath(); g.roundRect(x, y, w, h, 0); g.fill();
+    if (J.poder) { g.fillStyle = AMARELO; g.beginPath(); g.roundRect(x, y, Math.max(h, w*J.poder/PODER_EM), h, 0); g.fill() }
     escrever(cheio ? (dupla ? 'Fechem a mão juntos! ✊✊' : 'Feche a mão! ✊') : 'Superpoder', W/2, y - U*.04, cheio ? U*.07 : U*.035, cheio ? AMARELO : CREME);
   }
   if (J.fase === 'fim') {
-    const [a, b] = J.pontos;
+    const [a, b] = J.pontos; vencedor(!dupla ? [J.ativos[0] ? 0 : 1] : a === b ? [0,1] : [a > b ? 0 : 1], H*.05);
     escrever(!dupla ? 'Mandou bem!' : a === b ? 'Empate!' : `${NOMES[a > b ? 0 : 1]} ganhou!`, W/2, H*.38, U*.15, AMARELO);
     escrever(`${dupla ? 'Juntos' : 'Você'}: ${a+b} pontos`, W/2, H*.55, U*.08);
     escrever(J.novoRecorde ? 'Novo recorde! 🏆' : 'Recorde: ' + J.recorde, W/2, H*.67, U*.055);

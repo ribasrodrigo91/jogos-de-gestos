@@ -1,12 +1,29 @@
-#capa{grid-template-columns:100%;align-content:safe center;overflow:auto;box-sizing:border-box}
-#nomes{display:flex;gap:14px;justify-content:center;max-width:100%}
-#nomes input{font:inherit;font-size:22px;font-weight:bold;width:8em;min-width:0;text-align:center;padding:8px;border:0;border-radius:12px;color:#10241f;background:#3fa7ff}
-#nomes input+input{background:#ff8b2b}
-#nomes input:focus-visible{outline:4px solid #fff6df;outline-offset:3px}
-.deite{display:none;color:#ffc93c}
+@font-face{font-family:"Press Start 2P";src:url(vendor/PressStart2P.ttf);font-display:block}
+html,body,#capa,#cabine{background:#0c0a28;color:#fff1e8;font-family:"Press Start 2P",monospace}
+#c{image-rendering:pixelated}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 4px)}
+#capa{grid-template-columns:100%;align-content:safe center;overflow:auto;box-sizing:border-box;gap:26px;text-transform:uppercase}
+#capa h1{font-size:clamp(26px,5.4vw,72px);font-weight:normal;line-height:1.25;color:#ffec27;text-shadow:.07em .07em #ff004d,.14em .14em #7e2553}
+#capa p,#capa ul,#capa table{font-size:clamp(11px,1.15vw,16px);line-height:1.9;max-width:46em}
+#capa td:last-child{font-weight:normal}
+#capa button,#menu{border-radius:0;font-weight:normal;text-transform:uppercase;box-shadow:inset -4px -4px #ab5236,0 0 0 4px #fff1e8}
+#capa button{font-size:22px;padding:20px 34px;margin:6px}
+#capa button:active:not(:disabled){box-shadow:inset 4px 4px #ab5236,0 0 0 4px #fff1e8}
+#menu{font-size:10px;padding:8px 12px;box-shadow:inset -2px -2px #83769c}
+.deite{display:none;color:#ffec27}
+#cabine{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:min(5vh,36px);text-align:center;text-transform:uppercase}
+#cabine p{font-size:clamp(14px,2.6vw,32px);max-width:none;line-height:1.4} #cabine .titulo{color:#ffec27}
+#cabine .conta{min-height:2em;font-size:clamp(18px,4vw,48px)}
+.fotos{display:flex;gap:7vw} figure{margin:0}
+.fotos canvas{position:static;display:block;width:min(30vw,46vh);height:min(30vw,46vh);image-rendering:pixelated;border:6px solid #29adff}
+figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
+.fotos figure+figure canvas{border-color:#ffa300} .fotos figure+figure figcaption{color:#ffa300}
+.flash::before{content:"";position:fixed;inset:0;background:#fff;animation:flash .5s steps(5) forwards}
+@keyframes flash{to{opacity:0}}
 @media (max-width:700px) and (orientation:portrait){.deite{display:block}#capa ul{grid-template-columns:auto}}
 @media (max-height:520px){
-  #capa{gap:9px;padding:10px}
-  #capa h1{font-size:34px} #capa p,#capa ul,#capa table{font-size:14px} #capa table{border-spacing:14px 0} #capa ul{gap:4px 24px} #capa tbody{display:grid;grid-template-columns:auto auto;column-gap:26px} #capa tr{display:flex;justify-content:space-between;gap:14px} #capa td{padding:0}
-  #capa button{font-size:22px;padding:8px 34px} #nomes input{font-size:16px;padding:5px}
+  #capa{gap:8px;padding:8px} #capa h1{font-size:26px} #capa p,#capa ul,#capa table{font-size:10px;line-height:1.6}
+  #capa table{border-spacing:12px 0} #capa ul{gap:2px 22px}
+  #capa tbody{display:grid;grid-template-columns:auto auto;column-gap:24px} #capa tr{display:flex;justify-content:space-between;gap:12px} #capa td{padding:0}
+  #capa button{font-size:14px;padding:11px 24px}
 }
