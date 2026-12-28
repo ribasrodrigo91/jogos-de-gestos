@@ -1,0 +1,12 @@
+#capa{grid-template-columns:100%;align-content:safe center;overflow:auto;box-sizing:border-box}
+#nomes{display:flex;gap:14px;justify-content:center;max-width:100%}
+#nomes input{font:inherit;font-size:22px;font-weight:bold;width:8em;min-width:0;text-align:center;padding:8px;border:0;border-radius:12px;color:#10241f;background:#3fa7ff}
+#nomes input+input{background:#ff8b2b}
+#nomes input:focus-visible{outline:4px solid #fff6df;outline-offset:3px}
+.deite{display:none;color:#ffc93c}
+@media (max-width:700px) and (orientation:portrait){.deite{display:block}#capa ul{grid-template-columns:auto}}
+@media (max-height:520px){
+  #capa{gap:9px;padding:10px}
+  #capa h1{font-size:34px} #capa p,#capa ul,#capa table{font-size:14px} #capa table{border-spacing:14px 0} #capa ul{gap:4px 24px} #capa tbody{display:grid;grid-template-columns:auto auto;column-gap:26px} #capa tr{display:flex;justify-content:space-between;gap:14px} #capa td{padding:0}
+  #capa button{font-size:22px;padding:8px 34px} #nomes input{font-size:16px;padding:5px}
+}

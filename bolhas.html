@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estoura Bolhas</title>
+<style>
+  html,body{margin:0;height:100%;background:#10241f;overflow:hidden;font-family:"Chalkboard SE","Comic Sans MS",sans-serif;color:#fff6df}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+  video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
+  #capa{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px;background:#10241f}
+  #capa[hidden]{display:none}
+  h1{font-size:clamp(44px,9vw,110px);margin:0;line-height:1}
+  p{font-size:clamp(18px,2.2vw,26px);margin:0;max-width:30em;line-height:1.45}
+  button{font:inherit;font-size:32px;font-weight:bold;padding:14px 44px;border:0;border-radius:18px;background:#ffc93c;color:#10241f;cursor:pointer}
+  button:hover{background:#ffd76b} button:disabled{opacity:.6;cursor:default}
+  button:focus-visible{outline:4px solid #fff6df;outline-offset:4px}
+  #erro{color:#ffb4a2}
+</style>
+<link rel="stylesheet" href="comum.css">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estoura Bolhas">
+</head>
+<body>
+<canvas id="c"></canvas>
+<video id="v" playsinline muted></video>
+<div id="capa">
+  <h1>Estoura Bolhas</h1>
+  <p>Fiquem lado a lado, a um passo e meio da tela. Estourem as bolhas com as mãos e fujam dos cactos!</p>
+  <div id="nomes"></div>
+  <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
+  <button id="ir">Jogar</button>
+  <p id="erro" role="alert"></p>
+  <p><a href="./" style="color:#ffc93c">Bolinha Maluca</a> · <a href="comilanca.html" style="color:#ffc93c">Comilança</a></p>
+</div>
+<script type="module">
+import { NOMES } from './comum.js';
+import { FilesetResolver, HandLandmarker } from './vendor/vision_bundle.mjs';
+
+// ---------- ajustes fáceis ----------
+const DURACAO = 60;                    // segundos por partida
+const PODER_EM = 15;                   // bolhas para carregar o superpoder
+const PREMIOS = ['🦖','🚀','⚽','🍉','🐙','🦁','🍕','🚗','🐸','🍓'];
+// ------------------------------------
+
+const CORES = ['#3fa7ff', '#ff8b2b'], CREME = '#fff6df', AMARELO = '#ffc93c';
+const FONTE = '"Chalkboard SE","Comic Sans MS",sans-serif';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const video = document.getElementById('v'), capa = document.getElementById('capa');
+const botao = document.getElementById('ir'), erro = document.getElementById('erro');
+let W = 0, H = 0, U = 0;
+function medir(){
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  W = innerWidth; H = innerHeight; U = Math.min(W / 1.6, H);
+  cv.width = W * d; cv.height = H * d; g.setTransform(d,0,0,d,0,0);
+}
+addEventListener('resize', medir); medir();
+
+let detector, audio, maos = [], ultimoFrame = -1;
+const J = { fase:'espera', t:0, pontos:[0,0], ativos:[false,false], pronto:[0,0], bolhas:[], cacos:[], textos:[],
+            poder:0, punho:[-9,-9], recorde:lerRecorde(), novoRecorde:false, spawn:0, sozinho:0, clarao:0 };
+window.jogo = { J, maos: () => maos };
+function lerRecorde(){ try { return +localStorage.getItem('bolhas-recorde') || 0 } catch { return 0 } }
+
+// ---------- som ----------
+function som(f1, f2, dur = .12, tipo = 'sine', vol = .18, atraso = 0){
+  if (!audio) return;
+  const t = audio.currentTime + atraso, o = audio.createOscillator(), a = audio.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(a).connect(audio.destination); o.start(t); o.stop(t + dur);
+}
+const melodia = ns => ns.forEach((n, i) => som(n, n, .2, 'triangle', .2, i * .11));
+
+// ---------- câmera e mãos ----------
+botao.onclick = async () => {
+  botao.disabled = true; botao.textContent = 'Preparando…'; erro.textContent = '';
+  try {
+    audio ??= new AudioContext(); audio.resume();
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    const fluxo = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } });
+    video.srcObject = fluxo; await video.play();
+    detector ??= await criarDetector();
+    capa.hidden = true; novaEspera(); antes = performance.now(); requestAnimationFrame(quadro);
+  } catch (e) {
+    console.error(e);
+    video.srcObject?.getTracks().forEach(t => t.stop());
+    erro.textContent = e.name === 'NotAllowedError'
+      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema → Privacidade → Câmera) e tente de novo.'
+      : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
+      : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
+      : 'Não consegui iniciar: ' + e.message;
+    botao.disabled = false; botao.textContent = 'Tentar de novo';
+  }
+};
+async function criarDetector(){
+  const arquivos = await FilesetResolver.forVisionTasks('./vendor/wasm');
+  const opcoes = delegate => ({ baseOptions:{ modelAssetPath:'./vendor/hand_landmarker.task', delegate },
+    runningMode:'VIDEO', numHands:4, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
+  try { return await HandLandmarker.createFromOptions(arquivos, opcoes('GPU')) }
+  catch { return HandLandmarker.createFromOptions(arquivos, opcoes('CPU')) }
+}
+function encaixe(){ // vídeo cobre a tela inteira, espelhado
+  const s = Math.max(W / video.videoWidth, H / video.videoHeight), w = video.videoWidth * s, h = video.videoHeight * s;
+  return { x:(W - w) / 2, y:(H - h) / 2, w, h };
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function lerMaos(agora){
+  if (video.readyState < 2 || video.currentTime === ultimoFrame) return;
+  ultimoFrame = video.currentTime;
+  const e = encaixe(), livres = [...maos], novas = [];
+  for (const marcos of detector.detectForVideo(video, agora).landmarks) {
+    const p = marcos.map(m => ({ x: W - (e.x + m.x * e.w), y: e.y + m.y * e.h }));
+    const c = p[9], tam = Math.max(dist(p[0], p[9]), dist(p[5], p[17]));
+    const dobrados = [8,12,16,20].filter(i => dist(p[i], p[0]) < dist(p[i-2], p[0])).length;
+    livres.sort((a, b) => dist(a.c, c) - dist(b.c, c));
+    const velha = livres[0] && dist(livres[0].c, c) < U * .35 ? livres.shift() : null;
+    novas.push({ c, de: velha ? velha.c : c, p, tam, punho: dobrados >= 3, lado: J.fase === 'jogo' && velha ? velha.lado : (c.x < W/2 ? 0 : 1), visto: agora });
+  }
+  // uma mão que some por um instante continua valendo, para não piscar
+  maos = novas.concat(livres.filter(m => agora - m.visto < 150).map(m => ({ ...m, de: m.c })));
+  for (const m of maos) m.lado = dono(m.c.x);
+}
+function dono(x){
+  if (J.fase === 'jogo' && J.ativos[0] !== J.ativos[1]) return J.ativos[0] ? 0 : 1; // sozinho: tela toda
+  return x < W / 2 ? 0 : 1;
+}
+function pertoDoTraco(b, a, z){
+  const dx = z.x - a.x, dy = z.y - a.y, l = dx*dx + dy*dy;
+  const k = l ? Math.max(0, Math.min(1, ((b.x-a.x)*dx + (b.y-a.y)*dy) / l)) : 0;
+  return Math.hypot(b.x - a.x - k*dx, b.y - a.y - k*dy);
+}
+const toca = (m, b) => {
+  const r = b.r + m.tam * .4;
+  return pertoDoTraco(b, m.de, m.c) < r || (!m.punho && (dist(m.p[8], b) < b.r + m.tam*.15 || dist(m.p[12], b) < b.r + m.tam*.15));
+};
+
+// ---------- regras ----------
+function novaEspera(){ J.fase = 'espera'; J.pronto = [0,0]; J.sozinho = 0 }
+const alvo = i => ({ x: W * (i ? .75 : .25), y: H * .6, r: U * .15 });
+function comecar(){
+  J.ativos = J.pronto.map(p => p >= 1);
+  Object.assign(J, { fase:'contagem', t:3, pontos:[0,0], bolhas:[], cacos:[], textos:[], poder:0, punho:[-9,-9], spawn:0, novoRecorde:false });
+  som(440, 440, .2, 'triangle');
+}
+function soltar(){ // os dois lados recebem bolhas iguais, para ser justo
+  const s = Math.random(), tipo = s < .08 ? 'estrela' : s < .22 ? 'cacto' : 'bolha';
+  const ritmo = 1 + .7 * (1 - J.t / DURACAO), r = U * (tipo === 'estrela' ? .055 : .065 + Math.random() * .03);
+  const fx = .06 + Math.random() * .38, v = H * (.2 + Math.random() * .1) * ritmo * (tipo === 'estrela' ? 1.35 : 1);
+  const cara = tipo === 'estrela' ? '⭐' : tipo === 'cacto' ? '🌵' : PREMIOS[Math.random() * PREMIOS.length | 0], fase = Math.random() * 6;
+  for (const lado of [0,1]) {
+    const bx = W * (lado ? 1 - fx : fx);
+    J.bolhas.push({ tipo, r, v, cara, fase, lado, bx, x: bx, y: H + r });
+  }
+}
+function estourar(b, lado, comPoder){
+  b.fim = true;
+  const pts = b.tipo === 'estrela' ? 5 : b.tipo === 'cacto' ? -2 : 1;
+  J.pontos[lado] = Math.max(0, J.pontos[lado] + pts);
+  J.textos.push({ x:b.x, y:b.y, s:(pts > 0 ? '+' : '−') + Math.abs(pts), cor: pts > 0 ? AMARELO : '#ff6b5e', vida:1 });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, v = U * (.25 + Math.random() * .4);
+    J.cacos.push({ x:b.x, y:b.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:U*.009, cor: pts > 0 ? CORES[lado] : '#5fae57', vida:1 }) }
+  if (b.tipo === 'cacto') som(190, 70, .28, 'sawtooth', .12);
+  else if (b.tipo === 'estrela') melodia([880, 1175, 1568]);
+  else som(420 + Math.random()*260, 1100, .1);
+  if (pts > 0 && !comPoder && J.poder < PODER_EM && ++J.poder === PODER_EM) melodia([523, 659, 784, 1047]);
+}
+function superpoder(){
+  J.poder = 0; J.clarao = 1; som(120, 900, .5, 'square', .1);
+  for (const b of J.bolhas) if (b.tipo === 'cacto') b.fim = true;
+    else estourar(b, J.ativos[b.lado] ? b.lado : +!b.lado, true);
+}
+function terminar(){
+  J.fase = 'fim'; J.t = 7; J.bolhas = [];
+  const total = J.pontos[0] + J.pontos[1];
+  if (total > J.recorde) { J.recorde = total; J.novoRecorde = true; try { localStorage.setItem('bolhas-recorde', total) } catch {} }
+  melodia([523, 659, 784, 1047, 784, 1047]);
+}
+function atualizar(dt, agora){
+  if (J.fase === 'espera') {
+    for (const i of [0,1]) {
+      if (J.pronto[i] >= 1) continue;
+      const a = alvo(i), dentro = maos.some(m => m.lado === i && dist(m.c, a) < a.r * 1.2);
+      J.pronto[i] = Math.max(0, J.pronto[i] + (dentro ? dt / 1.2 : -dt));
+      if (J.pronto[i] >= 1) { J.pronto[i] = 1; melodia([659, 880]) }
+    }
+    const n = J.pronto.filter(p => p >= 1).length;
+    if (n === 2) comecar(); else if (n === 1 && (J.sozinho += dt) > 7) comecar();
+  } else if (J.fase === 'contagem') {
+    const n = Math.ceil(J.t); J.t -= dt;
+    if (J.t <= 0) { J.fase = 'jogo'; J.t = DURACAO; som(880, 880, .4, 'triangle') }
+    else if (Math.ceil(J.t) !== n) som(440, 440, .2, 'triangle');
+  } else if (J.fase === 'jogo') {
+    J.t -= dt; J.spawn -= dt;
+    if (J.spawn <= 0) { soltar(); J.spawn = .95 - .45 * (1 - J.t / DURACAO) }
+    for (const b of J.bolhas) {
+      b.y -= b.v * dt; b.x = b.bx + Math.sin(agora / 700 + b.fase) * U * .02;
+      if (b.y < -b.r) b.fim = true;
+      const m = !b.fim && maos.find(m => (b.lado === m.lado || J.ativos[0] !== J.ativos[1]) && toca(m, b));
+      if (m) estourar(b, m.lado, false);
+    }
+    if (J.poder >= PODER_EM) {
+      for (const m of maos) if (m.punho) J.punho[m.lado] = agora;
+      if ([0,1].every(i => !J.ativos[i] || agora - J.punho[i] < 500)) superpoder();
+    } else J.punho = [-9999,-9999];
+    J.bolhas = J.bolhas.filter(b => !b.fim);
+    if (J.t <= 0) terminar();
+  } else if ((J.t -= dt) <= 0) novaEspera();
+  J.clarao = Math.max(0, J.clarao - dt * 2);
+  for (const k of J.cacos) { k.x += k.vx*dt; k.y += k.vy*dt; k.vy += U*dt; k.vida -= dt*1.6 }
+  for (const k of J.textos) { k.y -= U*.15*dt; k.vida -= dt }
+  J.cacos = J.cacos.filter(k => k.vida > 0); J.textos = J.textos.filter(k => k.vida > 0);
+}
+
+// ---------- desenho ----------
+function escrever(s, x, y, tam, cor = CREME, al = 'center'){
+  g.font = `bold ${tam}px ${FONTE}`; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = tam * .2; g.strokeStyle = '#10241f'; g.strokeText(s, x, y); g.fillStyle = cor; g.fillText(s, x, y);
+}
+function circulo(x, y, r, preench, traco, lw){
+  g.beginPath(); g.arc(x, y, r, 0, 6.2832);
+  if (preench) { g.fillStyle = preench; g.fill() } if (traco) { g.strokeStyle = traco; g.lineWidth = lw; g.stroke() }
+}
+function emoji(s, x, y, t){ g.font = `${t}px "Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, x, y + t*.05) }
+function desenhar(){
+  const e = encaixe();
+  g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(video, e.x, e.y, e.w, e.h); g.restore();
+  g.fillStyle = 'rgba(16,36,31,.38)'; g.fillRect(0, 0, W, H);
+  const dupla = J.ativos[0] && J.ativos[1];
+  if (J.fase === 'espera' || dupla) {
+    g.setLineDash([U*.025, U*.025]); g.strokeStyle = 'rgba(255,246,223,.5)'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(W/2, H*.2); g.lineTo(W/2, H*.88); g.stroke(); g.setLineDash([]);
+  }
+  for (const b of J.bolhas) {
+    const cor = b.tipo === 'cacto' ? '#ff5a4d' : b.tipo === 'estrela' ? AMARELO : CORES[dupla ? b.lado : J.ativos[0] ? 0 : 1];
+    g.globalAlpha = .35; circulo(b.x, b.y, b.r, cor); g.globalAlpha = 1; circulo(b.x, b.y, b.r, null, cor, U*.007);
+    emoji(b.cara, b.x, b.y, b.r * 1.15);
+    g.beginPath(); g.arc(b.x, b.y, b.r*.8, 3.6, 4.4); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = U*.008; g.lineCap = 'round'; g.stroke();
+  }
+  for (const m of maos) {
+    circulo(m.c.x, m.c.y, m.tam * (m.punho ? .45 : .6), null, CORES[m.lado], U*.012);
+    if (m.punho) circulo(m.c.x, m.c.y, m.tam*.2, CORES[m.lado]);
+  }
+  for (const k of J.cacos) { g.globalAlpha = k.vida; circulo(k.x, k.y, k.r, k.cor) }
+  for (const k of J.textos) { g.globalAlpha = Math.min(1, k.vida*2); escrever(k.s, k.x, k.y, U*.07, k.cor) }
+  g.globalAlpha = 1;
+  if (J.clarao) { g.fillStyle = `rgba(255,201,60,${J.clarao*.6})`; g.fillRect(0, 0, W, H) }
+
+  if (J.fase === 'espera') {
+    escrever('Mão no círculo para começar', W/2, H*.13, U*.075);
+    if (J.recorde) escrever('Recorde da dupla: ' + J.recorde, W/2, H*.23, U*.042, AMARELO);
+    for (const i of [0,1]) {
+      const a = alvo(i), ok = J.pronto[i] >= 1;
+      circulo(a.x, a.y, a.r, ok ? CORES[i] : 'rgba(16,36,31,.45)', 'rgba(255,246,223,.6)', U*.012);
+      g.beginPath(); g.arc(a.x, a.y, a.r, -1.5708, -1.5708 + 6.2832*J.pronto[i]); g.strokeStyle = CORES[i]; g.lineWidth = U*.028; g.stroke();
+      emoji(ok ? '👍' : '✋', a.x, a.y, a.r); escrever(NOMES[i], a.x, a.y - a.r - U*.06, U*.065, CORES[i]);
+    }
+    if (J.sozinho) escrever(`Começa sozinho em ${Math.ceil(7 - J.sozinho)}…`, W/2, H*.92, U*.045);
+  } else if (J.fase === 'contagem') {
+    escrever(Math.ceil(J.t), W/2, H*.45, U*.35, AMARELO);
+    escrever('Estourem as bolhas. Cuidado com o 🌵!', W/2, H*.75, U*.055);
+  } else {
+    for (const i of [0,1]) if (J.ativos[i]) {
+      const x = i ? W - U*.05 : U*.05, al = i ? 'right' : 'left';
+      escrever(NOMES[i], x, U*.06, U*.05, CORES[i], al); escrever(J.pontos[i], x, U*.15, U*.11, CREME, al);
+    }
+  }
+  if (J.fase === 'jogo') {
+    escrever(Math.ceil(J.t), W/2, U*.08, U*.09, J.t < 10 ? '#ff6b5e' : CREME);
+    const w = Math.min(W*.4, U*.7), h = U*.032, x = (W-w)/2, y = H - U*.07, cheio = J.poder >= PODER_EM;
+    g.fillStyle = 'rgba(16,36,31,.8)'; g.beginPath(); g.roundRect(x, y, w, h, h/2); g.fill();
+    if (J.poder) { g.fillStyle = AMARELO; g.beginPath(); g.roundRect(x, y, Math.max(h, w*J.poder/PODER_EM), h, h/2); g.fill() }
+    escrever(cheio ? (dupla ? 'Fechem a mão juntos! ✊✊' : 'Feche a mão! ✊') : 'Superpoder', W/2, y - U*.04, cheio ? U*.07 : U*.035, cheio ? AMARELO : CREME);
+  }
+  if (J.fase === 'fim') {
+    const [a, b] = J.pontos;
+    escrever(!dupla ? 'Mandou bem!' : a === b ? 'Empate!' : `${NOMES[a > b ? 0 : 1]} ganhou!`, W/2, H*.38, U*.15, AMARELO);
+    escrever(`${dupla ? 'Juntos' : 'Você'}: ${a+b} pontos`, W/2, H*.55, U*.08);
+    escrever(J.novoRecorde ? 'Novo recorde! 🏆' : 'Recorde: ' + J.recorde, W/2, H*.67, U*.055);
+  }
+}
+let antes = 0;
+function quadro(agora){
+  const dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
+  lerMaos(agora); atualizar(Math.max(0, dt), agora); desenhar(); requestAnimationFrame(quadro);
+}
+</script>
+</body>
+</html>
