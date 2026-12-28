@@ -16,7 +16,7 @@ Nada daqui está pronto. O que já dá para jogar está no `README.md`.
 
 - Os dois jogadores do mesmo lado, avançando por fases da cidade: rua, metrô, mercado, telhado.
 - Ondas de adversários com pouca vida, um chefe por fase, objetos para pegar e comida que devolve vida.
-- Aproveita os golpes de `luta.js`, o vestiário e as vozes. Precisa de regras novas: mais de dois lutadores e andar para o fundo da tela.
+- Aproveita os golpes de `luta.js`, o vestiário e os gritos. Precisa de regras novas: mais de dois lutadores e andar para o fundo da tela.
 - Continua sem violência adulta: quem perde fica tonto e some.
 
 ## 3. Melhorias pequenas

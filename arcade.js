@@ -1,10 +1,8 @@
 // Base da Luta e da Moto: tela pixelada, câmera, foto, gestos, painel e efeitos de tela.
-import { pixelao, texto, fotografar, ROSTOS } from './comum.js';
+import { pixelao, texto, icones, fotografar, ROSTOS } from './comum.js';
 import { Gestos } from './gestos.js';
-import { ligarSom, botoesSom, FX, VOZES } from './sons.js';
+import { ligarSom, botoesSom, FX } from './sons.js';
 import { preparar, etapas, etapa, carregou } from './carrega.js';
-import { gravarVozes } from './voz.js';
-import { NOMES } from './comum.js';
 export const CORES = ['#29adff', '#ffa300'], CREME = '#fff1e8', AMARELO = '#ffec27', FUNDO = '#0c0a28', VERMELHO = '#ff004d', VERDE = '#00e436';
 const $ = id => document.getElementById(id), video = $('v'), cv = $('c');
 export const g = cv.getContext('2d');
@@ -13,7 +11,7 @@ const aoMudar = [];
 function medir(){ W = innerWidth; H = innerHeight; U = Math.min(W / 1.6, H); K = pixelao(H); cv.width = Math.round(W / K); cv.height = Math.round(H / K); g.setTransform(1/K,0,0,1/K,0,0); aoMudar.forEach(f => f()) }
 addEventListener('resize', medir); medir();
 export const escrever = (s, x, y, tam, cor = CREME, al = 'center', max = W * .94) => texto(g, K, s, x, y, tam, cor, al, max);
-export function emoji(s, x, y, t){ g.font = `${t}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, x, y + t*.05) }
+export const emoji = (s, x, y, t) => icones(g, s, x, y, t);
 export const caixa = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h) };
 
 function encaixe(){ const s = Math.max(W / video.videoWidth, H / video.videoHeight); return { s, x:(W - video.videoWidth * s) / 2, y:(H - video.videoHeight * s) / 2 } }
@@ -65,14 +63,14 @@ export function riscos(t, cor = 'rgba(255,241,232,.5)', cx = W/2, cy = H/2){ // 
 // ---------- partida ----------
 let rodando = false, temFoto = true;
 export function voltarCapa(){ $('capa').hidden = false; $('menu').hidden = true; $('fotos').hidden = !temFoto } // para trocar de modo ou refazer as fotos
-export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, voz }){
+export function iniciar({ aoMedir, comecar, quadro, poses, semFoto }){
   if (aoMedir) { aoMudar.push(aoMedir); aoMedir() }
   const botoes = [$('ir'), $('ir2')], nomes = ['1 jogador', '2 jogadores'], erro = $('erro'); botoesSom($('som'), $('musica'));
   let antes = 0, refazer = true; temFoto = !semFoto; preparar('hand', 'face');
   const livre = () => botoes.forEach((b, i) => { b.disabled = b.hidden = false; b.textContent = nomes[i] });
   const roda = agora => { const dt = Math.max(0, Math.min(.1, (agora - antes) / 1000)); antes = agora;
     if ($('capa').hidden && !$('cabine')) { const e = encaixe(); gestos.ler(video, agora, (x, y) => ({ x: W - (e.x + x * e.s), y: e.y + y * e.s }), W); quadro(dt, agora) } requestAnimationFrame(roda) };
-  $('fotos').onclick = () => { refazer = true; $('fotos').textContent = voz ? 'Novas fotos e vozes: sim' : 'Novas fotos: sim' };
+  $('fotos').onclick = () => { refazer = true; $('fotos').textContent = 'Novas fotos: sim' };
   botoes.forEach((botao, k) => botao.onclick = async () => {
     const solo = k === 0; botoes.forEach(b => b.disabled = true); botao.textContent = rodando ? 'Já vai…' : 'Preparando…'; erro.textContent = ''; etapas(5);
     try {
@@ -82,8 +80,7 @@ export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, voz }){
       gestos ??= await Gestos.criar(); P = gestos.P; gestos.solo = solo; carregou();
       $('capa').hidden = true;
       if (!semFoto && (refazer || !ROSTOS[0] || (!solo && !ROSTOS[1]))) await fotografar(video, gestos.rosto, n => n ? FX.bip() : FX.foto(), { poses, solo });
-      if (voz && (refazer || !VOZES[0] || (!solo && !VOZES[1]))) await gravarVozes(solo ? [0] : [0, 1], NOMES);
-      refazer = false; $('fotos').textContent = voz ? 'Novas fotos e vozes' : 'Novas fotos'; livre();
+      refazer = false; $('fotos').textContent = 'Novas fotos'; livre();
       gestos.calibrar(); comecar(solo); if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(roda) }
     } catch (e) {
       console.error(e); if (!rodando) { video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null } $('capa').hidden = false; $('cabine')?.remove(); carregou(); livre();

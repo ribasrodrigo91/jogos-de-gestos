@@ -11,13 +11,14 @@ Seis joguinhos para duas pessoas, controlados pela câmera, direto no navegador:
 
 A Luta, a Moto e o Tiroteio têm modo para uma pessoa, contra a máquina.
 
-Antes de jogar (menos na Moto), uma cabine tira a foto dos jogadores; na Bolinha Maluca, a bolinha é o rosto de quem joga. Na Luta e no Tiroteio, também dá para gravar a própria voz, que vira os gritos do personagem.
+Antes de jogar (menos na Moto), uma cabine tira a foto dos jogadores; na Bolinha Maluca, a bolinha é o rosto de quem joga.
 
-A câmera, as fotos e as vozes ficam no próprio aparelho: nada é enviado, e tudo some ao fechar ou recarregar a página.
+A câmera e as fotos ficam no próprio aparelho: nada é enviado, e tudo some ao fechar ou recarregar a página.
 
 No Mac: dois cliques em `Jogar.command`. Outros: `python3 -m http.server` nesta pasta e abra o endereço mostrado.
 Testes: `node teste-fases.mjs`, `node teste-luta.mjs`, `node teste-moto.mjs` e `node teste-tiro.mjs`.
 A trilha e os efeitos sonoros são sintetizados em `sons.js`, com as músicas escritas em `trilha.js`; o locutor é a voz em inglês do próprio aparelho.
+Os ícones são pixel art própria, desenhada por código em `icones.js`; os lutadores, em `lutador.js`.
 
 Ideias para os próximos jogos: [IDEIAS.md](IDEIAS.md).
 

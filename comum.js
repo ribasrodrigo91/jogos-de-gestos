@@ -1,4 +1,5 @@
 // O que os três jogos dividem: nomes, texto de fliperama e a cabine de fotos.
+import { icone } from './icones.js';
 import { CARAS, TRACOS, analisar, recortar, previa, montar } from './caretas.js';
 export const NOMES = ['Player 1', 'Player 2']; // esquerda, direita
 export const FOTOS = [null, null];             // só na memória: somem ao fechar ou recarregar a página
@@ -9,16 +10,18 @@ try { localStorage.removeItem('jogos-nomes') } catch {}
 // A tela é desenhada em baixa resolução e ampliada; k = quantos pixels reais vale cada "pixelzão".
 export const pixelao = altura => Math.max(1, altura / 360);
 
+// No meio do texto, :nome: vira o ícone de mesmo nome (icones.js)
 export function texto(g, k, s, x, y, tam, cor, al, max){
-  s = String(s).toUpperCase();
+  const partes = String(s).split(/(:[a-z]+:)/).filter(Boolean).map(p => /^:[a-z]+:$/.test(p) ? { i:p.slice(1, -1) } : { s:p.toUpperCase() });
   let n = Math.max(1, Math.round(tam * .62 / k / 8)), larg; // a fonte só fica nítida em múltiplos de 8
-  const medir = () => { g.font = `${n * 8 * k}px "Press Start 2P",monospace`; return larg = g.measureText(s).width };
+  const lado = () => Math.round(n * 12 + 3) * k, medir = () => { g.font = `${n * 8 * k}px "Press Start 2P",monospace`; larg = 0; for (const p of partes) larg += p.l = p.i ? lado() : g.measureText(p.s).width; return larg };
   while (medir() > max && n > 1) n--;
   const reto = v => Math.round(v / k) * k;
-  x = reto(al === 'center' ? x - larg / 2 : al === 'right' ? x - larg : x); y = reto(y + n * 4 * k);
-  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'miter'; g.miterLimit = 2;
-  g.lineWidth = 2 * k * Math.min(n, 3); g.strokeStyle = '#0c0a28'; g.strokeText(s, x, y); g.fillStyle = cor; g.fillText(s, x, y);
+  x = reto(al === 'center' ? x - larg / 2 : al === 'right' ? x - larg : x); const meio = y; y = reto(y + n * 4 * k);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'miter'; g.miterLimit = 2; g.lineWidth = 2 * k * Math.min(n, 3); g.strokeStyle = '#0c0a28'; g.fillStyle = cor;
+  for (const p of partes) { if (p.i) icone(g, p.i, x + p.l / 2, meio, p.l); else { g.strokeText(p.s, x, y); g.fillText(p.s, x, y) } x += p.l }
 }
+export function icones(g, s, x, y, t){ const ns = s.match(/[a-z]+/g), l = t * 1.2; ns.forEach((nome, i) => icone(g, nome, x + (i - (ns.length - 1) / 2) * l * 1.02, y, l)) } // ':cima::punho:' lado a lado
 
 export function foto(g, i, x, y, s){ // retrato com moldura
   const b = Math.max(2, s * .06);
@@ -41,7 +44,7 @@ function retrato(g, video, q){
 }
 
 // Cabine: espera os rostos aparecerem, conta 3-2-1 e fotografa cada careta. Sem rosto, segue o jogo sem foto.
-const POSES = { normal:'Cara de valente! 😠', grito:'Boca bem aberta! 😱', dor:'Cara de ai-ai-ai! 😖', vence:'Careta de campeão! 😜' };
+const POSES = { normal:'Cara de valente!', grito:'Boca bem aberta!', dor:'Cara de ai-ai-ai!', vence:'Careta de campeão!' };
 export async function fotografar(video, rostos, bip = () => {}, { poses = null, solo = false } = {}){
   await document.fonts.load('8px "Press Start 2P"').catch(() => {});
   const el = document.createElement('div'), quais = solo ? [0] : [0,1]; el.id = 'cabine';

@@ -1,6 +1,5 @@
 // Trilha sonora e efeitos, tudo sintetizado na hora: nenhum arquivo de áudio.
 import { MUSICAS } from './trilha.js';
-export const contexto = () => ctx, VOZES = [null, null]; // falas gravadas de cada jogador (voz.js)
 let ctx, geral, musicaG, chaveMusica, ruidoBuf, tocando = null, relogio = null;
 const guardado = k => { try { return localStorage.getItem(k) === '1' } catch { return false } };
 let mudo = guardado('jogos-mudo'), semMusica = guardado('jogos-sem-musica');
@@ -13,17 +12,6 @@ export function ligarSom(){
     document.addEventListener('visibilitychange', () => document.hidden ? ctx.suspend() : ctx.resume());
   }
   ctx.resume();
-}
-// Voz gravada → personagem: muda a altura, corta no tamanho do golpe e põe efeito nos monstros
-const PERSONA = [ { v:.94 }, { v:1.14 }, { v:.86, onda:1 }, { v:.72, sujo:1 } ], SOMBRIA = { v:.62, sujo:1, eco:1 };
-const TRECHO = { jab:['ataque',.17,1.16,.55], forte:['ataque',.34,1.04,.9], cima:['ataque',.45,1.1,.9], chute:['ataque',.26,1.1,.8], especial:['ataque',1.2,.94,1,1], poder:['frase',2.4,.95,1,1], dor:['dor',.26,1.08,.7], caiu:['dor',1.2,.95,.9], vence:['frase',2.4,1.03,1] };
-function gritoGravado(quem, qual, voz, sombra){
-  const [parte, max, vel, vol, eco] = TRECHO[qual], buf = voz[parte] ?? voz.ataque ?? voz.frase ?? voz.dor, P = sombra ? SOMBRIA : PERSONA[quem], t = ctx.currentTime, r = P.v * vel * (.96 + Math.random() * .08), dur = Math.min(max, buf.duration / r);
-  const s = ctx.createBufferSource(), alto = ctx.createBiquadFilter(), v = ctx.createGain(); s.buffer = buf; s.playbackRate.value = r; alto.type = 'highpass'; alto.frequency.value = 110; v.gain.setValueAtTime(vol * 1.1, t); v.gain.setValueAtTime(vol * 1.1, t + dur * .75); v.gain.linearRampToValueAtTime(.0001, t + dur); s.connect(alto);
-  if (P.onda) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 13; lg.gain.value = r * .13; l.connect(lg).connect(s.playbackRate); l.start(t); l.stop(t + dur) } // gosma: voz tremida
-  if (P.sujo) { const w = ctx.createWaveShaper(); w.curve = curva(5); const g2 = ctx.createGain(); g2.gain.value = .55; alto.connect(w).connect(g2).connect(v); const s2 = ctx.createBufferSource(), g3 = ctx.createGain(); s2.buffer = buf; s2.playbackRate.value = r * .75; g3.gain.value = .5; s2.connect(g3).connect(v); s2.start(t); s2.stop(t + dur) } else alto.connect(v); // monstro: rouca e dobrada
-  if (eco || P.eco) { const d = ctx.createDelay(1), f = ctx.createGain(); d.delayTime.value = .17; f.gain.value = .38; v.connect(d); d.connect(f).connect(d); f.connect(geral); setTimeout(() => { try { d.disconnect(); f.disconnect() } catch {} }, dur * 1000 + 1600) }
-  v.connect(geral); s.start(t); s.stop(t + dur);
 }
 const curva = q => { const c = new Float32Array(513); for (let i = 0; i < 513; i++) c[i] = Math.tanh((i / 256 - 1) * q); return c };
 function chave(b, nome, k, ler, mudar){
@@ -82,10 +70,9 @@ const VOGAL = { a:[820,1250,2700], e:[520,1850,2600], i:[310,2250,3000], o:[480,
 const TIMBRE = [ { f:165, b:1, vol:1 }, { f:310, b:1.17, vol:.9 }, { f:115, b:.9, vol:1, gorgoleja:17 }, { f:72, b:.76, vol:1.25, ronca:31 } ]; // Trovão, Aurora, Gosma, Peludo
 const GRITO = { jab:[['a',.13]], forte:[['i',.07],['a',.2]], cima:[['o',.08],['i',.08],['a',.24]], chute:[['u',.05],['a',.17]], especial:[['i',.16],['a',.12],['o',.42]], poder:[['a',.3],['o',.16],['u',.5]], dor:[['u',.06],['e',.13]], caiu:[['a',.35],['o',.5]], vence:[['i',.12],['a',.2],['u',.55]] };
 let ultimoGrito = 0;
-export function grito(quem, qual, i = null, sombra = false){ // i = de qual jogador é a voz; null = voz inventada
+export function grito(quem, qual, sombra = false){ // sombra: a mesma voz, mais grossa e rouca
   if (!ctx || (qual === 'jab' || qual === 'dor') && ctx.currentTime - ultimoGrito < .22) return; ultimoGrito = ctx.currentTime;
-  const voz = i != null && VOZES[i]; if (voz && (voz.ataque || voz.frase || voz.dor)) return gritoGravado(quem, qual, voz, sombra);
-  const T = TIMBRE[quem], sil = GRITO[qual], t = ctx.currentTime, dur = sil.reduce((s, [, d]) => s + d, 0), muda = .94 + Math.random() * .14, f0 = T.f * muda, o = ctx.createOscillator(), n = ctx.createBufferSource(), nv = ctx.createGain(), mist = ctx.createGain(), sai = ctx.createGain();
+  const T = sombra ? { ...TIMBRE[quem], f:TIMBRE[quem].f * .6, b:.84, ronca:37, vol:1.2 } : TIMBRE[quem], sil = GRITO[qual], t = ctx.currentTime, dur = sil.reduce((s, [, d]) => s + d, 0), muda = .94 + Math.random() * .14, f0 = T.f * muda, o = ctx.createOscillator(), n = ctx.createBufferSource(), nv = ctx.createGain(), mist = ctx.createGain(), sai = ctx.createGain();
   o.type = 'sawtooth'; const cai = qual === 'caiu' || qual === 'dor'; o.frequency.setValueAtTime(f0 * (cai ? 1.7 : 1), t); o.frequency.linearRampToValueAtTime(f0 * (cai ? 1.3 : 1.65), t + dur * .35); o.frequency.exponentialRampToValueAtTime(f0 * (cai ? .6 : .95), t + dur);
   n.buffer = ruidoBuf; n.loop = true; nv.gain.setValueAtTime(.55, t); nv.gain.exponentialRampToValueAtTime(.12, t + .07); o.connect(mist); n.connect(nv).connect(mist);
   const extra = []; if (T.gorgoleja || T.ronca) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.type = T.ronca ? 'square' : 'sine'; l.frequency.value = T.ronca || T.gorgoleja; lg.gain.value = T.ronca ? .45 : f0 * .35; l.connect(lg).connect(T.ronca ? mist.gain : o.frequency); l.start(t); l.stop(t + dur + .1); extra.push(l) }

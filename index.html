@@ -19,6 +19,7 @@
   button:hover{background:#fff1e8} button:disabled{opacity:.6;cursor:default}
   button:focus-visible,a:focus-visible{outline:4px solid #fff1e8;outline-offset:4px}
   a{color:#ffec27} #erro{color:#ff77a8}
+  body:has(#capa[hidden]) .cantos{left:50%;transform:translateX(-50%)} /* os lados são dos jogadores */
 </style>
 <link rel="stylesheet" href="comum.css">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
@@ -35,18 +36,18 @@
   <h1>Bolinha Maluca</h1>
   <p>Levem a bolinha até a bandeira, lá embaixo do labirinto.</p>
   <ul>
-    <li>✋ Mão para os lados: a bolinha vai atrás</li>
-    <li>🤏 Pinça: pula</li>
-    <li>🙃 Inclinar a cabeça: sobe o elevador</li>
-    <li>😮 Abrir a boca: abre o portão</li>
+    <li><i class="ic" data-i="mao"></i> Mão para os lados: a bolinha vai atrás</li>
+    <li><i class="ic" data-i="pinca"></i> Pinça: pula</li>
+    <li><i class="ic" data-i="cabeca"></i> Inclinar a cabeça: sobe o elevador</li>
+    <li><i class="ic" data-i="boca"></i> Abrir a boca: abre o portão</li>
   </ul>
-  <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
+  <p class="deite">Vire o celular de lado <i class="ic" data-i="gira"></i> e apoie em algum lugar firme.</p>
   <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
   <p>Outros jogos: <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="luta.html">Luta Maluca</a> · <a href="moto.html">Moto Maluca</a> · <a href="tiro.html">Tiroteio Maluco</a></p>
 </div>
 <script type="module">
-import { NOMES, ROSTOS, pixelao, texto, foto, fotografar } from './comum.js';
+import { NOMES, icones, ROSTOS, pixelao, texto, foto, fotografar } from './comum.js';
 import { HandLandmarker } from './vendor/vision_bundle.mjs';
 import { preparar, motorVisao, modelo, etapas, etapa, carregou } from './carrega.js';
 import { ligarSom, botoesSom, musica, volumeMusica, tom } from './sons.js';
@@ -96,7 +97,7 @@ botao.onclick = async () => {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
     erro.textContent = e.name === 'NotAllowedError'
-      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema → Privacidade → Câmera) e tente de novo.'
+      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema, Privacidade, Câmera) e tente de novo.'
       : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
       : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
       : 'Não consegui iniciar: ' + e.message;
@@ -217,7 +218,7 @@ function circulo(x, y, r, preench, traco, lw){
   g.beginPath(); g.arc(x, y, r, 0, 6.2832);
   if (preench) { g.fillStyle = preench; g.fill() } if (traco) { g.strokeStyle = traco; g.lineWidth = lw; g.stroke() }
 }
-function emoji(s, x, y, t){ g.font = `${t}px "Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, x, y + t*.05) }
+const emoji = (s, x, y, t) => icones(g, s, x, y, t);
 const relogio = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
 // A bolinha é o rosto de quem joga. Fica numa camada própria, em alta resolução, para dar para reconhecer.
@@ -249,7 +250,7 @@ function desenharMundo(m, cx, larg, cores, alvo, quem){
   }
   for (const p of m.portoes) {
     g.fillStyle = PORTAO; g.globalAlpha = p.aberto ? .22 : 1; g.fillRect(p.c + .03, p.r + .03, .94, .94); g.globalAlpha = 1;
-    if (!p.aberto) emoji('👄', p.c + .5, p.r + .5, .62);
+    if (!p.aberto) emoji(':labios:', p.c + .5, p.r + .5, .62);
   }
   for (const e of m.elevadores) {
     g.strokeStyle = 'rgba(255,236,39,.4)'; g.lineWidth = .06; g.setLineDash([.16, .16]);
@@ -257,7 +258,7 @@ function desenharMundo(m, cx, larg, cores, alvo, quem){
     g.fillStyle = AMARELO; g.beginPath(); g.roundRect(e.x + .04, e.y, e.w - .08, ESP, .1); g.fill();
     g.fillStyle = FUNDO; for (const k of [.55, 1, 1.45]) { g.beginPath(); g.moveTo(e.x+k-.12, e.y+.21); g.lineTo(e.x+k, e.y+.07); g.lineTo(e.x+k+.12, e.y+.21); g.fill() }
   }
-  emoji('🏁', m.meta.x, m.meta.y, .8);
+  emoji(':bandeira:', m.meta.x, m.meta.y, .8);
   const b = m.b;
   if (alvo != null) { // onde a mão está mandando a bolinha
     const ax = 1 + alvo * (LARG - 2);
@@ -269,12 +270,12 @@ function desenharMundo(m, cx, larg, cores, alvo, quem){
 }
 function dica(m){
   const d = (x, y) => Math.hypot(m.b.x - x, m.b.y - y);
-  if (m.elevadores.some(e => d(e.x + 1, e.base - .5) < 1.6 && e.y > e.base - .1)) return ['cabeca', 'Incline a cabeça! 🙃'];
-  if (m.portoes.some(p => !p.aberto && d(p.c + .5, p.r + .5) < 1.7)) return ['boca', 'Abra a boca! 😮'];
+  if (m.elevadores.some(e => d(e.x + 1, e.base - .5) < 1.6 && e.y > e.base - .1)) return ['cabeca', 'Incline a cabeça! :cabeca:'];
+  if (m.portoes.some(p => !p.aberto && d(p.c + .5, p.r + .5) < 1.7)) return ['boca', 'Abra a boca! :boca:'];
   return null;
 }
 function painel(i, agora){ // gestos que valem para este jogador, acesos quando a câmera reconhece
-  const j = P[i], todos = [['✋', j.alvo != null, 'mao'], ['😮', j.boca, 'mao'], ['🤏', j.pinca, 'pulo'], ['🙃', j.cabeca, 'pulo']];
+  const j = P[i], todos = [[':mao:', j.alvo != null, 'mao'], [':boca:', j.boca, 'mao'], [':pinca:', j.pinca, 'pulo'], [':cabeca:', j.cabeca, 'pulo']];
   const outro = agora - P[1-i].visto > 4000;
   const itens = J.modo === 'juntos' && !outro ? todos.filter(t => t[2] === papel(i)) : todos;
   const cx = W * (i ? .75 : .25), y = H * .93, r = U * .042;
@@ -307,7 +308,7 @@ function desenhar(agora){
       const a = alvoMenu(i);
       circulo(a.x, a.y, a.r, 'rgba(12,10,40,.55)', 'rgba(255,241,232,.6)', U*.012);
       g.beginPath(); g.arc(a.x, a.y, a.r, -1.5708, -1.5708 + 6.2832 * Math.min(1, J.carga[i])); g.strokeStyle = AMARELO; g.lineWidth = U*.03; g.stroke();
-      emoji(i ? '🤝' : '🏁', a.x, a.y, a.r); escrever(nome, a.x, a.y - a.r - U*.06, U*.06, CREME, 'center', W*.46);
+      emoji(i ? ':toque:' : ':bandeira:', a.x, a.y, a.r); escrever(nome, a.x, a.y - a.r - U*.06, U*.06, CREME, 'center', W*.46);
     });
     if (J.recorde) escrever('Melhor tempo juntos: ' + relogio(J.recorde), W/2, H*.9, U*.045, AMARELO);
   } else if (J.tela !== 'fim') {
@@ -327,7 +328,7 @@ function desenhar(agora){
     escrever(`Fase ${J.fase+1}: ${FASES[J.fase].nome}`, W/2, H*.2, U*.11, AMARELO, 'center', W*.9);
     escrever(Math.min(3, Math.ceil(J.t)), W/2, H*.48, U*.2);
     for (const i of [0,1]) {
-      const l = J.modo === 'corrida' ? ['Chegue primeiro', 'na bandeira! 🏁'] : papel(i) === 'mao' ? ['✋ leva para os lados', '😮 abre o portão'] : ['🤏 pula', '🙃 sobe o elevador'];
+      const l = J.modo === 'corrida' ? ['Chegue primeiro', 'na bandeira! :bandeira:'] : papel(i) === 'mao' ? [':mao: leva para os lados', ':boca: abre o portão'] : [':pinca: pula', ':cabeca: sobe o elevador'];
       const x = W * (i ? .8 : .2); escrever(NOMES[i], x, H*.4, U*.075, CORES[i]);
       l.forEach((s, k) => escrever(s, x, H*(.5 + k*.08), U*.045, CREME, 'center', W*.32));
     }
@@ -339,9 +340,9 @@ function desenhar(agora){
     if (J.modo === 'juntos') {
       escrever('Vocês conseguiram!', W/2, H*.35, U*.13, AMARELO, 'center', W*.9);
       escrever('Tempo: ' + relogio(J.tempo), W/2, H*.52, U*.08);
-      escrever(J.novoRecorde ? 'Novo recorde! 🏆' : 'Recorde: ' + relogio(J.recorde), W/2, H*.65, U*.055);
+      escrever(J.novoRecorde ? 'Novo recorde! :trofeu:' : 'Recorde: ' + relogio(J.recorde), W/2, H*.65, U*.055);
     } else {
-      escrever(a === b ? 'Deu empate!' : `${NOMES[a > b ? 0 : 1]} ganhou! 🏆`, W/2, H*.38, U*.14, AMARELO, 'center', W*.9);
+      escrever(a === b ? 'Deu empate!' : `${NOMES[a > b ? 0 : 1]} ganhou! :trofeu:`, W/2, H*.38, U*.14, AMARELO, 'center', W*.9);
       escrever(`${a} × ${b}`, W/2, H*.56, U*.12);
     }
   }

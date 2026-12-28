@@ -18,6 +18,7 @@
   button:hover{background:#fff1e8} button:disabled{opacity:.6;cursor:default}
   button:focus-visible,a:focus-visible{outline:4px solid #fff1e8;outline-offset:4px}
   a{color:#ffec27} #erro{color:#ff77a8}
+  body:has(#capa[hidden]) .cantos{left:50%;transform:translateX(-50%)} /* os lados são dos jogadores */
 </style>
 <link rel="stylesheet" href="comum.css">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
@@ -32,22 +33,22 @@
   <h1>Comilança</h1>
   <p>Abra a boca para comer o que cai. Feche para escapar do que faz mal!</p>
   <table>
-    <tr><td>🥦 🥕 Verduras e legumes</td><td class="bom">+5</td></tr>
-    <tr><td>🍎 🍌 Frutas</td><td class="bom">+4</td></tr>
-    <tr><td>🥚 🐟 Comida que dá força</td><td class="bom">+3</td></tr>
-    <tr><td>💧 Água (apaga a pimenta)</td><td class="bom">+2</td></tr>
-    <tr><td>🍩 🍭 Guloseimas</td><td class="bom">+1</td></tr>
-    <tr><td>🌶️ Pimenta</td><td class="ruim">-3</td></tr>
-    <tr><td>🧦 🧼 Isso não é comida!</td><td class="ruim">-5</td></tr>
+    <tr><td><i class="ic" data-i="brocolis"></i> <i class="ic" data-i="cenoura"></i> Verduras e legumes</td><td class="bom">+5</td></tr>
+    <tr><td><i class="ic" data-i="maca"></i> <i class="ic" data-i="banana"></i> Frutas</td><td class="bom">+4</td></tr>
+    <tr><td><i class="ic" data-i="ovo"></i> <i class="ic" data-i="peixe"></i> Comida que dá força</td><td class="bom">+3</td></tr>
+    <tr><td><i class="ic" data-i="agua"></i> Água (apaga a pimenta)</td><td class="bom">+2</td></tr>
+    <tr><td><i class="ic" data-i="rosquinha"></i> <i class="ic" data-i="pirulito"></i> Guloseimas</td><td class="bom">+1</td></tr>
+    <tr><td><i class="ic" data-i="pimenta"></i> Pimenta</td><td class="ruim">-3</td></tr>
+    <tr><td><i class="ic" data-i="meia"></i> <i class="ic" data-i="sabao"></i> Isso não é comida!</td><td class="ruim">-5</td></tr>
   </table>
   <p>Prato completo (verdura + fruta + força) vale mais 10.</p>
-  <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
+  <p class="deite">Vire o celular de lado <i class="ic" data-i="gira"></i> e apoie em algum lugar firme.</p>
   <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
   <p><a href="./">Bolinha Maluca</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="luta.html">Luta Maluca</a> · <a href="moto.html">Moto Maluca</a> · <a href="tiro.html">Tiroteio Maluco</a></p>
 </div>
 <script type="module">
-import { NOMES, pixelao, texto, foto, fotografar } from './comum.js';
+import { NOMES, icones, pixelao, texto, foto, fotografar } from './comum.js';
 import { preparar, motorVisao, modelo, etapas, etapa, carregou } from './carrega.js';
 import { ligarSom, botoesSom, musica, volumeMusica, tom } from './sons.js';
 import { Rostos } from './rosto.js';
@@ -57,17 +58,17 @@ const DURACAO = 60;                 // segundos por partida
 const BOCA = .13;                   // menor = basta abrir pouco a boca
 const BONUS = 10;                   // prato completo
 const GRUPOS = {                    // chance de cair, pontos e o que cai
-  verdura:  { chance:20, pts:5,  itens:{ '🥦':'Brócolis','🥕':'Cenoura','🥬':'Alface','🍅':'Tomate','🌽':'Milho','🥒':'Pepino' } },
-  fruta:    { chance:21, pts:4,  itens:{ '🍎':'Maçã','🍌':'Banana','🍇':'Uva','🍉':'Melancia','🍓':'Morango','🍊':'Laranja' } },
-  forca:    { chance:17, pts:3,  itens:{ '🥚':'Ovo','🐟':'Peixe','🍗':'Frango','🍚':'Arroz','🧀':'Queijo','🥛':'Leite' } },
-  agua:     { chance:6,  pts:2,  itens:{ '💧':'Água' } },
-  doce:     { chance:11, pts:1,  itens:{ '🍩':'Rosquinha','🍭':'Pirulito','🍟':'Batata frita','🍫':'Chocolate' } },
-  pimenta:  { chance:10, pts:-3, itens:{ '🌶️':'Pimenta' } },
-  naoComida:{ chance:15, pts:-5, itens:{ '🧦':'Meia','🧼':'Sabão','👟':'Tênis','🔋':'Pilha','✏️':'Lápis','🧻':'Papel' } },
+  verdura:  { chance:20, pts:5,  itens:{ ':brocolis:':'Brócolis',':cenoura:':'Cenoura',':alface:':'Alface',':tomate:':'Tomate',':milho:':'Milho',':pepino:':'Pepino' } },
+  fruta:    { chance:21, pts:4,  itens:{ ':maca:':'Maçã',':banana:':'Banana',':uva:':'Uva',':melancia:':'Melancia',':morango:':'Morango',':laranja:':'Laranja' } },
+  forca:    { chance:17, pts:3,  itens:{ ':ovo:':'Ovo',':peixe:':'Peixe',':frango:':'Frango',':arroz:':'Arroz',':queijo:':'Queijo',':leite:':'Leite' } },
+  agua:     { chance:6,  pts:2,  itens:{ ':agua:':'Água' } },
+  doce:     { chance:11, pts:1,  itens:{ ':rosquinha:':'Rosquinha',':pirulito:':'Pirulito',':batata:':'Batata frita',':chocolate:':'Chocolate' } },
+  pimenta:  { chance:10, pts:-3, itens:{ ':pimenta:':'Pimenta' } },
+  naoComida:{ chance:15, pts:-5, itens:{ ':meia:':'Meia',':sabao:':'Sabão',':tenis:':'Tênis',':pilha:':'Pilha',':lapis:':'Lápis',':papel:':'Papel' } },
 };
 // ------------------------------------
 
-const PRATO = ['verdura','fruta','forca'], ICONE = { verdura:'🥦', fruta:'🍎', forca:'🥚' };
+const PRATO = ['verdura','fruta','forca'], ICONE = { verdura:':brocolis:', fruta:':maca:', forca:':ovo:' };
 const CORES = ['#29adff', '#ffa300'], CREME = '#fff1e8', AMARELO = '#ffec27', FUNDO = '#0c0a28', RUIM = '#ff004d';
 const REC = 'comilanca-recorde';
 const $ = id => document.getElementById(id);
@@ -98,7 +99,7 @@ botao.onclick = async () => {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
     erro.textContent = e.name === 'NotAllowedError'
-      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema → Privacidade → Câmera) e tente de novo.'
+      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema, Privacidade, Câmera) e tente de novo.'
       : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
       : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
       : 'Não consegui iniciar: ' + e.message;
@@ -203,9 +204,7 @@ function circulo(x, y, r, preench, traco, lw){
   g.beginPath(); g.arc(x, y, r, 0, 6.2832);
   if (preench) { g.fillStyle = preench; g.fill() } if (traco) { g.strokeStyle = traco; g.lineWidth = lw; g.stroke() }
 }
-function emoji(s, x, y, t, ang = 0){
-  g.save(); g.translate(x, y); g.rotate(ang); g.font = `${t}px "Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, 0, t*.05); g.restore();
-}
+function emoji(s, x, y, t, ang = 0){ g.save(); g.translate(x, y); g.rotate(ang); icones(g, s, 0, 0, t); g.restore() }
 function vencedor(quem, y){ const s = U*.22; quem.forEach((i, k) => foto(g, i, W/2 + (k - quem.length/2) * s * 1.25 + s*.125, y, s)) }
 function desenhar(agora){
   const e = encaixe(), dupla = J.ativos[0] && J.ativos[1];
@@ -219,7 +218,7 @@ function desenhar(agora){
     const raio = r.tam * (.2 + J.mastiga[r.lado] * .2);
     if (!r.aberta) g.setLineDash([U*.012, U*.012]);
     circulo(r.c.x, r.c.y, raio, null, CORES[r.lado], U * (r.aberta ? .014 : .006)); g.setLineDash([]);
-    if (J.fogo[r.lado]) for (const k of [-1, 0, 1]) emoji('🔥', r.c.x + k * r.tam*.17, r.c.y + r.tam*.2 + Math.sin(agora/90 + k*2) * r.tam*.04, r.tam*.28);
+    if (J.fogo[r.lado]) for (const k of [-1, 0, 1]) emoji(':fogo:', r.c.x + k * r.tam*.17, r.c.y + r.tam*.2 + Math.sin(agora/90 + k*2) * r.tam*.04, r.tam*.28);
   }
   for (const k of J.itens) { circulo(k.x, k.y, k.r * 1.15, 'rgba(255,241,232,.88)'); emoji(k.cara, k.x, k.y, k.r * 1.45, Math.sin(k.ang) * .5) }
   for (const k of J.cacos) { g.globalAlpha = k.vida; circulo(k.x, k.y, k.r, k.cor) }
@@ -227,11 +226,11 @@ function desenhar(agora){
   g.globalAlpha = 1;
 
   if (J.tela === 'espera') {
-    escrever('Abra a boca para começar 😮', W/2, H*.12, U*.08, CREME, 'center', W*.9);
+    escrever('Abra a boca para começar :boca:', W/2, H*.12, U*.08, CREME, 'center', W*.9);
     if (J.recorde) escrever('Recorde da dupla: ' + J.recorde, W/2, H*.93, U*.042, AMARELO);
     for (const i of [0,1]) {
       const x = W * (i ? .75 : .25), w = U*.4, h = U*.035, y = H*.84, ok = J.pronto[i] >= 1;
-      escrever(NOMES[i] + (ok ? ' 👍' : ''), x, y - U*.06, U*.065, CORES[i]);
+      escrever(NOMES[i] + (ok ? ' :joinha:' : ''), x, y - U*.06, U*.065, CORES[i]);
       g.fillStyle = 'rgba(12,10,40,.8)'; g.beginPath(); g.roundRect(x - w/2, y, w, h, 0); g.fill();
       if (J.pronto[i] > .02) { g.fillStyle = CORES[i]; g.beginPath(); g.roundRect(x - w/2, y, Math.max(h, w * J.pronto[i]), h, 0); g.fill() }
     }
@@ -256,7 +255,7 @@ function desenhar(agora){
     escrever(!dupla ? 'Que apetite!' : a === b ? 'Empate!' : `${NOMES[a > b ? 0 : 1]} ganhou!`, W/2, H*.36, U*.15, AMARELO, 'center', W*.9);
     escrever(`${dupla ? 'Juntos' : 'Você'}: ${a+b} pontos`, W/2, H*.53, U*.08);
     escrever(`Pratos completos: ${n}`, W/2, H*.64, U*.055);
-    escrever(J.novoRecorde ? 'Novo recorde! 🏆' : 'Recorde: ' + J.recorde, W/2, H*.74, U*.055);
+    escrever(J.novoRecorde ? 'Novo recorde! :trofeu:' : 'Recorde: ' + J.recorde, W/2, H*.74, U*.055);
   }
 }
 let antes = 0;

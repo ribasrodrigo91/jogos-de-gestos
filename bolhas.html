@@ -29,13 +29,13 @@
 <div id="capa">
   <h1>Estoura Bolhas</h1>
   <p>Fiquem lado a lado, a um passo e meio da tela. Estourem as bolhas com as mãos e fujam dos cactos!</p>
-  <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
+  <p class="deite">Vire o celular de lado <i class="ic" data-i="gira"></i> e apoie em algum lugar firme.</p>
   <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
   <p><a href="./" style="color:#ffec27">Bolinha Maluca</a> · <a href="comilanca.html" style="color:#ffec27">Comilança</a> · <a href="luta.html" style="color:#ffec27">Luta Maluca</a> · <a href="moto.html" style="color:#ffec27">Moto Maluca</a> · <a href="tiro.html" style="color:#ffec27">Tiroteio Maluco</a></p>
 </div>
 <script type="module">
-import { NOMES, pixelao, texto, foto, fotografar } from './comum.js';
+import { NOMES, icones, pixelao, texto, foto, fotografar } from './comum.js';
 import { HandLandmarker } from './vendor/vision_bundle.mjs';
 import { preparar, motorVisao, modelo, etapas, etapa, carregou } from './carrega.js';
 import { ligarSom, botoesSom, musica, volumeMusica, tom } from './sons.js';
@@ -44,7 +44,7 @@ import { Rostos } from './rosto.js';
 // ---------- ajustes fáceis ----------
 const DURACAO = 60;                    // segundos por partida
 const PODER_EM = 15;                   // bolhas para carregar o superpoder
-const PREMIOS = ['🦖','🚀','⚽','🍉','🐙','🦁','🍕','🚗','🐸','🍓'];
+const PREMIOS = [':dino:',':foguete:',':bola:',':melancia:',':polvo:',':leao:',':pizza:',':carro:',':sapo:',':morango:'];
 // ------------------------------------
 
 const CORES = ['#29adff', '#ffa300'], CREME = '#fff1e8', AMARELO = '#ffec27';
@@ -84,7 +84,7 @@ botao.onclick = async () => {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
     erro.textContent = e.name === 'NotAllowedError'
-      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema → Privacidade → Câmera) e tente de novo.'
+      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema, Privacidade, Câmera) e tente de novo.'
       : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
       : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
       : 'Não consegui iniciar: ' + e.message;
@@ -145,7 +145,7 @@ function soltar(){ // os dois lados recebem bolhas iguais, para ser justo
   const s = Math.random(), tipo = s < .08 ? 'estrela' : s < .22 ? 'cacto' : 'bolha';
   const ritmo = 1 + .7 * (1 - J.t / DURACAO), r = U * (tipo === 'estrela' ? .055 : .065 + Math.random() * .03);
   const fx = .06 + Math.random() * .38, v = H * (.2 + Math.random() * .1) * ritmo * (tipo === 'estrela' ? 1.35 : 1);
-  const cara = tipo === 'estrela' ? '⭐' : tipo === 'cacto' ? '🌵' : PREMIOS[Math.random() * PREMIOS.length | 0], fase = Math.random() * 6;
+  const cara = tipo === 'estrela' ? ':estrela:' : tipo === 'cacto' ? ':cacto:' : PREMIOS[Math.random() * PREMIOS.length | 0], fase = Math.random() * 6;
   for (const lado of [0,1]) {
     const bx = W * (lado ? 1 - fx : fx);
     J.bolhas.push({ tipo, r, v, cara, fase, lado, bx, x: bx, y: H + r });
@@ -216,7 +216,7 @@ function circulo(x, y, r, preench, traco, lw){
   g.beginPath(); g.arc(x, y, r, 0, 6.2832);
   if (preench) { g.fillStyle = preench; g.fill() } if (traco) { g.strokeStyle = traco; g.lineWidth = lw; g.stroke() }
 }
-function emoji(s, x, y, t){ g.font = `${t}px "Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, x, y + t*.05) }
+const emoji = (s, x, y, t) => icones(g, s, x, y, t);
 function vencedor(quem, y){ const s = U*.22; quem.forEach((i, k) => foto(g, i, W/2 + (k - quem.length/2) * s * 1.25 + s*.125, y, s)) }
 function desenhar(){
   const e = encaixe();
@@ -249,12 +249,12 @@ function desenhar(){
       const a = alvo(i), ok = J.pronto[i] >= 1;
       circulo(a.x, a.y, a.r, ok ? CORES[i] : 'rgba(12,10,40,.45)', 'rgba(255,241,232,.6)', U*.012);
       g.beginPath(); g.arc(a.x, a.y, a.r, -1.5708, -1.5708 + 6.2832*J.pronto[i]); g.strokeStyle = CORES[i]; g.lineWidth = U*.028; g.stroke();
-      emoji(ok ? '👍' : '✋', a.x, a.y, a.r); escrever(NOMES[i], a.x, a.y - a.r - U*.06, U*.065, CORES[i]);
+      emoji(ok ? ':joinha:' : ':mao:', a.x, a.y, a.r); escrever(NOMES[i], a.x, a.y - a.r - U*.06, U*.065, CORES[i]);
     }
     if (J.sozinho) escrever(`Começa sozinho em ${Math.ceil(7 - J.sozinho)}…`, W/2, H*.92, U*.045);
   } else if (J.fase === 'contagem') {
     escrever(Math.ceil(J.t), W/2, H*.45, U*.35, AMARELO);
-    escrever('Estourem as bolhas. Cuidado com o 🌵!', W/2, H*.75, U*.055);
+    escrever('Estourem as bolhas. Cuidado com o :cacto:!', W/2, H*.75, U*.055);
   } else {
     for (const i of [0,1]) if (J.ativos[i]) {
       const x = i ? W - U*.05 : U*.05, al = i ? 'right' : 'left';
@@ -267,13 +267,13 @@ function desenhar(){
     const w = Math.min(W*.4, U*.7), h = U*.032, x = (W-w)/2, y = H - U*.07, cheio = J.poder >= PODER_EM;
     g.fillStyle = 'rgba(12,10,40,.8)'; g.beginPath(); g.roundRect(x, y, w, h, 0); g.fill();
     if (J.poder) { g.fillStyle = AMARELO; g.beginPath(); g.roundRect(x, y, Math.max(h, w*J.poder/PODER_EM), h, 0); g.fill() }
-    escrever(cheio ? (dupla ? 'Fechem a mão juntos! ✊✊' : 'Feche a mão! ✊') : 'Superpoder', W/2, y - U*.04, cheio ? U*.07 : U*.035, cheio ? AMARELO : CREME);
+    escrever(cheio ? (dupla ? 'Fechem a mão juntos! :dois:' : 'Feche a mão! :punho:') : 'Superpoder', W/2, y - U*.04, cheio ? U*.07 : U*.035, cheio ? AMARELO : CREME);
   }
   if (J.fase === 'fim') {
     const [a, b] = J.pontos; vencedor(!dupla ? [J.ativos[0] ? 0 : 1] : a === b ? [0,1] : [a > b ? 0 : 1], H*.05);
     escrever(!dupla ? 'Mandou bem!' : a === b ? 'Empate!' : `${NOMES[a > b ? 0 : 1]} ganhou!`, W/2, H*.38, U*.15, AMARELO);
     escrever(`${dupla ? 'Juntos' : 'Você'}: ${a+b} pontos`, W/2, H*.55, U*.08);
-    escrever(J.novoRecorde ? 'Novo recorde! 🏆' : 'Recorde: ' + J.recorde, W/2, H*.67, U*.055);
+    escrever(J.novoRecorde ? 'Novo recorde! :trofeu:' : 'Recorde: ' + J.recorde, W/2, H*.67, U*.055);
   }
 }
 let antes = 0;
