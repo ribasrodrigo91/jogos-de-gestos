@@ -1,36 +1,36 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tiroteio Maluco</title>
+<title>Crazy Shootout</title>
 <link rel="stylesheet" href="arcade.css">
 <link rel="stylesheet" href="comum.css">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tiroteio Maluco">
+<meta name="apple-mobile-web-app-title" content="Crazy Shootout">
 </head>
 <body>
 <canvas id="c"></canvas>
 <video id="v" playsinline muted></video>
-<div class="cantos"><button id="som">Som</button><button id="musica">Música</button><button id="menu" hidden>Menu</button></div>
+<div class="cantos"><button id="som">Sound</button><button id="musica">Music</button><button id="menu" hidden>Menu</button></div>
 <div id="capa">
-  <h1>Tiroteio Maluco</h1>
+  <h1>Crazy Shootout</h1>
   <ul>
-    <li><i class="ic" data-i="pistola"></i> Mãos juntas, dedo apontado: mira</li>
-    <li><i class="ic" data-i="boca"></i> Abrir a boca: pá pá pá!</li>
-    <li><i class="ic" data-i="afasta"></i> Afastar e juntar as mãos: recarrega</li>
-    <li><i class="ic" data-i="soco"></i> Punho rápido para a tela: facada</li>
-    <li><i class="ic" data-i="mao"></i> Duas mãos abertas: disco de armas</li>
-    <li><i class="ic" data-i="lados"></i> Inclinar o corpo: anda para o lado</li>
-    <li><i class="ic" data-i="perto"></i> Chegar perto ou longe da tela: avança ou recua</li>
-    <li><i class="ic" data-i="baixo"></i> Agachar: se esconde</li>
+    <li><i class="ic" data-i="pistola"></i> Hands together, finger pointing: aim</li>
+    <li><i class="ic" data-i="boca"></i> Open your mouth: fire!</li>
+    <li><i class="ic" data-i="afasta"></i> Hands apart, then together: reload</li>
+    <li><i class="ic" data-i="soco"></i> Quick fist to the screen: melee</li>
+    <li><i class="ic" data-i="mao"></i> Both hands open: weapon wheel</li>
+    <li><i class="ic" data-i="lados"></i> Lean your body: sidestep</li>
+    <li><i class="ic" data-i="perto"></i> Step closer or back: move forward or back</li>
+    <li><i class="ic" data-i="baixo"></i> Duck: take cover</li>
   </ul>
-  <p>As armas são de tinta. Quem pintar o outro 5 vezes ganha!</p>
-  <p class="deite">Vire o celular de lado <i class="ic" data-i="gira"></i> e apoie em algum lugar firme.</p>
-  <div><button id="ir" disabled>Carregando…</button><button id="ir2" disabled hidden>2 jogadores</button><button id="fotos" hidden>Novas fotos</button></div>
+  <p>These are paint guns. First to splash the other 5 times wins!</p>
+  <p class="deite">Turn your phone sideways <i class="ic" data-i="gira"></i> and prop it up somewhere steady.</p>
+  <div><button id="ir" disabled>Loading…</button><button id="ir2" disabled hidden>2 players</button><button id="fotos" hidden>New photos</button></div>
   <p id="erro" role="alert"></p>
-  <p><a href="./">Bolinha Maluca</a> · <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="luta.html">Luta Maluca</a> · <a href="moto.html">Moto Maluca</a></p>
+  <p><a href="./">Crazy Ball</a> · <a href="comilanca.html">Munch Time</a> · <a href="bolhas.html">Bubble Pop</a> · <a href="luta.html">Crazy Fight</a> · <a href="moto.html">Crazy Bikes</a></p>
 </div>
 <script type="module">
 import { NOMES, foto } from './comum.js';
@@ -64,9 +64,9 @@ function reagir(m){
     else if (v.e === 'acerto') {
       espirra(v.x, v.y, v.z, CORES[v.por], 7); FX.tinta(); p.dor = .35; gritar(v.i, 'dor'); if (p.pingos.length < 16) p.pingos.push([(Math.random() - .5) * .42, .15 + Math.random() * .45, Math.random() - .35, .12 + Math.random() * .16]);
       if (meu) { meu.treme = .3; if (meu.tinta.length < 5) { const b = Math.random(), l = Math.random() < .5 ? b * .2 : 1 - b * .2; meu.tinta.push({ x:l, y:.2 + Math.random() * .5, g:.03 + Math.random() * .04, vida:1.5, s:Math.random() * 99 }) } FX.pinga() } if (outro) { outro.marca = .18; FX.acertei() }
-    } else if (v.e === 'facada') { FX.forte(); gritar(v.i, 'dor'); diz(v.i, 'ZÁS!', .1, CREME) }
+    } else if (v.e === 'facada') { FX.forte(); gritar(v.i, 'dor'); diz(v.i, 'SLASH!', .1, CREME) }
     else if (v.e === 'pintou') {
-      espirra(p.x, 1.2, p.z, CORES[v.por], 50, 1.6); FX.poder2(); gritar(v.i, 'caiu'); diz(v.por, `Pintou o ${J.cpu[v.i] ? 'robô' : 'P' + (v.i + 1)}!`, .07, AMARELO); diz(v.i, 'Splash!', .13, CORES[v.por]); if (meu) meu.treme = .6; for (let k = 0; k < 7; k++) p.pingos.push([(Math.random() - .5) * .5, Math.random() * .6, Math.random() - .3, .2 + Math.random() * .2]);
+      espirra(p.x, 1.2, p.z, CORES[v.por], 50, 1.6); FX.poder2(); gritar(v.i, 'caiu'); diz(v.por, `Splashed ${J.cpu[v.i] ? 'the robot' : 'P' + (v.i + 1)}!`, .07, AMARELO); diz(v.i, 'Splash!', .13, CORES[v.por]); if (meu) meu.treme = .6; for (let k = 0; k < 7; k++) p.pingos.push([(Math.random() - .5) * .5, Math.random() * .6, Math.random() - .3, .2 + Math.random() * .2]);
       J.serie[v.por]++; J.serie[v.i] = 0; if (m.fim == null) locutor(J.serie[v.por] === 2 ? 'Double splash!' : J.serie[v.por] >= 3 ? 'Unstoppable!' : m.p[v.por].pontos === META - 1 ? 'One to go!' : sorteia(['Splash!', 'Nice shot!', 'Got one!', 'Painted!']));
     } else if (v.e === 'nasceu') { p.pingos = []; p.dor = 0; if (meu) meu.tinta = [] }
     else if (v.e === 'recarrega') { if (meu) FX.recarrega() } else if (v.e === 'pronta') { if (meu) FX.pronta() } else if (v.e === 'faca') FX.faca(); else if (v.e === 'trocou') { if (meu) { FX.troca(); diz(v.i, ARMAS[p.arma].nome, .05, CREME, .72) } }
@@ -125,24 +125,24 @@ function hud(v, agora){
   // vida e munição
   const s = U * .11, by = H * .985 - s, dir = i && J.vistas.length > 1, bx = dir ? w - U*.03 - s : U*.03, y0 = J.vistas.length > 1 || true ? by - U * .05 : by, tx = dir ? bx - U*.025 : bx + s + U*.025, al = dir ? 'right' : 'left', bw = U * .24, vx = dir ? tx - bw : tx, qv = bw * p.vida / 100;
   foto(g, i, bx, y0, s); caixa(vx - K, y0 + K, bw + 2*K, U*.034 + 2*K, CREME); caixa(vx, y0 + 2*K, bw, U*.034, FUNDO); caixa(dir ? vx + bw - qv : vx, y0 + 2*K, qv, U*.034, p.vida < 35 ? VERMELHO : VERDE);
-  const nb = p.balas[p.arma]; escrever(p.rec > 0 ? 'Recarregando' : `${nb}/${A.pente}`, tx, y0 + U*.085, U*(p.rec > 0 ? .04 : .06), nb <= A.pente * .25 ? VERMELHO : CREME, al); 
+  const nb = p.balas[p.arma]; escrever(p.rec > 0 ? 'Reloading' : `${nb}/${A.pente}`, tx, y0 + U*.085, U*(p.rec > 0 ? .04 : .06), nb <= A.pente * .25 ? VERMELHO : CREME, al); 
   escrever(A.nome, dir ? U*.03 : w - U*.03, y0 + U*.085, U*.04, cor, dir ? 'left' : 'right');
-  if (vivoP && nb === 0 && p.rec <= 0 && Math.floor(agora / 250) % 2) { escrever('Recarregue!', w/2, H*.62, U*.07, VERMELHO, 'center', w*.9); escrever('Afaste e junte as mãos :afasta:', w/2, H*.7, U*.04, CREME, 'center', w*.9) }
-  if (!vivoP) { escrever('Você foi pintado!', w/2, H*.4, U*.07, CORES[1 - i], 'center', w*.92); escrever(`Volta em ${Math.max(1, Math.ceil(2.6 - p.t))}`, w/2, H*.5, U*.05) }
+  if (vivoP && nb === 0 && p.rec <= 0 && Math.floor(agora / 250) % 2) { escrever('Reload!', w/2, H*.62, U*.07, VERMELHO, 'center', w*.9); escrever('Hands apart, then together :afasta:', w/2, H*.7, U*.04, CREME, 'center', w*.9) }
+  if (!vivoP) { escrever('You got splashed!', w/2, H*.4, U*.07, CORES[1 - i], 'center', w*.92); escrever(`Back in ${Math.max(1, Math.ceil(2.6 - p.t))}`, w/2, H*.5, U*.05) }
   const D = J.disco[i]; if (D && vivoP) { // disco de armas
     const cx = w/2, cy = H * .56, R = Math.min(w * .38, H * .24); g.fillStyle = 'rgba(12,10,40,.72)'; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill(); g.strokeStyle = CREME; g.lineWidth = 2*K; g.stroke();
     for (let k = 0; k < 4; k++) { const a = -Math.PI/2 + k * Math.PI/2; if (D.sel === k) { g.fillStyle = cor; g.globalAlpha = .8; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a - .785, a + .785); g.fill(); g.globalAlpha = 1 } g.strokeStyle = CREME; g.lineWidth = K; g.beginPath(); g.moveTo(cx + Math.cos(a + .785) * R * .25, cy + Math.sin(a + .785) * R * .25); g.lineTo(cx + Math.cos(a + .785) * R, cy + Math.sin(a + .785) * R); g.stroke(); emoji(ICONES[k], cx + Math.cos(a) * R * .64, cy + Math.sin(a) * R * .64 - U*.015, U*.07); escrever(`${p.balas[k]}`, cx + Math.cos(a) * R * .64, cy + Math.sin(a) * R * .64 + U*.045, U*.035) }
-    escrever(ARMAS[D.sel].nome, cx, cy - R - U*.04, U*.055, AMARELO, 'center', w*.9); escrever('Leve as mãos e feche', cx, cy + R + U*.04, U*.04, CREME, 'center', w*.9);
+    escrever(ARMAS[D.sel].nome, cx, cy - R - U*.04, U*.055, AMARELO, 'center', w*.9); escrever('Move your hands and close them', cx, cy + R + U*.04, U*.04, CREME, 'center', w*.9);
   }
 }
 const gestosTiro = (j, luz) => [[':pistola:', j.maos], [':boca:', j.boca], [':afasta:', luz('recarrega')], [':soco:', luz('estocada') || luz('ergue')], [':lados:', Math.abs(j.inclina) > .15], [':baixo:', j.agacha]];
 function desenhar(agora){
   const t = agora / 1000;
   if (J.tela === 'espera') {
-    camera(0, 0, W, H, .45); escrever('Prepare a arma! :pistola:', W/2, H*.12, U*.09); escrever('Junte as mãos, aponte para a tela e segure', W/2, H*.22, U*.045, AMARELO);
+    camera(0, 0, W, H, .45); escrever('Ready your blaster! :pistola:', W/2, H*.12, U*.09); escrever('Hands together, point at the screen and hold', W/2, H*.22, U*.045, AMARELO);
     for (const m of gestos.maos) { g.strokeStyle = CORES[m.lado]; g.lineWidth = U*.012; const r = Math.max(U*.03, m.tam * .6); g.beginPath(); g.arc(m.c.x, m.c.y, r, 0, 6.2832); g.moveTo(m.c.x - r * 1.5, m.c.y); g.lineTo(m.c.x + r * 1.5, m.c.y); g.moveTo(m.c.x, m.c.y - r * 1.5); g.lineTo(m.c.x, m.c.y + r * 1.5); g.stroke() }
     for (const i of J.solo ? [0] : [0,1]) { const x = W * (J.solo ? .5 : i ? .75 : .25), w = U*.4, y = H*.84, ok = J.pronto[i] >= 1; escrever(NOMES[i] + (ok ? ' :joinha:' : ''), x, y - U*.06, U*.065, CORES[i]); caixa(x - w/2 - K, y - K, w + 2*K, U*.035 + 2*K, CREME); caixa(x - w/2, y, w, U*.035, FUNDO); caixa(x - w/2, y, w * J.pronto[i], U*.035, CORES[i]) }
-    if (J.sozinho > .5) escrever(`O robô entra em ${Math.ceil(5 - J.sozinho)}`, W/2, H*.95, U*.045, AMARELO); return;
+    if (J.sozinho > .5) escrever(`The robot joins in ${Math.ceil(5 - J.sozinho)}`, W/2, H*.95, U*.045, AMARELO); return;
   }
   const L = Math.round(W / K), A = Math.round(H / K), n = J.vistas.length; J.vistas.forEach((v, k) => { v.x = Math.round(L * k / n); v.w = Math.round(L * (k + 1) / n) - v.x });
   g.imageSmoothingEnabled = false; g.drawImage(desenhar3D(J.m, J.vistas, L, A, J.mapa, t, CORES, J.cpu, J.ef), 0, 0, W, H); g.imageSmoothingEnabled = true;
@@ -154,11 +154,11 @@ function desenhar(agora){
     painel(agora, U*.1, H*.13, J.cpu, gestosTiro);
   }
   desenharTextos();
-  if (J.tela === 'largada') { escrever(J.solo ? `Missão ${J.missao + 1} de ${MISSOES.length}` : nomeMapa(J.mapa), W/2, H*.34, U*.08, CREME); escrever(Math.max(1, Math.ceil(J.t)), W/2, H*.5, U*.22, AMARELO); escrever('Boca aberta = pá pá pá!', W/2, H*.66, U*.05, CREME) }
-  else if (J.tela === 'acabou') escrever(J.m.fim < 0 ? 'Empate!' : J.solo ? J.m.fim ? 'Quase!' : 'Missão cumprida!' : `${quem(J.m.fim)} venceu!`, W/2, H*.38, U*.13, AMARELO);
+  if (J.tela === 'largada') { escrever(J.solo ? `Mission ${J.missao + 1} of ${MISSOES.length}` : nomeMapa(J.mapa), W/2, H*.34, U*.08, CREME); escrever(Math.max(1, Math.ceil(J.t)), W/2, H*.5, U*.22, AMARELO); escrever('Open mouth = fire!', W/2, H*.66, U*.05, CREME) }
+  else if (J.tela === 'acabou') escrever(J.m.fim < 0 ? 'Draw!' : J.solo ? J.m.fim ? 'So close!' : 'Mission complete!' : `${quem(J.m.fim)} venceu!`, W/2, H*.38, U*.13, AMARELO);
   else if (J.tela === 'fim') {
     caixa(0, 0, W, H, 'rgba(12,10,40,.62)'); const v = J.m.fim, s = U*.28; if (v >= 0 && vivo(v)) foto(g, v, W/2 - s/2, H*.12, s); else emoji(v < 0 ? ':toque:' : ':robo:', W/2, H*.12 + s/2, s);
-    escrever(v < 0 ? 'Empate!' : J.solo ? v ? 'O robô ganhou essa' : J.missao === MISSOES.length - 1 ? 'Você zerou o jogo! :trofeu:' : 'Missão cumprida! :trofeu:' : `${quem(v)} ganhou! :trofeu:`, W/2, H*.56, U*.1, AMARELO); escrever(`${J.m.p[0].pontos} x ${J.m.p[1].pontos}`, W/2, H*.69, U*.1); escrever(J.solo ? v ? 'Tentando de novo…' : 'Próxima missão…' : 'Bom jogo! :toque:', W/2, H*.84, U*.05);
+    escrever(v < 0 ? 'Draw!' : J.solo ? v ? 'The robot won this one' : J.missao === MISSOES.length - 1 ? 'You beat the game! :trofeu:' : 'Mission complete! :trofeu:' : `${quem(v)} wins! :trofeu:`, W/2, H*.56, U*.1, AMARELO); escrever(`${J.m.p[0].pontos} x ${J.m.p[1].pontos}`, W/2, H*.69, U*.1); escrever(J.solo ? v ? 'Trying again…' : 'Next mission…' : 'Good game! :toque:', W/2, H*.84, U*.05);
   }
 }
 const gritar = (i, qual) => grito(i ? 1 : 0, qual);

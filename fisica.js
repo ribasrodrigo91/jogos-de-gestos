@@ -1,7 +1,7 @@
 // Física e fases. Não depende da tela: o teste (teste-fases.mjs) usa este mesmo arquivo.
 // # parede | S início | G chegada | D portão (boca) | E elevador parado | e até onde ele sobe (cabeça)
 export const FASES = [
-  { nome:'Escorrega', mapa:[
+  { nome:'Slide', mapa:[
     '###########',
     '#S........#',
     '#.........#',
@@ -18,7 +18,7 @@ export const FASES = [
     '#.........#',
     '#........G#',
     '###########'] },
-  { nome:'Elevador', mapa:[
+  { nome:'Elevator', mapa:[
     '###########',
     '#S........#',
     '#.........#',
@@ -36,7 +36,7 @@ export const FASES = [
     '#..########',
     '#........G#',
     '###########'] },
-  { nome:'Sobe e desce', mapa:[
+  { nome:'Up and down', mapa:[
     '###########',
     '#S........#',
     '#....#....#',
@@ -61,7 +61,7 @@ export const FASES = [
     '#.........#',
     '#G...#....#',
     '###########'] },
-  { nome:'Careta total', mapa:[
+  { nome:'Funny faces', mapa:[
     '###########',
     '#S........#',
     '#..#..#...#',

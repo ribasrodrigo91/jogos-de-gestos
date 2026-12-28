@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bolinha Maluca</title>
+<title>Crazy Ball</title>
 <style>
   html,body{margin:0;height:100%;background:#0c0a28;overflow:hidden;font-family:"Chalkboard SE","Comic Sans MS",sans-serif;color:#fff1e8}
   canvas{position:fixed;inset:0;width:100%;height:100%}
@@ -24,27 +24,27 @@
 <link rel="stylesheet" href="comum.css">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bolinha Maluca">
+<meta name="apple-mobile-web-app-title" content="Crazy Ball">
 </head>
 <body>
 <canvas id="c"></canvas>
 <canvas id="c2"></canvas>
 <video id="v" playsinline muted></video>
 <button id="menu" hidden>Menu</button>
-<div class="cantos"><button id="som">Som</button><button id="musica">Música</button></div>
+<div class="cantos"><button id="som">Sound</button><button id="musica">Music</button></div>
 <div id="capa">
-  <h1>Bolinha Maluca</h1>
-  <p>Levem a bolinha até a bandeira, lá embaixo do labirinto.</p>
+  <h1>Crazy Ball</h1>
+  <p>Take the ball to the flag at the bottom of the maze.</p>
   <ul>
-    <li><i class="ic" data-i="mao"></i> Mão para os lados: a bolinha vai atrás</li>
-    <li><i class="ic" data-i="pinca"></i> Pinça: pula</li>
-    <li><i class="ic" data-i="cabeca"></i> Inclinar a cabeça: sobe o elevador</li>
-    <li><i class="ic" data-i="boca"></i> Abrir a boca: abre o portão</li>
+    <li><i class="ic" data-i="mao"></i> Move your hand: the ball follows it</li>
+    <li><i class="ic" data-i="pinca"></i> Pinch: jump</li>
+    <li><i class="ic" data-i="cabeca"></i> Tilt your head: lift goes up</li>
+    <li><i class="ic" data-i="boca"></i> Open your mouth: gate opens</li>
   </ul>
-  <p class="deite">Vire o celular de lado <i class="ic" data-i="gira"></i> e apoie em algum lugar firme.</p>
-  <button id="ir" disabled>Carregando…</button>
+  <p class="deite">Turn your phone sideways <i class="ic" data-i="gira"></i> and prop it up somewhere steady.</p>
+  <button id="ir" disabled>Loading…</button>
   <p id="erro" role="alert"></p>
-  <p>Outros jogos: <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="luta.html">Luta Maluca</a> · <a href="moto.html">Moto Maluca</a> · <a href="tiro.html">Tiroteio Maluco</a></p>
+  <p>More games: <a href="comilanca.html">Munch Time</a> · <a href="bolhas.html">Bubble Pop</a> · <a href="luta.html">Crazy Fight</a> · <a href="moto.html">Crazy Bikes</a> · <a href="tiro.html">Crazy Shootout</a></p>
 </div>
 <script type="module">
 import { NOMES, icones, ROSTOS, pixelao, texto, foto, fotografar } from './comum.js';
@@ -82,26 +82,26 @@ const novoJogador = () => ({ alvo:null, pinca:false, pulou:false, boca:false, ca
 const P = [novoJogador(), novoJogador()];
 
 botao.onclick = async () => {
-  botao.disabled = true; botao.textContent = 'Preparando…'; erro.textContent = '';
+  botao.disabled = true; botao.textContent = 'Getting ready…'; erro.textContent = '';
   try {
     etapas(4); ligarSom();
     document.documentElement.requestFullscreen?.().catch(() => {});
-    await etapa('Ligando a câmera');
+    await etapa('Starting the camera');
     const fluxo = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } });
     video.srcObject = fluxo; await video.play();
     const arq = await motorVisao();
-    await etapa('Aprendendo a ver mãos'); dMaos ??= await criar(HandLandmarker, arq, 'hand', { numHands:4, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
-    await etapa('Aprendendo a ver rostos'); dRostos ??= await Rostos.criar(arq);
+    await etapa('Learning to see hands'); dMaos ??= await criar(HandLandmarker, arq, 'hand', { numHands:4, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
+    await etapa('Learning to see faces'); dRostos ??= await Rostos.criar(arq);
     carregou(); capa.hidden = true; musica('calma', 0); volumeMusica(.55); await fotografar(video, dRostos, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); irMenu(); antes = performance.now(); requestAnimationFrame(quadro);
   } catch (e) {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
     erro.textContent = e.name === 'NotAllowedError'
-      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema, Privacidade, Câmera) e tente de novo.'
-      : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
-      : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
-      : 'Não consegui iniciar: ' + e.message;
-    carregou(); botao.disabled = false; botao.textContent = 'Tentar de novo';
+      ? 'The camera is blocked. Allow it from the icon next to the address (or in System Settings, Privacy, Camera) and try again.'
+      : e.name === 'NotFoundError' ? 'No camera found.'
+      : e.name === 'NotReadableError' ? 'Another app is using the camera. Close it and try again.'
+      : 'Could not start: ' + e.message;
+    carregou(); botao.disabled = false; botao.textContent = 'Try again';
   }
 };
 async function criar(Tipo, arq, nome, extra){
@@ -270,8 +270,8 @@ function desenharMundo(m, cx, larg, cores, alvo, quem){
 }
 function dica(m){
   const d = (x, y) => Math.hypot(m.b.x - x, m.b.y - y);
-  if (m.elevadores.some(e => d(e.x + 1, e.base - .5) < 1.6 && e.y > e.base - .1)) return ['cabeca', 'Incline a cabeça! :cabeca:'];
-  if (m.portoes.some(p => !p.aberto && d(p.c + .5, p.r + .5) < 1.7)) return ['boca', 'Abra a boca! :boca:'];
+  if (m.elevadores.some(e => d(e.x + 1, e.base - .5) < 1.6 && e.y > e.base - .1)) return ['cabeca', 'Tilt your head! :cabeca:'];
+  if (m.portoes.some(p => !p.aberto && d(p.c + .5, p.r + .5) < 1.7)) return ['boca', 'Open your mouth! :boca:'];
   return null;
 }
 function painel(i, agora){ // gestos que valem para este jogador, acesos quando a câmera reconhece
@@ -303,18 +303,18 @@ function desenhar(agora){
   }
 
   if (J.tela === 'menu') {
-    escrever('Escolha com a mão', W/2, H*.13, U*.09);
-    ['Um contra o outro', 'Juntos'].forEach((nome, i) => {
+    escrever('Choose with your hand', W/2, H*.13, U*.09);
+    ['Versus', 'Together'].forEach((nome, i) => {
       const a = alvoMenu(i);
       circulo(a.x, a.y, a.r, 'rgba(12,10,40,.55)', 'rgba(255,241,232,.6)', U*.012);
       g.beginPath(); g.arc(a.x, a.y, a.r, -1.5708, -1.5708 + 6.2832 * Math.min(1, J.carga[i])); g.strokeStyle = AMARELO; g.lineWidth = U*.03; g.stroke();
       emoji(i ? ':toque:' : ':bandeira:', a.x, a.y, a.r); escrever(nome, a.x, a.y - a.r - U*.06, U*.06, CREME, 'center', W*.46);
     });
-    if (J.recorde) escrever('Melhor tempo juntos: ' + relogio(J.recorde), W/2, H*.9, U*.045, AMARELO);
+    if (J.recorde) escrever('Best time together: ' + relogio(J.recorde), W/2, H*.9, U*.045, AMARELO);
   } else if (J.tela !== 'fim') {
     painel(0, agora); painel(1, agora);
     if (J.modo === 'juntos') {
-      escrever(`Fase ${J.fase+1} de ${FASES.length}`, W*.03, H*.05, U*.04, CREME, 'left');
+      escrever(`Stage ${J.fase+1} of ${FASES.length}`, W*.03, H*.05, U*.04, CREME, 'left');
       escrever(relogio(J.tempo + (J.tela === 'passou' ? 0 : J.mundos[0].tempo)), W*.97, H*.05, U*.05, AMARELO, 'right');
     } else for (const i of [0,1]) escrever(`${NOMES[i]}: ${J.vitorias[i]}`, W * (i ? .97 : .03), H*.05, U*.05, CORES[i], i ? 'right' : 'left');
   }
@@ -325,24 +325,24 @@ function desenhar(agora){
   });
   if (J.tela === 'apresenta') {
     g.fillStyle = 'rgba(12,10,40,.6)'; g.fillRect(0, 0, W, H);
-    escrever(`Fase ${J.fase+1}: ${FASES[J.fase].nome}`, W/2, H*.2, U*.11, AMARELO, 'center', W*.9);
+    escrever(`Stage ${J.fase+1}: ${FASES[J.fase].nome}`, W/2, H*.2, U*.11, AMARELO, 'center', W*.9);
     escrever(Math.min(3, Math.ceil(J.t)), W/2, H*.48, U*.2);
     for (const i of [0,1]) {
-      const l = J.modo === 'corrida' ? ['Chegue primeiro', 'na bandeira! :bandeira:'] : papel(i) === 'mao' ? [':mao: leva para os lados', ':boca: abre o portão'] : [':pinca: pula', ':cabeca: sobe o elevador'];
+      const l = J.modo === 'corrida' ? ['Get to the flag', 'first! :bandeira:'] : papel(i) === 'mao' ? [':mao: moves the ball', ':boca: opens the gate'] : [':pinca: pula', ':cabeca: lifts the platform'];
       const x = W * (i ? .8 : .2); escrever(NOMES[i], x, H*.4, U*.075, CORES[i]);
       l.forEach((s, k) => escrever(s, x, H*(.5 + k*.08), U*.045, CREME, 'center', W*.32));
     }
   } else if (J.tela === 'passou') {
     vencedor(J.modo === 'juntos' || J.vencedor < 0 ? [0,1] : [J.vencedor], H*.1);
-    escrever(J.modo === 'juntos' ? 'Passaram de fase!' : J.vencedor < 0 ? 'Empate!' : `${NOMES[J.vencedor]} chegou primeiro!`, W/2, H*.42, U*.12, AMARELO, 'center', W*.9);
+    escrever(J.modo === 'juntos' ? 'Stage clear!' : J.vencedor < 0 ? 'Draw!' : `${NOMES[J.vencedor]} got there first!`, W/2, H*.42, U*.12, AMARELO, 'center', W*.9);
   } else if (J.tela === 'fim') {
     const [a, b] = J.vitorias; vencedor(J.modo === 'juntos' || a === b ? [0,1] : [a > b ? 0 : 1], H*.05);
     if (J.modo === 'juntos') {
-      escrever('Vocês conseguiram!', W/2, H*.35, U*.13, AMARELO, 'center', W*.9);
-      escrever('Tempo: ' + relogio(J.tempo), W/2, H*.52, U*.08);
-      escrever(J.novoRecorde ? 'Novo recorde! :trofeu:' : 'Recorde: ' + relogio(J.recorde), W/2, H*.65, U*.055);
+      escrever('You did it!', W/2, H*.35, U*.13, AMARELO, 'center', W*.9);
+      escrever('Time: ' + relogio(J.tempo), W/2, H*.52, U*.08);
+      escrever(J.novoRecorde ? 'New record! :trofeu:' : 'Record: ' + relogio(J.recorde), W/2, H*.65, U*.055);
     } else {
-      escrever(a === b ? 'Deu empate!' : `${NOMES[a > b ? 0 : 1]} ganhou! :trofeu:`, W/2, H*.38, U*.14, AMARELO, 'center', W*.9);
+      escrever(a === b ? 'It is a draw!' : `${NOMES[a > b ? 0 : 1]} wins! :trofeu:`, W/2, H*.38, U*.14, AMARELO, 'center', W*.9);
       escrever(`${a} × ${b}`, W/2, H*.56, U*.12);
     }
   }
@@ -354,7 +354,7 @@ function quadro(agora){
   const dt = Math.max(0, Math.min(.1, (agora - antes) / 1000)); antes = agora;
   lerCamera(agora); atualizar(dt, agora); desenhar(agora); requestAnimationFrame(quadro);
 }
-preparar('hand', 'face'); botoesSom($('som'), $('musica')); botao.disabled = false; botao.textContent = 'Jogar';
+preparar('hand', 'face'); botoesSom($('som'), $('musica')); botao.disabled = false; botao.textContent = 'Play';
 </script>
 </body>
 </html>

@@ -58,7 +58,7 @@ function criarTexturas(){
   }, 256);
 }
 export function criar3D(){
-  tela = document.createElement('canvas'); gl = tela.getContext('webgl', { antialias:false, preserveDrawingBuffer:true, alpha:false }); if (!gl) throw new Error('este aparelho não tem suporte a 3D (WebGL).');
+  tela = document.createElement('canvas'); gl = tela.getContext('webgl', { antialias:false, preserveDrawingBuffer:true, alpha:false }); if (!gl) throw new Error('this device does not support 3D (WebGL).');
   const P = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(P, o) } gl.linkProgram(P); gl.useProgram(P);
   for (const u of ['vp','m','esc','rep','s','cor','nevoa','brilho','longe']) L[u] = gl.getUniformLocation(P, u); for (const a of ['p','n','uv']) { L['a' + a] = gl.getAttribLocation(P, a); gl.enableVertexAttribArray(L['a' + a]) }
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); criarMalhas(); criarTexturas(); return tela;
@@ -70,8 +70,8 @@ function des(ma, M, t, cor = '#ffffff', { rep = 0, brilho = 0, a = 1 } = {}){
 }
 const cubo = (M, x, y, z, w, h, d, t = 'liso', cor = '#ffffff', o) => des('cubo', sc(mv(M, x, y, z), w, h, d), t, cor, o);
 const MAPAS = [
-  { nome:'Vila do deserto', piso:'areia', parede:'barro', ceu:'ceuDia', nevoa:'#e6cfa0', longe:52, container:'#c9703c', clara:'#ffffff' },
-  { nome:'Depósito noturno', piso:'piso', parede:'tijolo', ceu:'ceuNoite', nevoa:'#191a3c', longe:30, container:'#3c7fc9', clara:'#c4c8ea' },
+  { nome:'Desert village', piso:'areia', parede:'barro', ceu:'ceuDia', nevoa:'#e6cfa0', longe:52, container:'#c9703c', clara:'#ffffff' },
+  { nome:'Night warehouse', piso:'piso', parede:'tijolo', ceu:'ceuNoite', nevoa:'#191a3c', longe:30, container:'#3c7fc9', clara:'#c4c8ea' },
 ];
 export const nomeMapa = i => MAPAS[i].nome;
 function cenario(mapa, m, t, manchas){

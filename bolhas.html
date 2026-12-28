@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estoura Bolhas</title>
+<title>Bubble Pop</title>
 <style>
   html,body{margin:0;height:100%;background:#0c0a28;overflow:hidden;font-family:"Chalkboard SE","Comic Sans MS",sans-serif;color:#fff1e8}
   canvas{position:fixed;inset:0;width:100%;height:100%}
@@ -20,19 +20,19 @@
 <link rel="stylesheet" href="comum.css">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Estoura Bolhas">
+<meta name="apple-mobile-web-app-title" content="Bubble Pop">
 </head>
 <body>
 <canvas id="c"></canvas>
 <video id="v" playsinline muted></video>
-<div class="cantos"><button id="som">Som</button><button id="musica">Música</button></div>
+<div class="cantos"><button id="som">Sound</button><button id="musica">Music</button></div>
 <div id="capa">
-  <h1>Estoura Bolhas</h1>
-  <p>Fiquem lado a lado, a um passo e meio da tela. Estourem as bolhas com as mãos e fujam dos cactos!</p>
-  <p class="deite">Vire o celular de lado <i class="ic" data-i="gira"></i> e apoie em algum lugar firme.</p>
-  <button id="ir" disabled>Carregando…</button>
+  <h1>Bubble Pop</h1>
+  <p>Stand side by side, a step and a half from the screen. Pop the bubbles with your hands and avoid the cacti!</p>
+  <p class="deite">Turn your phone sideways <i class="ic" data-i="gira"></i> and prop it up somewhere steady.</p>
+  <button id="ir" disabled>Loading…</button>
   <p id="erro" role="alert"></p>
-  <p><a href="./" style="color:#ffec27">Bolinha Maluca</a> · <a href="comilanca.html" style="color:#ffec27">Comilança</a> · <a href="luta.html" style="color:#ffec27">Luta Maluca</a> · <a href="moto.html" style="color:#ffec27">Moto Maluca</a> · <a href="tiro.html" style="color:#ffec27">Tiroteio Maluco</a></p>
+  <p><a href="./" style="color:#ffec27">Crazy Ball</a> · <a href="comilanca.html" style="color:#ffec27">Munch Time</a> · <a href="luta.html" style="color:#ffec27">Crazy Fight</a> · <a href="moto.html" style="color:#ffec27">Crazy Bikes</a> · <a href="tiro.html" style="color:#ffec27">Crazy Shootout</a></p>
 </div>
 <script type="module">
 import { NOMES, icones, pixelao, texto, foto, fotografar } from './comum.js';
@@ -70,25 +70,25 @@ const melodia = ns => ns.forEach((n, i) => som(n, n, .16, 'square', .07, i * .11
 
 // ---------- câmera e mãos ----------
 botao.onclick = async () => {
-  botao.disabled = true; botao.textContent = 'Preparando…'; erro.textContent = '';
+  botao.disabled = true; botao.textContent = 'Getting ready…'; erro.textContent = '';
   try {
     etapas(4); ligarSom();
     document.documentElement.requestFullscreen?.().catch(() => {});
-    await etapa('Ligando a câmera');
+    await etapa('Starting the camera');
     const fluxo = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } });
     video.srcObject = fluxo; await video.play();
-    await etapa('Aprendendo a ver mãos'); detector ??= await criarDetector();
-    await etapa('Aprendendo a ver rostos'); rostos ??= await Rostos.criar(await motorVisao());
+    await etapa('Learning to see hands'); detector ??= await criarDetector();
+    await etapa('Learning to see faces'); rostos ??= await Rostos.criar(await motorVisao());
     carregou(); capa.hidden = true; musica('calma', 2); volumeMusica(.55); await fotografar(video, rostos, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); novaEspera(); antes = performance.now(); requestAnimationFrame(quadro);
   } catch (e) {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
     erro.textContent = e.name === 'NotAllowedError'
-      ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou em Ajustes do Sistema, Privacidade, Câmera) e tente de novo.'
-      : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
-      : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
-      : 'Não consegui iniciar: ' + e.message;
-    carregou(); botao.disabled = false; botao.textContent = 'Tentar de novo';
+      ? 'The camera is blocked. Allow it from the icon next to the address (or in System Settings, Privacy, Camera) and try again.'
+      : e.name === 'NotFoundError' ? 'No camera found.'
+      : e.name === 'NotReadableError' ? 'Another app is using the camera. Close it and try again.'
+      : 'Could not start: ' + e.message;
+    carregou(); botao.disabled = false; botao.textContent = 'Try again';
   }
 };
 async function criarDetector(){
@@ -243,18 +243,18 @@ function desenhar(){
   if (J.clarao) { g.fillStyle = `rgba(255,236,39,${J.clarao*.6})`; g.fillRect(0, 0, W, H) }
 
   if (J.fase === 'espera') {
-    escrever('Mão no círculo para começar', W/2, H*.13, U*.075);
-    if (J.recorde) escrever('Recorde da dupla: ' + J.recorde, W/2, H*.23, U*.042, AMARELO);
+    escrever('Hand in the circle to start', W/2, H*.13, U*.075);
+    if (J.recorde) escrever('Team record: ' + J.recorde, W/2, H*.23, U*.042, AMARELO);
     for (const i of [0,1]) {
       const a = alvo(i), ok = J.pronto[i] >= 1;
       circulo(a.x, a.y, a.r, ok ? CORES[i] : 'rgba(12,10,40,.45)', 'rgba(255,241,232,.6)', U*.012);
       g.beginPath(); g.arc(a.x, a.y, a.r, -1.5708, -1.5708 + 6.2832*J.pronto[i]); g.strokeStyle = CORES[i]; g.lineWidth = U*.028; g.stroke();
       emoji(ok ? ':joinha:' : ':mao:', a.x, a.y, a.r); escrever(NOMES[i], a.x, a.y - a.r - U*.06, U*.065, CORES[i]);
     }
-    if (J.sozinho) escrever(`Começa sozinho em ${Math.ceil(7 - J.sozinho)}…`, W/2, H*.92, U*.045);
+    if (J.sozinho) escrever(`Starts by itself in ${Math.ceil(7 - J.sozinho)}…`, W/2, H*.92, U*.045);
   } else if (J.fase === 'contagem') {
     escrever(Math.ceil(J.t), W/2, H*.45, U*.35, AMARELO);
-    escrever('Estourem as bolhas. Cuidado com o :cacto:!', W/2, H*.75, U*.055);
+    escrever('Pop the bubbles. Watch out for the :cacto:!', W/2, H*.75, U*.055);
   } else {
     for (const i of [0,1]) if (J.ativos[i]) {
       const x = i ? W - U*.05 : U*.05, al = i ? 'right' : 'left';
@@ -267,13 +267,13 @@ function desenhar(){
     const w = Math.min(W*.4, U*.7), h = U*.032, x = (W-w)/2, y = H - U*.07, cheio = J.poder >= PODER_EM;
     g.fillStyle = 'rgba(12,10,40,.8)'; g.beginPath(); g.roundRect(x, y, w, h, 0); g.fill();
     if (J.poder) { g.fillStyle = AMARELO; g.beginPath(); g.roundRect(x, y, Math.max(h, w*J.poder/PODER_EM), h, 0); g.fill() }
-    escrever(cheio ? (dupla ? 'Fechem a mão juntos! :dois:' : 'Feche a mão! :punho:') : 'Superpoder', W/2, y - U*.04, cheio ? U*.07 : U*.035, cheio ? AMARELO : CREME);
+    escrever(cheio ? (dupla ? 'Close your hands together! :dois:' : 'Close your hand! :punho:') : 'Superpower', W/2, y - U*.04, cheio ? U*.07 : U*.035, cheio ? AMARELO : CREME);
   }
   if (J.fase === 'fim') {
     const [a, b] = J.pontos; vencedor(!dupla ? [J.ativos[0] ? 0 : 1] : a === b ? [0,1] : [a > b ? 0 : 1], H*.05);
-    escrever(!dupla ? 'Mandou bem!' : a === b ? 'Empate!' : `${NOMES[a > b ? 0 : 1]} ganhou!`, W/2, H*.38, U*.15, AMARELO);
-    escrever(`${dupla ? 'Juntos' : 'Você'}: ${a+b} pontos`, W/2, H*.55, U*.08);
-    escrever(J.novoRecorde ? 'Novo recorde! :trofeu:' : 'Recorde: ' + J.recorde, W/2, H*.67, U*.055);
+    escrever(!dupla ? 'Well done!' : a === b ? 'Draw!' : `${NOMES[a > b ? 0 : 1]} ganhou!`, W/2, H*.38, U*.15, AMARELO);
+    escrever(`${dupla ? 'Together' : 'You'}: ${a+b} points`, W/2, H*.55, U*.08);
+    escrever(J.novoRecorde ? 'New record! :trofeu:' : 'Record: ' + J.recorde, W/2, H*.67, U*.055);
   }
 }
 let antes = 0;
@@ -281,7 +281,7 @@ function quadro(agora){
   const dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
   lerMaos(agora); atualizar(Math.max(0, dt), agora); desenhar(); requestAnimationFrame(quadro);
 }
-preparar('hand', 'face'); botoesSom(document.getElementById('som'), document.getElementById('musica')); botao.disabled = false; botao.textContent = 'Jogar';
+preparar('hand', 'face'); botoesSom(document.getElementById('som'), document.getElementById('musica')); botao.disabled = false; botao.textContent = 'Play';
 </script>
 </body>
 </html>

@@ -65,27 +65,27 @@ let rodando = false, temFoto = true;
 export function voltarCapa(){ $('capa').hidden = false; $('menu').hidden = true; $('fotos').hidden = !temFoto } // para trocar de modo ou refazer as fotos
 export function iniciar({ aoMedir, comecar, quadro, poses, semFoto }){
   if (aoMedir) { aoMudar.push(aoMedir); aoMedir() }
-  const botoes = [$('ir'), $('ir2')], nomes = ['1 jogador', '2 jogadores'], erro = $('erro'); botoesSom($('som'), $('musica'));
+  const botoes = [$('ir'), $('ir2')], nomes = ['1 player', '2 players'], erro = $('erro'); botoesSom($('som'), $('musica'));
   let antes = 0, refazer = true; temFoto = !semFoto; preparar('hand', 'face');
   const livre = () => botoes.forEach((b, i) => { b.disabled = b.hidden = false; b.textContent = nomes[i] });
   const roda = agora => { const dt = Math.max(0, Math.min(.1, (agora - antes) / 1000)); antes = agora;
     if ($('capa').hidden && !$('cabine')) { const e = encaixe(); gestos.ler(video, agora, (x, y) => ({ x: W - (e.x + x * e.s), y: e.y + y * e.s }), W); quadro(dt, agora) } requestAnimationFrame(roda) };
-  $('fotos').onclick = () => { refazer = true; $('fotos').textContent = 'Novas fotos: sim' };
+  $('fotos').onclick = () => { refazer = true; $('fotos').textContent = 'New photos: yes' };
   botoes.forEach((botao, k) => botao.onclick = async () => {
-    const solo = k === 0; botoes.forEach(b => b.disabled = true); botao.textContent = rodando ? 'Já vai…' : 'Preparando…'; erro.textContent = ''; etapas(5);
+    const solo = k === 0; botoes.forEach(b => b.disabled = true); botao.textContent = rodando ? 'Almost there…' : 'Getting ready…'; erro.textContent = ''; etapas(5);
     try {
       ligarSom(); try { speechSynthesis.getVoices() } catch {}
       document.documentElement.requestFullscreen?.().catch(() => {});
-      if (!video.srcObject?.active) { await etapa('Ligando a câmera'); video.srcObject = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } }); await video.play() }
+      if (!video.srcObject?.active) { await etapa('Starting the camera'); video.srcObject = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } }); await video.play() }
       gestos ??= await Gestos.criar(); P = gestos.P; gestos.solo = solo; carregou();
       $('capa').hidden = true;
       if (!semFoto && (refazer || !ROSTOS[0] || (!solo && !ROSTOS[1]))) await fotografar(video, gestos.rosto, n => n ? FX.bip() : FX.foto(), { poses, solo });
-      refazer = false; $('fotos').textContent = 'Novas fotos'; livre();
+      refazer = false; $('fotos').textContent = 'New photos'; livre();
       gestos.calibrar(); comecar(solo); if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(roda) }
     } catch (e) {
       console.error(e); if (!rodando) { video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null } $('capa').hidden = false; $('cabine')?.remove(); carregou(); livre();
-      erro.textContent = e.name === 'NotAllowedError' ? 'A câmera está bloqueada. Libere no ícone ao lado do endereço (ou nos ajustes de privacidade do aparelho) e tente de novo.'
-        : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.' : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.' : 'Não consegui iniciar: ' + e.message;
+      erro.textContent = e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it from the icon next to the address (or in the privacy settings of your device) and try again.'
+        : e.name === 'NotFoundError' ? 'No camera found.' : e.name === 'NotReadableError' ? 'Another app is using the camera. Close it and try again.' : 'Could not start: ' + e.message;
     }
   });
   livre();

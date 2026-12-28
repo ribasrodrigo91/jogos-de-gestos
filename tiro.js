@@ -1,10 +1,10 @@
 // Regras do tiroteio de tinta. Não depende da tela: teste-tiro.mjs põe robôs para jogar com este mesmo arquivo.
 export const LADO = 13, PASSO = 1/60, META = 5, TEMPO = 150;
 export const ARMAS = [
-  { nome:'Pistola',       dano:15, cad:.27, pente:12, rec:1,   vel:46, erro:.008, bolas:1 },
-  { nome:'Metralhadora',  dano:8,  cad:.1,  pente:30, rec:1.6, vel:46, erro:.03,  bolas:1 },
-  { nome:'Espingarda',    dano:8,  cad:.8,  pente:6,  rec:1.7, vel:42, erro:.075, bolas:8 },
-  { nome:'Lança-balão',   dano:60, cad:1.1, pente:3,  rec:1.8, vel:19, erro:.01,  bolas:1, raio:2.7, cai:13 },
+  { nome:'Pistol',       dano:15, cad:.27, pente:12, rec:1,   vel:46, erro:.008, bolas:1 },
+  { nome:'Rapid blaster',  dano:8,  cad:.1,  pente:30, rec:1.6, vel:46, erro:.03,  bolas:1 },
+  { nome:'Scatter blaster',    dano:8,  cad:.8,  pente:6,  rec:1.7, vel:42, erro:.075, bolas:8 },
+  { nome:'Balloon launcher',   dano:60, cad:1.1, pente:3,  rec:1.8, vel:19, erro:.01,  bolas:1, raio:2.7, cai:13 },
 ];
 const metade = [ // cada peça aparece duas vezes, girada, para o mapa ser justo
   { x:-5.4, z:-3.2, w:1.7, d:1.7, h:1.15, t:'caixa' }, { x:-7.2, z:-3.2, w:1.7, d:1.7, h:2.3, t:'caixa' }, { x:4.8, z:-5.6, w:3.4, d:.9, h:1.15, t:'mureta' }, { x:-1.6, z:-6.6, w:1.5, d:1.5, h:1.15, t:'caixa' },

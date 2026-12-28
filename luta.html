@@ -1,36 +1,36 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Luta Maluca</title>
+<title>Crazy Fight</title>
 <link rel="stylesheet" href="arcade.css">
 <link rel="stylesheet" href="comum.css">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Luta Maluca">
+<meta name="apple-mobile-web-app-title" content="Crazy Fight">
 </head>
 <body>
 <canvas id="c"></canvas>
 <video id="v" playsinline muted></video>
-<div class="cantos"><button id="som">Som</button><button id="musica">Música</button><button id="menu" hidden>Menu</button></div>
+<div class="cantos"><button id="som">Sound</button><button id="musica">Music</button><button id="menu" hidden>Menu</button></div>
 <div id="capa">
-  <h1>Luta Maluca</h1>
+  <h1>Crazy Fight</h1>
   <ul>
-    <li><i class="ic" data-i="soco"></i> Fechar a mão: soco (sem parar: combo!)</li>
-    <li><i class="ic" data-i="dois"></i> As duas mãos juntas: marretada</li>
-    <li><i class="ic" data-i="punho"></i> Punho para o alto: gancho</li>
-    <li><i class="ic" data-i="cabeca"></i> Inclinar: anda. Com soco: chutes</li>
-    <li><i class="ic" data-i="baixo"></i> Agachar escapa. Com soco: rasteira</li>
-    <li><i class="ic" data-i="cima"></i> Pular. Com soco: voadora</li>
-    <li><i class="ic" data-i="mao"></i> Mãos abertas no rosto: defesa</li>
-    <li><i class="ic" data-i="boca"></i> Abrir a boca: superpoder</li>
+    <li><i class="ic" data-i="soco"></i> Close your hand: punch (keep going: combo!)</li>
+    <li><i class="ic" data-i="dois"></i> Both hands together: hammer</li>
+    <li><i class="ic" data-i="punho"></i> Fist up high: uppercut</li>
+    <li><i class="ic" data-i="cabeca"></i> Lean: walk. With a punch: kicks</li>
+    <li><i class="ic" data-i="baixo"></i> Duck: dodge. With a punch: sweep</li>
+    <li><i class="ic" data-i="cima"></i> Jump. With a punch: flying kick</li>
+    <li><i class="ic" data-i="mao"></i> Open hands at your face: block</li>
+    <li><i class="ic" data-i="boca"></i> Open your mouth: superpower</li>
   </ul>
-  <p>Socos só para a tela, nunca para o lado!</p>
-  <p class="deite">Vire o celular de lado <i class="ic" data-i="gira"></i> e apoie em algum lugar firme.</p>
-  <div><button id="ir" disabled>Carregando…</button><button id="ir2" disabled hidden>2 jogadores</button><button id="fotos" hidden>Novas fotos</button></div>
+  <p>Punch toward the screen, never sideways!</p>
+  <p class="deite">Turn your phone sideways <i class="ic" data-i="gira"></i> and prop it up somewhere steady.</p>
+  <div><button id="ir" disabled>Loading…</button><button id="ir2" disabled hidden>2 players</button><button id="fotos" hidden>New photos</button></div>
   <p id="erro" role="alert"></p>
-  <p><a href="./">Bolinha Maluca</a> · <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="moto.html">Moto Maluca</a> · <a href="tiro.html">Tiroteio Maluco</a></p>
+  <p><a href="./">Crazy Ball</a> · <a href="comilanca.html">Munch Time</a> · <a href="bolhas.html">Bubble Pop</a> · <a href="moto.html">Crazy Bikes</a> · <a href="tiro.html">Crazy Shootout</a></p>
 </div>
 <script type="module">
 import { NOMES } from './comum.js';
@@ -53,12 +53,12 @@ window.jogo = { J, E, get P(){ return P }, maos:() => gestos.maos, rostos:() => 
 function irEscolha(){ Object.assign(J, { tela:'escolha', tipo:[null,null], carga:[[0,0,0,0],[0,0,0,0]], cpu:[false,J.solo], etapa:0, luta:null, vitorias:[0,0], round:1, espera:0 }); limparEfeitos(); $('menu').hidden = false; musica('menu'); volumeMusica(.5) }
 $('menu').onclick = () => { irEscolha(); voltarCapa() };
 const chefe = () => J.solo && J.etapa === 3, nivel = () => J.solo ? NIVEIS[J.etapa] : COMPUTADOR;
-const nomeDe = i => i && chefe() ? 'Sombra' : LUTADORES[J.tipo[i]].nome, falaDe = i => i && chefe() ? 'Shadow' : LUTADORES[J.tipo[i]].fala;
+const nomeDe = i => i && chefe() ? 'Shadow' : LUTADORES[J.tipo[i]].nome, falaDe = i => i && chefe() ? 'Shadow' : LUTADORES[J.tipo[i]].fala;
 // aparência de cada um: lutador + rosto da foto + o que foi escolhido no vestiário. O chefe é a sombra do próprio jogador
 function vis(i, tipo = J.tipo[i]){ if (i && chefe()) return visual(J.tipo[0], { rosto:TRACOS[0], escolha:J.look[0], sombra:true }); return visual(tipo, { rosto:J.cpu[i] ? null : TRACOS[i], escolha:J.look[i], outro:i === 1 && J.tipo[0] === tipo }) }
 const gritar = (i, qual) => grito(J.tipo[i] ?? 0, qual, i === 1 && chefe());
 // ---------- vestiário ----------
-const ITENS = [['cabelo',':cabelo:','Cabelo',CABELOS], ['corpo',':musculo:','Músculos',CORPOS], ['pele',':tinta:','Pele',PELES], ['roupa',':camisa:','Roupa',ROUPAS], ['acess',':coroa:','Enfeite',ACESSORIOS], ['ok',':certo:','Pronto',null]];
+const ITENS = [['cabelo',':cabelo:','Hair',CABELOS], ['corpo',':musculo:','Muscles',CORPOS], ['pele',':tinta:','Skin',PELES], ['roupa',':camisa:','Outfit',ROUPAS], ['acess',':coroa:','Extra',ACESSORIOS], ['ok',':certo:','Ready',null]];
 const vaiVestir = i => !(i && J.solo) && !J.cpu[i];
 function irVestiario(){ const nova = () => ({ cabelo:Math.random() * 6 | 0, acess:Math.random() < .6 ? 1 + (Math.random() * 5 | 0) : 0, roupa:Math.random() * 6 | 0, corpo:Math.random() * 6 | 0 }); J.look = [0,1].map(i => J.cpu[i] && !J.solo ? nova() : {}); Object.assign(J, { tela:'vestiario', t:TROCA, pronto:[!vaiVestir(0), !vaiVestir(1)], botao:[null,null], muda:[0,0], espera:0 }); FX.gongo(); locutor('Customize your fighter!') }
 function botaoV(i, k){ const lado = J.solo ? W : W / 2, cx = J.solo ? W / 2 : W * (i ? .75 : .25), s = Math.min(lado * .2, H * .2); return { x:cx + (k < 3 ? -1 : 1) * Math.min(lado * .37, H * .55), y:H * (.32 + (k % 3) * .235), s } }
@@ -74,14 +74,14 @@ $('c').addEventListener('pointerdown', e => { // também dá para escolher com o
   if (J.tela === 'vestiario') { for (const i of [0,1]) if (vaiVestir(i)) for (let k = 0; k < 6; k++) if (em(botaoV(i, k))) trocar(i, k) }
   else if (J.tela === 'escolha') for (const i of J.solo ? [0] : [0,1]) for (let k = 0; k < 4; k++) if (J.tipo[i] == null && em(cartao(i, k))) J.carga[i][k] = 2;
 });
-const dono = i => J.solo ? (i ? nomeDe(1) : 'Você') : J.cpu[i] ? 'O robô' : NOMES[i];
+const dono = i => J.solo ? (i ? nomeDe(1) : 'You') : J.cpu[i] ? 'The robot' : NOMES[i];
 function irEscada(){ // mostra os quatro adversários e quem é o próximo
   J.tipo[1] = J.rivais[J.etapa]; Object.assign(J, { tela:'escada', t:4, vitorias:[0,0], round:1, luta:null }); limparEfeitos(); musica('menu'); volumeMusica(.4); FX.gongo(); locutor(chefe() ? 'Final battle! Shadow!' : 'Stage ' + ['one', 'two', 'three'][J.etapa] + '! ' + falaDe(1));
 }
 function irVersus(){ J.tela = 'versus'; J.t = J.solo && J.etapa ? 4 : 8; FX.gongo(); locutor(falaDe(0) + ' versus ' + falaDe(1)) }
 function novoRound(){ Object.assign(J, { tela:'pronto', t:2.4, luta:criarLuta(...J.tipo), mem:{}, resto:0, combo:[{n:0,t:0},{n:0,t:0}] }); limparEfeitos(); gestos.calibrar(); musica('luta', J.trilha++); volumeMusica(.42); FX.gongo(); locutor('Round ' + ['', 'one', 'two', 'three', 'four', 'five'][J.round]) }
 function cartao(i, k){ if (J.solo) { const s = Math.min(W * .21, H * .5); return { x: W/2 + (k - 1.5) * s * 1.1, y: H * .52, s } }  const s = Math.min(W * .19, H * .3); return { x: W * (i ? .75 : .25) + (k % 2 ? 1 : -1) * s * .55, y: H * (.22) + s * .5 + (k > 1 ? s * 1.1 : 0), s } }
-const PALAVRAS = { soco:['POF!','TUM!','PLOFT!','TOIM!'], forte:['KAPOW!','CATAPLOFT!','BOING!'], poder:['KABUM!'], defendeu:['DEFENDEU!'], tonto:['TONTINHO!'], chute:['TCHAF!','VAPT!','ZUM!'] };
+const PALAVRAS = { soco:['POW!','THUD!','SMACK!','BONK!'], forte:['KAPOW!','WHAM!','BOING!'], poder:['KABOOM!'], defendeu:['BLOCKED!'], tonto:['DIZZY!'], chute:['WHACK!','SWISH!','ZOOM!'] };
 const CORPODER = ['#ffec27', '#ff77a8', '#4fd15a', '#c9a6ff'];
 // a câmera chega perto quando os dois estão perto
 const cam = { x:ARENA/2, larg:12 };
@@ -185,9 +185,9 @@ function desenhar(agora){
   const t = agora / 1000;
   if (J.tela === 'escolha') {
     camera(0, 0, W, H, .55);
-    escrever('Escolha seu lutador', W/2, H*.07, U*.09);
+    escrever('Choose your fighter', W/2, H*.07, U*.09);
     for (const i of J.solo ? [0] : [0,1]) {
-      if (!J.solo) escrever(NOMES[i], W * (i ? .75 : .25), H*.165, U*.05, CORES[i]); else escrever('Você contra a máquina', W/2, H*.17, U*.05, CORES[0]);
+      if (!J.solo) escrever(NOMES[i], W * (i ? .75 : .25), H*.165, U*.05, CORES[i]); else escrever('You versus the machine', W/2, H*.17, U*.05, CORES[0]);
       for (let k = 0; k < 4; k++) {
         const c = cartao(i, k), meu = J.tipo[i] === k, fora = J.tipo[i] != null && !meu, x = c.x - c.s/2, y = c.y - c.s/2;
         g.fillStyle = meu ? AMARELO : CORES[i]; g.fillRect(x - 2*K, y - 2*K, c.s + 4*K, c.s + 4*K); g.fillStyle = ['#7a3b2e','#3d1f63','#143d3a','#2a1b52'][k]; g.fillRect(x, y, c.s, c.s);
@@ -199,47 +199,47 @@ function desenhar(agora){
       }
     }
     const falta = J.tipo.findIndex(q => q == null);
-    escrever(!J.solo && falta >= 0 && J.espera > .5 ? `O robô entra em ${Math.ceil(5 - J.espera)}` : 'Deixe a mão em cima de um deles', W/2, H*.95, U*.045, AMARELO);
+    escrever(!J.solo && falta >= 0 && J.espera > .5 ? `The robot joins in ${Math.ceil(5 - J.espera)}` : 'Hold your hand over one of them', W/2, H*.95, U*.045, AMARELO);
     for (const m of gestos.maos) { g.strokeStyle = CORES[m.lado]; g.lineWidth = U*.012; g.beginPath(); g.arc(m.c.x, m.c.y, m.tam * .5, 0, 6.2832); g.stroke() }
     return;
   }
   if (J.tela === 'vestiario') {
-    camera(0, 0, W, H, .62); escrever('Monte seu lutador', W/2, H*.07, U*.08); escrever(Math.max(0, Math.ceil(J.t)), W*.93, H*.08, U*.09, J.t < 6 ? VERMELHO : AMARELO);
+    camera(0, 0, W, H, .62); escrever('Build your fighter', W/2, H*.07, U*.08); escrever(Math.max(0, Math.ceil(J.t)), W*.93, H*.08, U*.09, J.t < 6 ? VERMELHO : AMARELO);
     for (const i of [0,1]) { if (i && J.solo) continue; const cx = J.solo ? W/2 : W * (i ? .75 : .25), u = Math.min(H * .19, (J.solo ? W : W/2) * .13), v = vis(i);
-      if (!J.solo) escrever(J.cpu[i] ? 'Robô' : NOMES[i], cx, H*.155, U*.045, CORES[i]); g.fillStyle = 'rgba(12,10,40,.55)'; g.beginPath(); g.ellipse(cx, H*.86, u * 1.5, u * .3, 0, 0, 7); g.fill();
+      if (!J.solo) escrever(J.cpu[i] ? 'Robot' : NOMES[i], cx, H*.155, U*.045, CORES[i]); g.fillStyle = 'rgba(12,10,40,.55)'; g.beginPath(); g.ellipse(cx, H*.86, u * 1.5, u * .3, 0, 0, 7); g.fill();
       desenharLutador(g, boneco(J.tipo[i], i ? -1 : 1, J.pronto[i] ? 'vence' : 'livre'), i, cx, H*.86, u, t, v); if (!vaiVestir(i)) continue;
       ITENS.forEach(([q, icone, nome, lista], k) => { const c = botaoV(i, k), x = c.x - c.s/2, y = c.y - c.s/2, on = J.botao[i] === k, foi = k === 5 && J.pronto[i];
         caixa(x - 2*K, y - 2*K, c.s + 4*K, c.s + 4*K, on ? AMARELO : foi ? VERDE : CORES[i]); caixa(x, y, c.s, c.s, on ? '#4a2a72' : '#1d1b44'); if (on) caixa(x, y + c.s * .93, c.s * Math.min(1, J.muda[i]), c.s * .07, AMARELO);
         if (q === 'pele') caixa(c.x - c.s*.2, y + c.s*.18, c.s*.4, c.s*.4, v.pele); else emoji(icone, c.x, y + c.s*.38, c.s*.42); escrever(nome, c.x, y + c.s*.76, U*.032, CREME, 'center', c.s * .96);
         const valor = q === 'ok' ? '' : q === 'pele' ? '' : lista[v[q]]; if (valor) escrever(valor, c.x, y + c.s*1.1, U*.032, AMARELO, 'center', c.s * 1.12) }) }
-    escrever('Mão em cima do quadrado: vai trocando', W/2, H*.96, U*.042, AMARELO); for (const m of gestos.maos) { g.strokeStyle = CORES[m.lado]; g.lineWidth = U*.012; g.beginPath(); g.arc(m.c.x, m.c.y, m.tam * .5, 0, 6.2832); g.stroke() }
+    escrever('Hold your hand over a square to change it', W*.67, H*.965, U*.042, AMARELO, 'center', W*.62); for (const m of gestos.maos) { g.strokeStyle = CORES[m.lado]; g.lineWidth = U*.012; g.beginPath(); g.arc(m.c.x, m.c.y, m.tam * .5, 0, 6.2832); g.stroke() }
     return;
   }
   fundo(t);
   if (J.tela === 'escada') {
-    caixa(0, 0, W, H, 'rgba(12,10,40,.72)'); escrever(chefe() ? 'Luta final!' : `Luta ${J.etapa + 1} de 4`, W/2, H*.14, U*.13, chefe() ? VERMELHO : AMARELO);
+    caixa(0, 0, W, H, 'rgba(12,10,40,.72)'); escrever(chefe() ? 'Final fight!' : `Fight ${J.etapa + 1} of 4`, W/2, H*.14, U*.13, chefe() ? VERMELHO : AMARELO);
     const s = Math.min(W * .19, H * .42);
     J.rivais.forEach((k, n) => {
       const x = W/2 + (n - 1.5) * s * 1.15 - s/2, y = H * .3, agoraE = n === J.etapa, foi = n < J.etapa, escondido = n === 3 && !chefe();
       caixa(x - 2*K, y - 2*K, s + 4*K, s + 4*K, agoraE && Math.floor(t * 5) % 2 ? AMARELO : CREME); caixa(x, y, s, s, agoraE ? '#5a1f4a' : '#1d1b44');
       if (escondido) escrever('?', x + s/2, y + s * .5, s * .6, VERMELHO); else { g.save(); g.beginPath(); g.rect(x, y, s, s); g.clip(); desenharLutador(g, boneco(k, -1, foi ? 'tonto' : 'livre'), 1, x + s/2, y + s * 1.12, s * .3, t + n, n === 3 ? vis(1) : visual(k)); g.restore() }
-      if (foi) { caixa(x, y, s, s, 'rgba(12,10,40,.6)'); escrever('Vencido', x + s/2, y + s/2, U*.045, VERDE, 'center', s) }
-      escrever(escondido ? '???' : n === 3 ? 'Sombra' : LUTADORES[k].nome, x + s/2, y + s + U*.05, U*.045, agoraE ? AMARELO : CREME, 'center', s);
+      if (foi) { caixa(x, y, s, s, 'rgba(12,10,40,.6)'); escrever('Beaten', x + s/2, y + s/2, U*.045, VERDE, 'center', s) }
+      escrever(escondido ? '???' : n === 3 ? 'Shadow' : LUTADORES[k].nome, x + s/2, y + s + U*.05, U*.045, agoraE ? AMARELO : CREME, 'center', s);
     });
     return;
   }
   if (J.tela === 'continua') {
     caixa(0, 0, W, H, 'rgba(12,10,40,.7)'); const u = Math.min(W / 13, H / 7); desenharLutador(g, boneco(J.tipo[0], 1, 'caido'), 0, W * .3, H * .82, u, t, vis(0)); desenharLutador(g, boneco(J.tipo[1], -1, 'vence'), 1, W * .74, H * .82, u, t, vis(1));
-    escrever('Continuar?', W/2, H*.14, U*.14, AMARELO); escrever(Math.max(0, Math.ceil(J.t) - 1), W/2, H*.42, U*.28, VERMELHO); escrever('Feche a mão para tentar de novo :punho:', W/2, H*.94, U*.05); caixa(W*.35, H*.88, W*.3 * Math.min(1, J.punho / .7), U*.02, AMARELO); return;
+    escrever('Continue?', W/2, H*.14, U*.14, AMARELO); escrever(Math.max(0, Math.ceil(J.t) - 1), W/2, H*.42, U*.28, VERMELHO); escrever('Close your hand to try again :punho:', W/2, H*.94, U*.05); caixa(W*.35, H*.88, W*.3 * Math.min(1, J.punho / .7), U*.02, AMARELO); return;
   }
   if (J.tela === 'versus') {
     const u = Math.min(W / 13, H / 7.5);
     for (const i of [0,1]) {
       const x = W * (i ? .8 : .2); desenharLutador(g, boneco(J.tipo[i], i ? -1 : 1), i, x, H * .8, u, t, vis(i));
-      escrever(nomeDe(i), x, H*.12, U*.08, CORES[i], 'center', W*.36); escrever('Poder: ' + LUTADORES[J.tipo[i]].poder, x, H*.9, U*.045, AMARELO, 'center', W*.38);
+      escrever(nomeDe(i), x, H*.12, U*.08, CORES[i], 'center', W*.36); escrever('Power: ' + LUTADORES[J.tipo[i]].poder, x, H*.9, U*.045, AMARELO, 'center', W*.38);
     }
     escrever('VS', W/2, H*.15, U*.18, VERMELHO);
-    [[':soco:','Sem parar: combo'], [':dois:','Juntas: marretada'], [':punho:','Punho no alto: gancho'], [':baixo::punho:','Agacha e sobe: dragão'], [':cabeca::soco:','Inclina + soco: chute'], [':lados::soco:','Vai e volta: furacão']].forEach(([c, s], k) => {
+    [[':soco:','Keep going: combo'], [':dois:','Together: hammer'], [':punho:','Fist up: uppercut'], [':baixo::punho:','Duck and rise: dragon'], [':cabeca::soco:','Lean + punch: kick'], [':lados::soco:','Side to side: twister']].forEach(([c, s], k) => {
       const y = H * (.32 + k * .09); caixa(W*.31, y - H*.04, W*.385, H*.08, 'rgba(12,10,40,.8)'); emoji(c, W*.345, y, U*.034); escrever(s, W*.385, y, U*.034, CREME, 'left', W*.305);
     });
     return;
@@ -248,8 +248,8 @@ function desenhar(agora){
     const u = Math.min(W / 13, H / 7), [a, b] = J.vitorias, v = a === b ? -1 : a > b ? 0 : 1;
     for (const i of [0,1]) desenharLutador(g, boneco(J.tipo[i], i ? -1 : 1, 'toca'), i, W/2 + (i ? 1.3 : -1.3) * u, H * .86, u, t, vis(i));
     estrela(g, W/2, H*.86 - 3.1 * u, u * (.4 + Math.sin(t * 8) * .08), AMARELO);
-    escrever(J.solo ? 'Você é o campeão! :trofeu:' : v < 0 ? 'Empate!' : J.cpu[v] ? 'O robô ganhou!' : `${NOMES[v]} é campeão!`, W/2, H*.12, U*.13, AMARELO);
-    escrever(`${a} x ${b}`, W/2, H*.24, U*.08); escrever('Boa luta! :toque:', W/2, H*.94, U*.06);
+    escrever(J.solo ? 'You are the champion! :trofeu:' : v < 0 ? 'Draw!' : J.cpu[v] ? 'The robot wins!' : `${NOMES[v]} is the champion!`, W/2, H*.12, U*.13, AMARELO);
+    escrever(`${a} x ${b}`, W/2, H*.24, U*.08); escrever('Good fight! :toque:', W/2, H*.94, U*.06);
     return;
   }
   const m = J.luta, u = escala(), chao = H * .79;
@@ -266,9 +266,9 @@ function desenhar(agora){
   placar(m, agora);
   desenharTextos();
   J.combo.forEach((c, i) => { if (c.n > 1) escrever(`${c.n} golpes!`, i ? W*.95 : W*.05, U*.3, U*(.07 + Math.max(0, c.t - 1.4) * .15), CORES[i], i ? 'right' : 'left') });
-  if (J.tela === 'pronto') escrever(J.t > .8 ? `Round ${J.round}` : 'Lutem!', W/2, H*.42, U*.18, AMARELO);
-  if (J.tela === 'fimround') { escrever(m.fim < 0 ? 'Empate!' : m.nocaute ? 'Nocaute!' : 'Acabou o tempo!', W/2, H*.3, U*.15, VERMELHO); if (m.fim >= 0) escrever(`${dono(m.fim)} venceu o round`, W/2, H*.42, U*.06) }
-  if (J.tela === 'luta') m.f.forEach((f, i) => { if (f.energia >= 100 && !J.cpu[i] && Math.floor(agora / 300) % 3) escrever('Abra a boca! :boca:', W * (i ? .8 : .2), U*.24, U*.045, AMARELO, 'center', W*.36) });
+  if (J.tela === 'pronto') escrever(J.t > .8 ? `Round ${J.round}` : 'Fight!', W/2, H*.42, U*.18, AMARELO);
+  if (J.tela === 'fimround') { escrever(m.fim < 0 ? 'Draw!' : m.nocaute ? 'Knockout!' : 'Time over!', W/2, H*.3, U*.15, VERMELHO); if (m.fim >= 0) escrever(`${dono(m.fim)} ${dono(m.fim) === 'You' ? 'win' : 'wins'} the round`, W/2, H*.42, U*.06) }
+  if (J.tela === 'luta') m.f.forEach((f, i) => { if (f.energia >= 100 && !J.cpu[i] && Math.floor(agora / 300) % 3) escrever('Open your mouth! :boca:', W * (i ? .8 : .2), U*.24, U*.045, AMARELO, 'center', W*.36) });
 }
 iniciar({ aoMedir:() => { arenas = [] }, comecar:solo => { J.solo = solo; irEscolha() }, quadro:(dt, agora) => { atualizar(dt, agora); desenhar(agora) } });
 </script>

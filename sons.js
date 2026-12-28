@@ -3,24 +3,33 @@ import { MUSICAS } from './trilha.js';
 let ctx, geral, musicaG, chaveMusica, ruidoBuf, tocando = null, relogio = null;
 const guardado = k => { try { return localStorage.getItem(k) === '1' } catch { return false } };
 let mudo = guardado('jogos-mudo'), semMusica = guardado('jogos-sem-musica');
+const faixa = (k, v) => { try { const n = parseFloat(localStorage.getItem(k)); return n >= 0 && n <= 1 ? n : v } catch { return v } };
+let volSom = faixa('jogos-vol-som', 1), volMus = faixa('jogos-vol-musica', .5), falando = false; // de fábrica, a música fica bem abaixo dos efeitos e das vozes
+const ganhoSom = () => mudo ? 0 : .8 * volSom ** 1.4, ganhoMusica = () => semMusica ? 0 : .8 * volMus ** 1.4 * (falando ? .5 : 1); // enquanto o locutor fala, a música abaixa
+const acerta = () => { if (ctx) { geral.gain.setTargetAtTime(ganhoSom(), ctx.currentTime, .03); chaveMusica.gain.setTargetAtTime(ganhoMusica(), ctx.currentTime, .08) } };
 export function ligarSom(){
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
-    geral = ctx.createGain(); geral.gain.value = mudo ? 0 : .8; geral.connect(comp); musicaG = ctx.createGain(); musicaG.gain.value = .5; chaveMusica = ctx.createGain(); chaveMusica.gain.value = semMusica ? 0 : .8; { const g1 = ctx.createBiquadFilter(), g2 = ctx.createBiquadFilter(); g1.type = 'highpass'; g1.frequency.value = 42; g2.type = 'lowshelf'; g2.frequency.value = 160; g2.gain.value = -6; musicaG.connect(g1).connect(g2).connect(chaveMusica).connect(comp) }
+    geral = ctx.createGain(); geral.gain.value = ganhoSom(); geral.connect(comp); musicaG = ctx.createGain(); musicaG.gain.value = .5; chaveMusica = ctx.createGain(); chaveMusica.gain.value = ganhoMusica(); { const g1 = ctx.createBiquadFilter(), g2 = ctx.createBiquadFilter(); g1.type = 'highpass'; g1.frequency.value = 42; g2.type = 'lowshelf'; g2.frequency.value = 160; g2.gain.value = -6; musicaG.connect(g1).connect(g2).connect(chaveMusica).connect(comp) }
     ruidoBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     document.addEventListener('visibilitychange', () => document.hidden ? ctx.suspend() : ctx.resume());
   }
   ctx.resume();
 }
 const curva = q => { const c = new Float32Array(513); for (let i = 0; i < 513; i++) c[i] = Math.tanh((i / 256 - 1) * q); return c };
-function chave(b, nome, k, ler, mudar){
-  const ver = () => { b.textContent = `${nome}: ${ler() ? 'não' : 'sim'}`; b.setAttribute('aria-pressed', String(!ler())) }; ver();
-  b.onclick = () => { mudar(!ler()); try { localStorage.setItem(k, ler() ? '1' : '0') } catch {} ver() };
+function chave(b, nome, id, ler, mudar, vol, mudarVol){ // botão liga/desliga e, ao lado, a faixa de volume
+  const grava = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, f = document.createElement('input');
+  f.type = 'range'; f.min = 0; f.max = 100; f.step = 5; f.value = Math.round(vol() * 100); f.className = 'faixa'; f.setAttribute('aria-label', nome + ' volume'); b.after(f);
+  const ver = () => { b.textContent = nome; b.setAttribute('aria-pressed', String(!ler())); f.style.setProperty('--v', (ler() ? 0 : f.value) + '%'); acerta() };
+  const troca = v => { mudar(v); grava(id, v ? '1' : '0') };
+  b.onclick = () => { if (ler() && !+f.value) { f.value = 50; f.oninput() } else troca(!ler()); ver() };
+  f.oninput = () => { mudarVol(f.value / 100); grava(id === 'jogos-mudo' ? 'jogos-vol-som' : 'jogos-vol-musica', f.value / 100); troca(!+f.value); ver() };
+  ver();
 }
 export function botoesSom(som, mus){
-  chave(som, 'Som', 'jogos-mudo', () => mudo, v => { mudo = v; if (geral) geral.gain.value = v ? 0 : .8; if (v) window.speechSynthesis?.cancel() });
-  chave(mus, 'Música', 'jogos-sem-musica', () => semMusica, v => { semMusica = v; if (chaveMusica) chaveMusica.gain.value = v ? 0 : .8 });
+  chave(som, 'Sound', 'jogos-mudo', () => mudo, v => { mudo = v; if (v) window.speechSynthesis?.cancel() }, () => volSom, v => { volSom = v });
+  chave(mus, 'Music', 'jogos-sem-musica', () => semMusica, v => { semMusica = v }, () => volMus, v => { volMus = v });
 }
 export function tom(f1, f2, dur = .12, tipo = 'square', vol = .1, atraso = 0, saida = geral){
   if (!ctx) return; const t = Math.max(ctx.currentTime, typeof atraso === 'object' ? atraso.em : ctx.currentTime + atraso), o = ctx.createOscillator(), a = ctx.createGain();
@@ -87,7 +96,7 @@ function vozLocutor(){
   return en[0];
 }
 export function locutor(frase){
-  try { if (mudo || !window.speechSynthesis) return; speechSynthesis.cancel(); const f = new SpeechSynthesisUtterance(frase), v = vozLocutor(); f.lang = v?.lang ?? 'en-US'; if (v) f.voice = v; f.pitch = .55; f.rate = .95; f.volume = 1; speechSynthesis.speak(f) } catch {}
+  try { if (mudo || !window.speechSynthesis) return; speechSynthesis.cancel(); const f = new SpeechSynthesisUtterance(frase), v = vozLocutor(); f.lang = v?.lang ?? 'en-US'; if (v) f.voice = v; f.pitch = .55; f.rate = .95; f.volume = volSom; const baixa = v => { falando = v; acerta() }; f.onstart = () => baixa(true); f.onend = f.onerror = () => baixa(speechSynthesis.speaking); speechSynthesis.speak(f) } catch {}
 }
 export function motor(){ // ronco contínuo da moto
   if (!ctx) return { som(){}, parar(){} };

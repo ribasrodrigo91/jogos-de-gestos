@@ -1,34 +1,34 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Moto Maluca</title>
+<title>Crazy Bikes</title>
 <link rel="stylesheet" href="arcade.css">
 <link rel="stylesheet" href="comum.css">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Moto Maluca">
+<meta name="apple-mobile-web-app-title" content="Crazy Bikes">
 </head>
 <body>
 <canvas id="c"></canvas>
 <video id="v" playsinline muted></video>
-<div class="cantos"><button id="som">Som</button><button id="musica">Música</button><button id="menu" hidden>Menu</button></div>
+<div class="cantos"><button id="som">Sound</button><button id="musica">Music</button><button id="menu" hidden>Menu</button></div>
 <div id="capa">
-  <h1>Moto Maluca</h1>
+  <h1>Crazy Bikes</h1>
   <ul>
-    <li><i class="ic" data-i="dois"></i> Mãos fechadas: segura o guidão e acelera</li>
-    <li><i class="ic" data-i="lados"></i> Inclinar o corpo: vira</li>
-    <li><i class="ic" data-i="soco"></i> Erguer um punho: soco para aquele lado</li>
-    <li><i class="ic" data-i="boca"></i> Abrir a boca: correntada, se tiver corrente</li>
-    <li><i class="ic" data-i="mao"></i> Mãos abertas: freia</li>
-    <li><i class="ic" data-i="corrente"></i> Pegue correntes e nitro na pista</li>
+    <li><i class="ic" data-i="dois"></i> Closed hands: grab the handlebar and go</li>
+    <li><i class="ic" data-i="lados"></i> Lean your body: steer</li>
+    <li><i class="ic" data-i="soco"></i> Raise one fist: punch that side</li>
+    <li><i class="ic" data-i="boca"></i> Open your mouth: swing the chain, if you have one</li>
+    <li><i class="ic" data-i="mao"></i> Open hands: brake</li>
+    <li><i class="ic" data-i="corrente"></i> Grab chains and nitro on the road</li>
   </ul>
-  <p>Erga o punho para cima, nunca para o lado!</p>
-  <p class="deite">Vire o celular de lado <i class="ic" data-i="gira"></i> e apoie em algum lugar firme.</p>
-  <div><button id="ir" disabled>Carregando…</button><button id="ir2" disabled hidden>2 jogadores</button><button id="fotos" hidden>Novas fotos</button></div>
+  <p>Raise your fist up, never sideways!</p>
+  <p class="deite">Turn your phone sideways <i class="ic" data-i="gira"></i> and prop it up somewhere steady.</p>
+  <div><button id="ir" disabled>Loading…</button><button id="ir2" disabled hidden>2 players</button><button id="fotos" hidden>New photos</button></div>
   <p id="erro" role="alert"></p>
-  <p><a href="./">Bolinha Maluca</a> · <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="luta.html">Luta Maluca</a> · <a href="tiro.html">Tiroteio Maluco</a></p>
+  <p><a href="./">Crazy Ball</a> · <a href="comilanca.html">Munch Time</a> · <a href="bolhas.html">Bubble Pop</a> · <a href="luta.html">Crazy Fight</a> · <a href="tiro.html">Crazy Shootout</a></p>
 </div>
 <script type="module">
 import { NOMES } from './comum.js';
@@ -66,16 +66,16 @@ function reagir(m){
   for (const v of m.eventos) {
     const p = m.p[v.i], meu = J.vistas.find(q => q.quem === v.i), aqui = (f, y = 1.6) => emCada(p.x, p.y + y, p.z, f), diz = (s, tam, cor, vida) => aqui((x, y, k, q) => letreiro(Math.max(q.x0 + q.w * .3, Math.min(q.x0 + q.w * .7, x)), y - U*.2 * k, s, tam * (.5 + k * .5), cor, vida)), treme = q => { if (meu) meu.treme = q };
     if (v.e === 'vento') FX.vento(); else if (v.e === 'gira') FX.corrente();
-    else if (v.e === 'soco') { FX.soco(); aqui((x, y, k) => { faiscas(x, y, 12); onda(x, y, AMARELO, U*.2 * k) }); diz(sorteia(['POF!','TUM!','TOIM!']), .08); treme(.25) }
-    else if (v.e === 'correntada') { FX.correntada(); aqui((x, y, k) => { faiscas(x, y, 28, [AMARELO, CREME, '#c2c3c7'], 1.3); onda(x, y, CREME, U*.4 * k) }); clarao(.3); diz('CLENG!', .1, CREME); treme(.4); E.lento = .2 }
-    else if (v.e === 'caiu') { FX.tombo(); aqui((x, y) => faiscas(x, y, 22, ['#c2c3c7', CREME, AMARELO])); diz(v.por === 'carro' ? 'CRASH!' : 'CAPOTOU!', .085, VERMELHO, 1.1); treme(.5); if (vivo(v.i) && Math.random() < .5) locutor(sorteia(['Wipe out!', 'Ouch!', 'That had to hurt!', 'Man down!'])) }
+    else if (v.e === 'soco') { FX.soco(); aqui((x, y, k) => { faiscas(x, y, 12); onda(x, y, AMARELO, U*.2 * k) }); diz(sorteia(['POW!','THUD!','BONK!']), .08); treme(.25) }
+    else if (v.e === 'correntada') { FX.correntada(); aqui((x, y, k) => { faiscas(x, y, 28, [AMARELO, CREME, '#c2c3c7'], 1.3); onda(x, y, CREME, U*.4 * k) }); clarao(.3); diz('CLANG!', .1, CREME); treme(.4); E.lento = .2 }
+    else if (v.e === 'caiu') { FX.tombo(); aqui((x, y) => faiscas(x, y, 22, ['#c2c3c7', CREME, AMARELO])); diz(v.por === 'carro' ? 'CRASH!' : 'WIPEOUT!', .085, VERMELHO, 1.1); treme(.5); if (vivo(v.i) && Math.random() < .5) locutor(sorteia(['Wipe out!', 'Ouch!', 'That had to hurt!', 'Man down!'])) }
     else if (v.e === 'quicou') { FX.encosta(); aqui((x, y) => faiscas(x, y, 7, ['#b7a88a', '#8c8f98'], .5), .1); treme(.12) }
-    else if (v.e === 'levantou') { FX.tonto(); if (vivo(v.i)) diz('CORRE!', .07, AMARELO, 1.1) } else if (v.e === 'montou') { FX.pegou(); if (p.nitro > 0) FX.nitro() }
-    else if (v.e === 'carro') { FX.buzina(); FX.derrapa(); aqui((x, y) => faiscas(x, y, 14, [AMARELO, CREME])); if (!noChao(p)) diz('OPA!', .07, CREME); treme(.35) } else if (v.e === 'fardo') aqui((x, y) => faiscas(x, y, 26, ['#e0b04a', '#c98f2e', '#f3d57e'], 1.1), .8);
-    else if (v.e === 'oleo') { FX.derrapa(); diz('ESCORREGOU!', .055, '#c9a6ff') }
+    else if (v.e === 'levantou') { FX.tonto(); if (vivo(v.i)) diz('RUN!', .07, AMARELO, 1.1) } else if (v.e === 'montou') { FX.pegou(); if (p.nitro > 0) FX.nitro() }
+    else if (v.e === 'carro') { FX.buzina(); FX.derrapa(); aqui((x, y) => faiscas(x, y, 14, [AMARELO, CREME])); if (!noChao(p)) diz('WHOA!', .07, CREME); treme(.35) } else if (v.e === 'fardo') aqui((x, y) => faiscas(x, y, 26, ['#e0b04a', '#c98f2e', '#f3d57e'], 1.1), .8);
+    else if (v.e === 'oleo') { FX.derrapa(); diz('SLIPPERY!', .055, '#c9a6ff') }
     else if (v.e === 'nitro') { FX.nitro(); diz('NITRO!', .08, '#5cc8ff') }
-    else if (v.e === 'pegou') { FX.pegou(); diz('CORRENTE!', .06, AMARELO, 1.2) }
-    else if (v.e === 'rampa') { FX.pulo(); diz('VOOU!', .07) } else if (v.e === 'pousou') { FX.encosta(); treme(.15); aqui((x, y) => faiscas(x, y, 6, ['#c2c3c7'], .5), 0) }
+    else if (v.e === 'pegou') { FX.pegou(); diz('CHAIN!', .06, AMARELO, 1.2) }
+    else if (v.e === 'rampa') { FX.pulo(); diz('AIRBORNE!', .07) } else if (v.e === 'pousou') { FX.encosta(); treme(.15); aqui((x, y) => faiscas(x, y, 6, ['#c2c3c7'], .5), 0) }
     else if (v.e === 'encosta') { FX.encosta(); aqui((x, y) => faiscas(x, y, 5, [AMARELO], .6), 1) }
     else if (v.e === 'chegou' && J.tela === 'corrida') {
       J.tela = 'chegada'; J.t = 4; J.placar[v.i]++; E.textos = []; E.lento = .9; clarao(.6); FX.torcida(); FX.vitoria(); volumeMusica(.18); for (const q of J.vistas) if (q.quem === v.i) faiscas(q.x0 + q.w/2, H*.4, 60, [AMARELO, ...CORES, CREME, VERDE], 1.3); locutor(fala(v.i) + ' wins the race!');
@@ -124,21 +124,21 @@ function placarCorrida(agora){
   [a, b].forEach((p, i) => {
     const fx = i ? W - U*.03 - s : U*.03, tx = i ? fx - U*.025 : fx + s + U*.025, al = i ? 'right' : 'left', bw = U*.26, bx = i ? tx - bw : tx;
     caixa(fx - 2*K, U*.03 - 2*K, s + 4*K, s + 4*K, CORES[i]); caixa(fx, U*.03, s, s, FUNDO); g.save(); g.translate(fx + s/2, U*.03 + s/2); g.scale(s, s); cabeca(i, 0, 0, .36, true); g.restore();
-    escrever(`${lider === i ? '1º' : '2º'} ${noChao(p) ? 'a pé!' : Math.round(p.v * 5.2) + ' km/h'}`, tx, U*.05, U*.045, lider === i ? AMARELO : CREME, al);
+    escrever(`${lider === i ? '1st' : '2nd'} ${noChao(p) ? 'on foot!' : Math.round(p.v * 5.2) + ' km/h'}`, tx, U*.05, U*.045, lider === i ? AMARELO : CREME, al);
     caixa(bx - K, U*.082 - K, bw + 2*K, U*.026 + 2*K, CREME); caixa(bx, U*.082, bw, U*.026, FUNDO); const q = bw * Math.max(0, p.equilibrio) / 100; caixa(i ? bx + bw - q : bx, U*.082, q, U*.026, p.equilibrio < 35 ? VERMELHO : VERDE);
     for (let k = 0; k < p.corrente; k++) emoji(':corrente:', i ? tx - U*(.02 + k*.05) : tx + U*(.02 + k*.05), U*.14, U*.042);
-    if (p.corrente && !J.cpu[i] && Math.floor(agora / 300) % 3) escrever('Abra a boca!', tx, U*.2, U*.04, AMARELO, al);
+    if (p.corrente && !J.cpu[i] && Math.floor(agora / 300) % 3) escrever('Open mouth!', tx, U*.2, U*.04, AMARELO, al);
   });
 }
 const gestosMoto = (j, luz) => [[':punho:', j.punhos >= 2], [':esq:', j.inclina < -.15], [':dir:', j.inclina > .15], [':soco:', luz('ergue') || luz('soco')], [':boca:', j.boca], [':mao:', j.maos >= 2 && !j.punhos]];
 function desenhar(agora){
   const t = agora / 1000;
   if (J.tela === 'espera') {
-    camera(0, 0, W, H, .45); escrever('Segure o guidão! :dois:', W/2, H*.12, U*.09); escrever('Feche as duas mãos na altura do peito', W/2, H*.22, U*.045, AMARELO);
+    camera(0, 0, W, H, .45); escrever('Grab the handlebar! :dois:', W/2, H*.12, U*.09); escrever('Close both hands at chest height', W/2, H*.22, U*.045, AMARELO);
     for (const m of gestos.maos) { g.strokeStyle = m.punho ? AMARELO : CORES[m.lado]; g.lineWidth = U*.014; g.beginPath(); g.arc(m.c.x, m.c.y, Math.max(U*.03, m.tam * .6), 0, 6.2832); g.stroke() }
     for (const i of J.solo ? [0] : [0,1]) { const h = gestos.maos.filter(m => m.lado === i && m.punho); if (h.length === 2) { g.strokeStyle = CORES[i]; g.lineWidth = U*.02; g.beginPath(); g.moveTo(h[0].c.x, h[0].c.y); g.lineTo(h[1].c.x, h[1].c.y); g.stroke() }
       const x = W * (J.solo ? .5 : i ? .75 : .25), w = U*.4, y = H*.84, ok = J.pronto[i] >= 1; escrever(NOMES[i] + (ok ? ' :joinha:' : ''), x, y - U*.06, U*.065, CORES[i]); caixa(x - w/2 - K, y - K, w + 2*K, U*.035 + 2*K, CREME); caixa(x - w/2, y, w, U*.035, FUNDO); caixa(x - w/2, y, w * J.pronto[i], U*.035, CORES[i]) }
-    escrever(J.sozinho > .5 ? `O robô entra em ${Math.ceil(5 - J.sozinho)}` : J.placar[0] + J.placar[1] ? `Vitórias: ${J.placar[0]} x ${J.placar[1]}` : '', W/2, H*.95, U*.045, AMARELO);
+    escrever(J.sozinho > .5 ? `The robot joins in ${Math.ceil(5 - J.sozinho)}` : J.placar[0] + J.placar[1] ? `Wins: ${J.placar[0]} x ${J.placar[1]}` : '', W/2, H*.95, U*.045, AMARELO);
     return;
   }
   for (const v of J.vistas) {
@@ -148,10 +148,10 @@ function desenhar(agora){
     if (p.nitro > 0) riscos(t, 'rgba(194,240,255,.65)', v.w/2, H*.45); else if (p.v > VMAX * .95) riscos(t, 'rgba(255,241,232,.16)', v.w/2, H*.45);
     if (J.tela === 'corrida') { const d = Math.round(o.z - p.z), n = J.cpu[1 - v.quem] ? 'CPU' : 'P' + (2 - v.quem);
       if (d < -4) { escrever(`:desce: ${n} ${-d}m`, v.w * .72, H*.96, U*.045, CORES[1 - v.quem]) } else if (d > 25) escrever(`:sobe: ${n} ${d}m`, v.w/2, H*.27, U*.045, CORES[1 - v.quem]);
-      if (noChao(p) && Math.floor(agora / 200) % 2) escrever(p.estado === 'caiu' ? 'Aaaai!' : 'De volta à moto!', v.w/2, H*.9, U*.05, AMARELO, 'center', v.w * .9) }
-    if (J.tela === 'largada') { const n = Math.ceil(J.t), r = U * .05; for (let k = 0; k < 3; k++) { g.fillStyle = FUNDO; g.beginPath(); g.arc(v.w/2 + (k - 1) * r * 2.8, H*.31, r * 1.25, 0, 6.2832); g.fill(); g.fillStyle = n <= 3 - k ? VERMELHO : '#3a2040'; g.beginPath(); g.arc(v.w/2 + (k - 1) * r * 2.8, H*.31, r, 0, 6.2832); g.fill() } escrever('Incline o corpo para virar', v.w/2, H*.93, U*.045, AMARELO, 'center', v.w * .9) }
-    else if (J.tela === 'corrida' && J.c.t < .9) escrever('Já!', v.w/2, H*.38, U*.2, VERDE);
-    else if (J.tela === 'chegada') escrever(J.c.fim === v.quem ? 'Você venceu!' : 'Quase!', v.w/2, H*.36, U*.12, J.c.fim === v.quem ? AMARELO : CREME, 'center', v.w * .92);
+      if (noChao(p) && Math.floor(agora / 200) % 2) escrever(p.estado === 'caiu' ? 'Ouch!' : 'Back on the bike!', v.w/2, H*.9, U*.05, AMARELO, 'center', v.w * .9) }
+    if (J.tela === 'largada') { const n = Math.ceil(J.t), r = U * .05; for (let k = 0; k < 3; k++) { g.fillStyle = FUNDO; g.beginPath(); g.arc(v.w/2 + (k - 1) * r * 2.8, H*.31, r * 1.25, 0, 6.2832); g.fill(); g.fillStyle = n <= 3 - k ? VERMELHO : '#3a2040'; g.beginPath(); g.arc(v.w/2 + (k - 1) * r * 2.8, H*.31, r, 0, 6.2832); g.fill() } escrever('Lean your body to steer', v.w/2, H*.93, U*.045, AMARELO, 'center', v.w * .9) }
+    else if (J.tela === 'corrida' && J.c.t < .9) escrever('Go!', v.w/2, H*.38, U*.2, VERDE);
+    else if (J.tela === 'chegada') escrever(J.c.fim === v.quem ? 'You win!' : 'So close!', v.w/2, H*.36, U*.12, J.c.fim === v.quem ? AMARELO : CREME, 'center', v.w * .92);
     g.restore();
   }
   if (J.vistas.length > 1) { caixa(W/2 - 2*K, 0, 4*K, H, FUNDO); caixa(W/2 - K/2, 0, K, H, CREME) }
@@ -160,7 +160,7 @@ function desenhar(agora){
   desenharTextos();
   if (J.tela === 'fim') {
     caixa(0, 0, W, H, 'rgba(12,10,40,.6)'); const v = J.c.fim, s = U*.3; g.save(); g.translate(W/2, H*.1 + s/2); g.scale(s, s); cabeca(v, 0, 0, .42, true); g.restore();
-    escrever(`${quem(v)} ganhou! :trofeu:`, W/2, H*.56, U*.12, AMARELO); escrever(`Tempo: ${J.c.p[v].chegou.toFixed(1)}s`, W/2, H*.68, U*.06); escrever(`Vitórias: ${J.placar[0]} x ${J.placar[1]}`, W/2, H*.77, U*.06); escrever('Boa corrida! :toque:', W/2, H*.88, U*.05);
+    escrever(`${quem(v)} wins! :trofeu:`, W/2, H*.56, U*.12, AMARELO); escrever(`Time: ${J.c.p[v].chegou.toFixed(1)}s`, W/2, H*.68, U*.06); escrever(`Wins: ${J.placar[0]} x ${J.placar[1]}`, W/2, H*.77, U*.06); escrever('Good race! :toque:', W/2, H*.88, U*.05);
   }
 }
 iniciar({ semFoto:true, comecar:solo => { if (solo !== J.solo) J.placar = [0,0]; J.solo = solo; irEspera() }, quadro:(dt, agora) => { atualizar(dt, agora); desenhar(agora) } });

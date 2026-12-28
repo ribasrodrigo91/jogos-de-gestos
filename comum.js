@@ -44,11 +44,11 @@ function retrato(g, video, q){
 }
 
 // Cabine: espera os rostos aparecerem, conta 3-2-1 e fotografa cada careta. Sem rosto, segue o jogo sem foto.
-const POSES = { normal:'Cara de valente!', grito:'Boca bem aberta!', dor:'Cara de ai-ai-ai!', vence:'Careta de campeão!' };
+const POSES = { normal:'Brave face!', grito:'Mouth wide open!', dor:'Ouch face!', vence:'Champion face!' };
 export async function fotografar(video, rostos, bip = () => {}, { poses = null, solo = false } = {}){
   await document.fonts.load('8px "Press Start 2P"').catch(() => {});
   const el = document.createElement('div'), quais = solo ? [0] : [0,1]; el.id = 'cabine';
-  el.innerHTML = `<p class="titulo">${solo ? 'Sua foto!' : 'Foto dos jogadores!'}</p><div class="fotos">${quais.map(i => `<figure><canvas width="${PX}" height="${PX}"></canvas><figcaption>${NOMES[i]}</figcaption></figure>`).join('')}</div><p class="conta" role="status"></p>`;
+  el.innerHTML = `<p class="titulo">${solo ? 'Your photo!' : 'Player photos!'}</p><div class="fotos">${quais.map(i => `<figure><canvas width="${PX}" height="${PX}"></canvas><figcaption>${NOMES[i]}</figcaption></figure>`).join('')}</div><p class="conta" role="status"></p>`;
   document.body.append(el);
   const telas = [...el.querySelectorAll('canvas')].map(c => c.getContext('2d', { willReadFrequently:true })), conta = el.querySelector('.conta'), titulo = el.querySelector('.titulo');
   const vw = video.videoWidth, vh = video.videoHeight, viu = [false, false], pontos = [null, null], alvo = [0,1].map(i => ({ x: solo ? vw / 2 : vw * (i ? .25 : .75), y: vh / 2, s: Math.min(vw / 2, vh) }));
@@ -81,12 +81,12 @@ export async function fotografar(video, rostos, bip = () => {}, { poses = null, 
         }
         fila.shift(); if (!fila.length) return pronto();
         bip(0); numero = 0; mostra = agora + 1100; fim = agora + 4300; // mostra a pixel art e prepara a próxima
-      } else if (agora > mostra) { if (falta !== numero) { numero = falta; bip(falta) } conta.textContent = falta } else conta.textContent = 'Boa!';
-    } else conta.textContent = !solo && n === 1 ? `Cadê o ${NOMES[viu[0] ? 1 : 0]}?` : 'Mostre o rosto';
+      } else if (agora > mostra) { if (falta !== numero) { numero = falta; bip(falta) } conta.textContent = falta } else conta.textContent = 'Nice!';
+    } else conta.textContent = !solo && n === 1 ? `Where is ${NOMES[viu[0] ? 1 : 0]}?` : 'Show your face';
     requestAnimationFrame(quadro);
   })());
   for (const i of [0,1]) { if (!viu[i]) FOTOS[i] = ROSTOS[i] = CARAS[i] = TRACOS[i] = null; else if (poses) CARAS[i] = montar(brutos[i]) }
-  if (viu[0] || viu[1]) { titulo.textContent = ''; el.classList.add('flash'); conta.textContent = solo ? 'Pronto!' : 'Prontos!'; bip(0); await new Promise(r => setTimeout(r, 1700)) }
+  if (viu[0] || viu[1]) { titulo.textContent = ''; el.classList.add('flash'); conta.textContent = solo ? 'All set!' : 'All set!'; bip(0); await new Promise(r => setTimeout(r, 1700)) }
   el.remove();
 }
 function nitido(video, q){ // recorte justo no rosto

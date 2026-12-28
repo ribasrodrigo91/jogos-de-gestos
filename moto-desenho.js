@@ -7,9 +7,9 @@ export function mix(a, b, q){ const k = a + b + q; let v = memo.get(k); if (!v) 
 const esc = (c, q) => mix(c, '#000000', q), cla = (c, q) => mix(c, '#ffffff', q);
 const sorteado = n => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s) };
 const TEMAS = [
-  { nome:'Serra', ceu:['#2f6fd0','#4f93e0','#86bdee','#c5e3f4'], nevoa:'#b4cfd8', mato:['#5f9440','#578a3a'], terra:'#a58f60', pista:['#62646e','#5e606a'], morro:['#7f9fc0','#4d7a5a'], tipo:'pico' },
-  { nome:'Deserto', ceu:['#3d2163','#a33d6c','#ee7a4a','#ffd07a'], nevoa:'#e8a06c', mato:['#cc8f50','#c48748'], terra:'#a96f40', pista:['#5f5661','#5a525c'], morro:['#b9617a','#8c3f4e'], tipo:'mesa', sol:'#fff0b0' },
-  { nome:'Cidade', ceu:['#070a1e','#141646','#3a2a70','#a8447a'], nevoa:'#3f2d66', mato:['#262b45','#22273f'], terra:'#454a66', pista:['#3b3d52','#373a4e'], morro:['#251f55','#130f33'], tipo:'predio', sol:'#ff8fb8' },
+  { nome:'Mountains', ceu:['#2f6fd0','#4f93e0','#86bdee','#c5e3f4'], nevoa:'#b4cfd8', mato:['#5f9440','#578a3a'], terra:'#a58f60', pista:['#62646e','#5e606a'], morro:['#7f9fc0','#4d7a5a'], tipo:'pico' },
+  { nome:'Desert', ceu:['#3d2163','#a33d6c','#ee7a4a','#ffd07a'], nevoa:'#e8a06c', mato:['#cc8f50','#c48748'], terra:'#a96f40', pista:['#5f5661','#5a525c'], morro:['#b9617a','#8c3f4e'], tipo:'mesa', sol:'#fff0b0' },
+  { nome:'City', ceu:['#070a1e','#141646','#3a2a70','#a8447a'], nevoa:'#3f2d66', mato:['#262b45','#22273f'], terra:'#454a66', pista:['#3b3d52','#373a4e'], morro:['#251f55','#130f33'], tipo:'predio', sol:'#ff8fb8' },
 ];
 const tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c };
 // ---------- fundos: pintados uma vez, com pontilhado de videogame antigo ----------
@@ -87,7 +87,7 @@ export function desenharMundo(m, tema, t, cpu, frente){
     const c0 = curva(z); if (Math.abs(c0) > .35) entra(z + .05, () => { const s = c0 > 0 ? -7.2 : 7.2, za = Math.max(z, V.camZ + 1), a = lugar(s, .85, za), b = lugar(s, .85, z + SEG), h = .32; g.fillStyle = '#8f96a6'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(b.x, b.y + h * b.s); g.lineTo(a.x, a.y + h * a.s); g.fill(); g.strokeStyle = '#e4e8f0'; g.lineWidth = Math.max(K, a.s * .05); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); caixa(b.x - b.s * .07, b.y, b.s * .14, b.s * .85, '#5c6272') });
   }
   for (const q of m.coisas) if (!q.fora) entra(q.z, () => coisa(q, t));
-  entra(PISTA, () => arco(PISTA, 'CHEGADA')); entra(6, () => arco(6, ''));
+  entra(PISTA, () => arco(PISTA, 'FINISH')); entra(6, () => arco(6, ''));
   m.p.forEach((p, i) => { if (p.moto) entra(p.moto.z, () => motoSolta(p, i, t)); entra(p.z + (i === V.quem ? -.01 : 0), () => pilotoNaPista(p, i, t, cpu[i])) });
   const chao = i => {
     const z0 = Math.max(V.camZ + .9, V.base + i * SEG), z1 = V.base + (i + 1) * SEG; if (z1 <= V.camZ + 1) return; const a = lugar(0, 0, z1), b = lugar(0, 0, z0), par = ((n0 + i) >> 1) & 1, f = Math.round(Math.pow(i / N, 1.7) * 16) / 20; if (b.y <= a.y - K) return;

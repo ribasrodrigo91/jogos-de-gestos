@@ -27,13 +27,13 @@ function pt(x, y, w, h, c){ const v = typeof c === 'number' ? c : u32(rgb(c)), a
 function dobra(a, b, l1, l2, lado){ const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.min(l1 + l2 - .01, Math.hypot(dx, dy) || .01), q = Math.atan2(dy, dx), c = Math.acos(Math.max(-1, Math.min(1, (l1*l1 + d*d - l2*l2) / (2 * l1 * d)))) * lado; return { meio:[a[0] + Math.cos(q + c) * l1, a[1] + Math.sin(q + c) * l1], fim:[a[0] + Math.cos(q) * d, a[1] + Math.sin(q) * d] } }
 
 // ---------- opções do vestiário ----------
-export const CABELOS = ['Curto', 'Espetado', 'Comprido', 'Moicano', 'Black', 'Careca'], CORPOS = ['Magrinho', 'Normal', 'Fortão', 'Gigante', 'Barrigudo', 'Cabeção'];
-export const PELES = ['A sua', '#f2c39b', '#c98a5a', '#7a4a2e', '#5fc46a', '#5b8fe0'], ROUPAS = ['Quimono', 'Sem camisa', 'Regata', 'Herói', 'Terno', 'Ninja'], ACESSORIOS = ['Nada', 'Óculos', 'Bigodão', 'Viking', 'Coroa', 'Palhaço'];
+export const CABELOS = ['Short', 'Spiky', 'Long', 'Mohawk', 'Afro', 'Bald'], CORPOS = ['Skinny', 'Normal', 'Strong', 'Giant', 'Big belly', 'Big head'];
+export const PELES = ['Yours', '#f2c39b', '#c98a5a', '#7a4a2e', '#5fc46a', '#5b8fe0'], ROUPAS = ['Kimono', 'Shirtless', 'Tank top', 'Hero', 'Suit', 'Ninja'], ACESSORIOS = ['None', 'Glasses', 'Mustache', 'Viking', 'Crown', 'Clown'];
 const TRAJE = { // manga: 0 nu, 1 curta, 2 comprida
-  Quimono:{ camisa:0, manga:1, calca:0, cinto:1, sapato:null, gola:1 }, 'Sem camisa':{ camisa:null, manga:0, calca:0, cinto:1, sapato:1 }, Regata:{ camisa:1, manga:0, calca:0, cinto:1, sapato:1, luva:1 },
-  'Herói':{ camisa:0, manga:2, calca:0, cinto:1, sapato:1, capa:1, sunga:1 }, Terno:{ camisa:0, manga:2, calca:0, cinto:1, sapato:1, gravata:1 }, Ninja:{ camisa:0, manga:2, calca:0, cinto:1, sapato:0, mascara:1 },
+  Kimono:{ camisa:0, manga:1, calca:0, cinto:1, sapato:null, gola:1 }, 'Shirtless':{ camisa:null, manga:0, calca:0, cinto:1, sapato:1 }, 'Tank top':{ camisa:1, manga:0, calca:0, cinto:1, sapato:1, luva:1 },
+  'Hero':{ camisa:0, manga:2, calca:0, cinto:1, sapato:1, capa:1, sunga:1 }, Suit:{ camisa:0, manga:2, calca:0, cinto:1, sapato:1, gravata:1 }, Ninja:{ camisa:0, manga:2, calca:0, cinto:1, sapato:0, mascara:1 },
 };
-const CORES = { Quimono:[['#f1ece0','#26263a'],['#4a78c8','#f0d040']], 'Sem camisa':[['#4f8a48','#7a4a2a'],['#c8402f','#3a3038']], Regata:[['#3f78c4','#f0ece2'],['#5a4a8c','#ffd23a']], 'Herói':[['#d8293c','#ffd12e'],['#1f6fd0','#ff5a4a']], Terno:[['#39405c','#c8283c'],['#7a5a8c','#38c8a0']], Ninja:[['#2e3450','#d8293c'],['#7a1f38','#ffd23a']] };
+const CORES = { Kimono:[['#f1ece0','#26263a'],['#4a78c8','#f0d040']], 'Shirtless':[['#4f8a48','#7a4a2a'],['#c8402f','#3a3038']], 'Tank top':[['#3f78c4','#f0ece2'],['#5a4a8c','#ffd23a']], 'Hero':[['#d8293c','#ffd12e'],['#1f6fd0','#ff5a4a']], Suit:[['#39405c','#c8283c'],['#7a5a8c','#38c8a0']], Ninja:[['#2e3450','#d8293c'],['#7a1f38','#ffd23a']] };
 // visual de fábrica de cada lutador
 const BASE = [
   { cabelo:1, corpo:2, pele:'#dba06c', roupa:0, acess:0, corCabelo:'#4a2c1a', faixa:'#e0283c' }, { cabelo:2, corpo:0, pele:'#c58452', roupa:2, acess:0, corCabelo:'#8a3a1e', faixa:'#ffd23a', mulher:true },

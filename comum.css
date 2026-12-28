@@ -37,3 +37,10 @@ figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
 @media (max-height:520px){.cantos{left:6px;bottom:6px;gap:8px}.cantos button{font-size:8px;padding:6px 8px}}
 .ic{display:inline-block;width:32px;height:32px;vertical-align:middle;margin-right:4px;background:center/100% 100% no-repeat;image-rendering:pixelated}
 @media (max-height:520px){.ic{width:20px;height:20px;margin:-4px 1px -4px 0}}
+.cantos{align-items:center}
+.cantos button[aria-pressed=false]{background:#83769c;color:#1d1b44;text-decoration:line-through}
+.faixa{-webkit-appearance:none;appearance:none;width:76px;height:26px;margin:0 6px 0 -6px;background:linear-gradient(90deg,#ffec27 var(--v),#3a3560 var(--v)) center/100% 10px no-repeat;cursor:pointer;touch-action:none}
+.faixa::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:22px;border:0;border-radius:0;background:#fff1e8;box-shadow:inset -2px -2px #83769c,0 0 0 2px #0c0a28}
+.faixa::-moz-range-thumb{width:12px;height:22px;border:0;border-radius:0;background:#fff1e8;box-shadow:inset -2px -2px #83769c,0 0 0 2px #0c0a28}
+@media (max-height:520px){.faixa{width:56px}}
+@media (max-height:520px){body:has(#capa:not([hidden])) .cantos{display:grid;grid-template-columns:auto auto}}

@@ -1,23 +1,23 @@
 // Regras da luta. Não depende da tela: teste-luta.mjs põe robôs para lutar com este mesmo arquivo.
 export const LUTADORES = [
-  { id:'trovao', nome:'Trovão', tipo:'homem',   forca:1,    vel:1,    alcance:2.35, poder:'Raio', fala:'Thunder', grito:'Thunder strike!' },
-  { id:'aurora', nome:'Aurora', tipo:'mulher',  forca:1.0,  vel:1.2,  alcance:2.4,  poder:'Arco-íris', fala:'Aurora', grito:'Rainbow blast!' },
-  { id:'gosma',  nome:'Gosma',  tipo:'monstro', forca:.94,  vel:.95,  alcance:2.55, poder:'Bolhão', fala:'Slime', grito:'Mega bubble!' },
-  { id:'peludo', nome:'Peludo', tipo:'monstro', forca:1.08, vel:.86,  alcance:2.35, poder:'Rugido', fala:'Furball', grito:'Monster roar!' },
+  { id:'trovao', nome:'Thunder', tipo:'homem',   forca:1,    vel:1,    alcance:2.35, poder:'Lightning', fala:'Thunder', grito:'Thunder strike!' },
+  { id:'aurora', nome:'Aurora', tipo:'mulher',  forca:1.0,  vel:1.2,  alcance:2.4,  poder:'Rainbow', fala:'Aurora', grito:'Rainbow blast!' },
+  { id:'gosma',  nome:'Slime',  tipo:'monstro', forca:.94,  vel:.95,  alcance:2.55, poder:'Mega bubble', fala:'Slime', grito:'Mega bubble!' },
+  { id:'peludo', nome:'Furball', tipo:'monstro', forca:1.08, vel:.86,  alcance:2.35, poder:'Roar', fala:'Furball', grito:'Monster roar!' },
 ];
 // Golpes: começa a valer em ini, para em fim, acaba em dur (segundos). alto = agachar escapa; baixo = pular escapa
 export const GOLPES = {
-  jab:      { nome:'Soco',            ini:.07, fim:.17, dur:.27, dano:4.5, emp:3,   alc:1,    alto:true, grito:'jab' },
-  gancho:   { nome:'Gancho',          ini:.09, fim:.2,  dur:.33, dano:6,   emp:3.5, alc:1,    alto:true, grito:'forte' },
-  direto:   { nome:'Direto',          ini:.1,  fim:.22, dur:.42, dano:9,   emp:9,   alc:1.08, alto:true, grito:'forte', forte:true, derruba:true },
-  cima:     { nome:'Gancho de baixo', ini:.1,  fim:.27, dur:.5,  dano:9,   emp:3,   alc:.92,  grito:'cima', forte:true, derruba:true, lanca:8 },
-  duplo:    { nome:'Marretada',       ini:.18, fim:.31, dur:.58, dano:11,  emp:9,   alc:1,    grito:'especial', forte:true, derruba:true, guarda:2 },
-  chute:    { nome:'Chute',           ini:.1,  fim:.23, dur:.42, dano:7,   emp:7,   alc:1.15, anda:4, grito:'chute' },
-  giratorio:{ nome:'Chute giratório', ini:.17, fim:.33, dur:.56, dano:10,  emp:9,   alc:1.18, alto:true, grito:'chute', forte:true, derruba:true },
-  rasteira: { nome:'Rasteira',        ini:.1,  fim:.24, dur:.46, dano:6,   emp:3,   alc:1.12, baixo:true, grito:'chute', derruba:true },
-  voadora:  { nome:'Voadora',         ini:.04, fim:.6,  dur:.7,  dano:8,   emp:8,   alc:1,    grito:'chute', forte:true, derruba:true },
-  dragao:   { nome:'Soco dragão',     ini:.06, fim:.42, dur:.8,  dano:15,  emp:5,   alc:1,    grito:'especial', forte:true, derruba:true, lanca:8.5, sobe:8.5, custo:25, especial:true },
-  furacao:  { nome:'Furacão',         ini:.1,  fim:.75, dur:.9,  dano:6,   emp:2.5, alc:1.1,  grito:'especial', anda:5.5, vezes:3, custo:35, especial:true },
+  jab:      { nome:'Punch',            ini:.07, fim:.17, dur:.27, dano:4.5, emp:3,   alc:1,    alto:true, grito:'jab' },
+  gancho:   { nome:'Hook',          ini:.09, fim:.2,  dur:.33, dano:6,   emp:3.5, alc:1,    alto:true, grito:'forte' },
+  direto:   { nome:'Straight',          ini:.1,  fim:.22, dur:.42, dano:9,   emp:9,   alc:1.08, alto:true, grito:'forte', forte:true, derruba:true },
+  cima:     { nome:'Uppercut', ini:.1,  fim:.27, dur:.5,  dano:9,   emp:3,   alc:.92,  grito:'cima', forte:true, derruba:true, lanca:8 },
+  duplo:    { nome:'Hammer',       ini:.18, fim:.31, dur:.58, dano:11,  emp:9,   alc:1,    grito:'especial', forte:true, derruba:true, guarda:2 },
+  chute:    { nome:'Kick',           ini:.1,  fim:.23, dur:.42, dano:7,   emp:7,   alc:1.15, anda:4, grito:'chute' },
+  giratorio:{ nome:'Spin kick', ini:.17, fim:.33, dur:.56, dano:10,  emp:9,   alc:1.18, alto:true, grito:'chute', forte:true, derruba:true },
+  rasteira: { nome:'Sweep',        ini:.1,  fim:.24, dur:.46, dano:6,   emp:3,   alc:1.12, baixo:true, grito:'chute', derruba:true },
+  voadora:  { nome:'Flying kick',         ini:.04, fim:.6,  dur:.7,  dano:8,   emp:8,   alc:1,    grito:'chute', forte:true, derruba:true },
+  dragao:   { nome:'Dragon punch',     ini:.06, fim:.42, dur:.8,  dano:15,  emp:5,   alc:1,    grito:'especial', forte:true, derruba:true, lanca:8.5, sobe:8.5, custo:25, especial:true },
+  furacao:  { nome:'Twister',         ini:.1,  fim:.75, dur:.9,  dano:6,   emp:2.5, alc:1.1,  grito:'especial', anda:5.5, vezes:3, custo:35, especial:true },
 };
 const SEQUENCIA = ['jab', 'jab', 'gancho', 'direto']; // socos seguidos, sem parar
 export const ARENA = 16, TEMPO = 60, PASSO = 1/60;

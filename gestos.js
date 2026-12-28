@@ -18,7 +18,7 @@ export class Gestos {
     const arq = await motorVisao(), dados = await modelo('hand'), s = new Gestos();
     const o = delegate => ({ baseOptions:{ modelAssetBuffer:dados, delegate }, runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
     const novo = async () => { try { return await HandLandmarker.createFromOptions(arq, o('GPU')) } catch { return HandLandmarker.createFromOptions(arq, o('CPU')) } };
-    s.det = []; for (const n of [1, 2]) { await etapa(`Aprendendo a ver mãos ${n}/2`); s.det.push(await novo()) } await etapa('Aprendendo a ver rostos'); s.rosto = await Rostos.criar(arq);
+    s.det = []; for (const n of [1, 2]) { await etapa(`Learning to see hands ${n}/2`); s.det.push(await novo()) } await etapa('Learning to see faces'); s.rosto = await Rostos.criar(arq);
     s.cv = new OffscreenCanvas(LADO, LADO); s.g = s.cv.getContext('2d');
     s.zoom = [null, null]; s.maos = []; s.rostos = [null, null]; s.P = [novoJogador(), novoJogador()]; s.n = 0; s.quadro = -1; s.custo = 15;
     return s;
