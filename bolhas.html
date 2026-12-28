@@ -32,7 +32,7 @@
   <p class="deite">Turn your phone sideways <i class="ic" data-i="gira"></i> and prop it up somewhere steady.</p>
   <button id="ir" disabled>Loading…</button>
   <p id="erro" role="alert"></p>
-  <p><a href="./" style="color:#ffec27">Crazy Ball</a> · <a href="comilanca.html" style="color:#ffec27">Munch Time</a> · <a href="luta.html" style="color:#ffec27">Crazy Fight</a> · <a href="moto.html" style="color:#ffec27">Crazy Bikes</a> · <a href="tiro.html" style="color:#ffec27">Crazy Shootout</a></p>
+  <p><a href="./" class="voltar">All games</a></p>
 </div>
 <script type="module">
 import { NOMES, icones, pixelao, texto, foto, fotografar } from './comum.js';
@@ -271,7 +271,7 @@ function desenhar(){
   }
   if (J.fase === 'fim') {
     const [a, b] = J.pontos; vencedor(!dupla ? [J.ativos[0] ? 0 : 1] : a === b ? [0,1] : [a > b ? 0 : 1], H*.05);
-    escrever(!dupla ? 'Well done!' : a === b ? 'Draw!' : `${NOMES[a > b ? 0 : 1]} ganhou!`, W/2, H*.38, U*.15, AMARELO);
+    escrever(!dupla ? 'Well done!' : a === b ? 'Draw!' : `${NOMES[a > b ? 0 : 1]} wins!`, W/2, H*.38, U*.15, AMARELO);
     escrever(`${dupla ? 'Together' : 'You'}: ${a+b} points`, W/2, H*.55, U*.08);
     escrever(J.novoRecorde ? 'New record! :trofeu:' : 'Record: ' + J.recorde, W/2, H*.67, U*.055);
   }

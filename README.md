@@ -1,8 +1,8 @@
 # Jogos de gestos
 
-Seis joguinhos para duas pessoas, controlados pela câmera, direto no navegador:
+Seis joguinhos para duas pessoas, controlados pela câmera, direto no navegador. A página inicial (`index.html`) é um salão de fliperama para escolher o jogo:
 
-- **Crazy Ball** (`index.html`): labirinto; mão, pinça, cabeça e boca. Um contra o outro ou juntos.
+- **Crazy Ball** (`bola.html`): labirinto; mão, pinça, cabeça e boca. Um contra o outro ou juntos.
 - **Munch Time** (`comilanca.html`): coma o que faz bem, escape da pimenta e do que não é comida.
 - **Crazy Fight** (`luta.html`): luta de fliperama sem violência, com onze golpes. O personagem nasce da foto e dá para mudar cabelo, músculos, pele, roupa e enfeite.
 - **Crazy Bikes** (`moto.html`): corrida em que se dirige inclinando o corpo, com socos e correntadas de desenho animado. Na capa, dá para escolher o trânsito e a dificuldade.

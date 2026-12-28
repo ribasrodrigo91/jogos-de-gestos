@@ -33,5 +33,5 @@ Nada daqui está pronto. O que já dá para jogar está no `README.md`.
 - **Equilíbrio entre adulto e criança:** nível por jogador (Kid, Normal, Pro), que muda o dano, o tempo e a força da máquina.
 - **Pausa automática** quando alguém sai da câmera, com volta em 3, 2, 1. Hoje a partida continua.
 - **Tela sempre acesa:** sem tocar em nada, o celular ou o computador pode apagar a tela no meio do jogo.
-- **Tela inicial de fliperama:** escolher o jogo por imagem, com a mão. Hoje são links de texto e a entrada já é um dos jogos.
+- **Escolher o jogo com a mão** na tela inicial: o salão de fliperama já existe, mas usa toque, mouse ou teclado.
 - **Os três primeiros jogos no nível dos novos:** cenário e animação na Crazy Ball, na Munch Time e na Bubble Pop, e a escolha de 1 ou 2 jogadores na capa.

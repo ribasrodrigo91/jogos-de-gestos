@@ -3,358 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crazy Ball</title>
-<style>
-  html,body{margin:0;height:100%;background:#0c0a28;overflow:hidden;font-family:"Chalkboard SE","Comic Sans MS",sans-serif;color:#fff1e8}
-  canvas{position:fixed;inset:0;width:100%;height:100%}
-  video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
-  #capa{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:24px;text-align:center;padding:24px;background:#0c0a28}
-  #capa[hidden],#menu[hidden]{display:none}
-  h1{font-size:clamp(44px,8vw,100px);margin:0;line-height:1}
-  p{font-size:clamp(17px,2vw,24px);margin:0;max-width:30em;line-height:1.45}
-  ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto auto;gap:10px 36px;text-align:left;font-size:clamp(17px,2vw,24px)}
-  button{font:inherit;font-weight:bold;border:0;background:#ffec27;color:#0c0a28;cursor:pointer}
-  #ir{font-size:32px;padding:14px 44px;border-radius:18px}
-  #menu{position:fixed;top:12px;left:50%;transform:translateX(-50%);font-size:16px;padding:6px 16px;border-radius:10px;background:#fff1e8}
-  button:hover{background:#fff1e8} button:disabled{opacity:.6;cursor:default}
-  button:focus-visible,a:focus-visible{outline:4px solid #fff1e8;outline-offset:4px}
-  a{color:#ffec27} #erro{color:#ff77a8}
-  body:has(#capa[hidden]) .cantos{left:50%;transform:translateX(-50%)} /* os lados são dos jogadores */
-</style>
-<link rel="stylesheet" href="comum.css">
+<title>Crazy Arcade</title>
+<meta name="description" content="Six games you play with your hands, face and body, using only the camera.">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Crazy Ball">
+<meta name="apple-mobile-web-app-title" content="Crazy Arcade">
+<link rel="stylesheet" href="menu.css">
 </head>
 <body>
-<canvas id="c"></canvas>
-<canvas id="c2"></canvas>
-<video id="v" playsinline muted></video>
-<button id="menu" hidden>Menu</button>
-<div class="cantos"><button id="som">Sound</button><button id="musica">Music</button></div>
-<div id="capa">
-  <h1>Crazy Ball</h1>
-  <p>Take the ball to the flag at the bottom of the maze.</p>
-  <ul>
-    <li><i class="ic" data-i="mao"></i> Move your hand: the ball follows it</li>
-    <li><i class="ic" data-i="pinca"></i> Pinch: jump</li>
-    <li><i class="ic" data-i="cabeca"></i> Tilt your head: lift goes up</li>
-    <li><i class="ic" data-i="boca"></i> Open your mouth: gate opens</li>
-  </ul>
-  <p class="deite">Turn your phone sideways <i class="ic" data-i="gira"></i> and prop it up somewhere steady.</p>
-  <button id="ir" disabled>Loading…</button>
-  <p id="erro" role="alert"></p>
-  <p>More games: <a href="comilanca.html">Munch Time</a> · <a href="bolhas.html">Bubble Pop</a> · <a href="luta.html">Crazy Fight</a> · <a href="moto.html">Crazy Bikes</a> · <a href="tiro.html">Crazy Shootout</a></p>
-</div>
+<canvas id="carpete" aria-hidden="true"></canvas>
+<header>
+  <h1>Crazy Arcade</h1>
+  <p>Your body is the joystick. Pick a machine!</p>
+</header>
+<nav id="salao" aria-label="Games">
+  <a class="maquina" href="tiro.html" style="--cor:#4ae4ff;--sombra:#14607a"><b class="letreiro">Crazy Shootout</b><span class="tela"><video src="demos/tiro.mp4" poster="demos/tiro.jpg" muted loop playsinline preload="none"></video><i class="selo">Online</i></span><span class="painel"><span class="gestos" data-g="mao punho cotovelo"></span><span class="texto">Laser battle<br>1 to 4 players</span></span></a>
+  <a class="maquina" href="luta.html" style="--cor:#ff5a5a;--sombra:#7e1f3a"><b class="letreiro">Crazy Fight</b><span class="tela"><video src="demos/luta.mp4" poster="demos/luta.jpg" muted loop playsinline preload="none"></video></span><span class="painel"><span class="gestos" data-g="soco cima boca"></span><span class="texto">Fight with your own face<br>1 or 2 players</span></span></a>
+  <a class="maquina" href="moto.html" style="--cor:#ffa300;--sombra:#8a4a10"><b class="letreiro">Crazy Bikes</b><span class="tela"><video src="demos/moto.mp4" poster="demos/moto.jpg" muted loop playsinline preload="none"></video></span><span class="painel"><span class="gestos" data-g="dois lados soco"></span><span class="texto">Race and punch<br>1 or 2 players</span></span></a>
+  <a class="maquina" href="bola.html" style="--cor:#3fd65a;--sombra:#0f6b3c"><b class="letreiro">Crazy Ball</b><span class="tela"><video src="demos/bola.mp4" poster="demos/bola.jpg" muted loop playsinline preload="none"></video></span><span class="painel"><span class="gestos" data-g="mao pinca cabeca"></span><span class="texto">Roll through the maze<br>1 or 2 players</span></span></a>
+  <a class="maquina" href="comilanca.html" style="--cor:#ffec27;--sombra:#8a7410"><b class="letreiro">Munch Time</b><span class="tela"><video src="demos/comilanca.mp4" poster="demos/comilanca.jpg" muted loop playsinline preload="none"></video></span><span class="painel"><span class="gestos" data-g="boca melancia pimenta"></span><span class="texto">Eat well, dodge pepper<br>1 or 2 players</span></span></a>
+  <a class="maquina" href="bolhas.html" style="--cor:#ff7ad0;--sombra:#7a2a68"><b class="letreiro">Bubble Pop</b><span class="tela"><video src="demos/bolhas.mp4" poster="demos/bolhas.jpg" muted loop playsinline preload="none"></video></span><span class="painel"><span class="gestos" data-g="mao estrela cacto"></span><span class="texto">Easy for little hands<br>1 or 2 players</span></span></a>
+</nav>
+<footer>Your camera stays on this device. Nothing is recorded.</footer>
 <script type="module">
-import { NOMES, icones, ROSTOS, pixelao, texto, foto, fotografar } from './comum.js';
-import { HandLandmarker } from './vendor/vision_bundle.mjs';
-import { preparar, motorVisao, modelo, etapas, etapa, carregou } from './carrega.js';
-import { ligarSom, botoesSom, musica, volumeMusica, tom } from './sons.js';
-import { Rostos } from './rosto.js';
-import { FASES, LARG, RAIO, PASSO, ESP, criarMundo, passo } from './fisica.js';
-
-// ---------- ajustes fáceis ----------
-const PINCA = .30;                  // maior = pula com os dedos mais afastados
-const BOCA = .13;                   // menor = basta abrir pouco a boca
-const CABECA = 14;                  // graus de inclinação
-// ------------------------------------
-
-const CORES = ['#29adff', '#ffa300'], CREME = '#fff1e8', AMARELO = '#ffec27', FUNDO = '#0c0a28', PORTAO = '#ff004d';
-const PAREDES = ['#008751', '#ab5236', '#1d6fb8', '#7e2553'];
-const $ = id => document.getElementById(id);
-const cv = $('c'), g = cv.getContext('2d'), cv2 = $('c2'), h = cv2.getContext('2d'), video = $('v'), capa = $('capa'), botao = $('ir'), erro = $('erro');
-let W = 0, H = 0, U = 0, K = 1;
-function medir(){
-  W = innerWidth; H = innerHeight; U = Math.min(W / 1.6, H);
-  K = pixelao(H); cv.width = Math.round(W / K); cv.height = Math.round(H / K); g.setTransform(1/K,0,0,1/K,0,0);
-  const d = Math.min(devicePixelRatio || 1, 2); cv2.width = W * d; cv2.height = H * d; h.setTransform(d,0,0,d,0,0);
-}
-addEventListener('resize', medir); medir();
-
-// ---------- som ----------
-const som = tom;
-const melodia = ns => ns.forEach((n, i) => som(n, n, .16, 'square', .07, i * .11));
-
-// ---------- câmera, mãos e rostos ----------
-let dMaos, dRostos, maos = [], rostos = [], ultimoFrame = -1, nFrame = 0;
-const novoJogador = () => ({ alvo:null, pinca:false, pulou:false, boca:false, cabeca:false, visto:-1e9, maoVista:-1e9, rostoVisto:-1e9 });
-const P = [novoJogador(), novoJogador()];
-
-botao.onclick = async () => {
-  botao.disabled = true; botao.textContent = 'Getting ready…'; erro.textContent = '';
-  try {
-    etapas(4); ligarSom();
-    document.documentElement.requestFullscreen?.().catch(() => {});
-    await etapa('Starting the camera');
-    const fluxo = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } });
-    video.srcObject = fluxo; await video.play();
-    const arq = await motorVisao();
-    await etapa('Learning to see hands'); dMaos ??= await criar(HandLandmarker, arq, 'hand', { numHands:4, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
-    await etapa('Learning to see faces'); dRostos ??= await Rostos.criar(arq);
-    carregou(); capa.hidden = true; musica('calma', 0); volumeMusica(.55); await fotografar(video, dRostos, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); irMenu(); antes = performance.now(); requestAnimationFrame(quadro);
-  } catch (e) {
-    console.error(e);
-    video.srcObject?.getTracks().forEach(t => t.stop());
-    erro.textContent = e.name === 'NotAllowedError'
-      ? 'The camera is blocked. Allow it from the icon next to the address (or in System Settings, Privacy, Camera) and try again.'
-      : e.name === 'NotFoundError' ? 'No camera found.'
-      : e.name === 'NotReadableError' ? 'Another app is using the camera. Close it and try again.'
-      : 'Could not start: ' + e.message;
-    carregou(); botao.disabled = false; botao.textContent = 'Try again';
-  }
-};
-async function criar(Tipo, arq, nome, extra){
-  const dados = await modelo(nome), o = delegate => ({ baseOptions:{ modelAssetBuffer:dados, delegate }, runningMode:'VIDEO', ...extra });
-  try { return await Tipo.createFromOptions(arq, o('GPU')) } catch { return Tipo.createFromOptions(arq, o('CPU')) }
-}
-function encaixe(){ // vídeo cobre a tela inteira, espelhado
-  const s = Math.max(W / video.videoWidth, H / video.videoHeight), w = video.videoWidth * s, h = video.videoHeight * s;
-  return { x:(W - w) / 2, y:(H - h) / 2, w, h };
-}
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const maior = l => l.reduce((a, b) => !a || b.tam > a.tam ? b : a, null);
-function lerCamera(agora){
-  if (video.readyState < 2 || video.currentTime === ultimoFrame) return;
-  ultimoFrame = video.currentTime;
-  const e = encaixe(), tela = m => ({ x: W - (e.x + m.x * e.w), y: e.y + m.y * e.h });
-  maos = dMaos.detectForVideo(video, agora).landmarks.map(l => {
-    const p = l.map(tela), tam = Math.max(dist(p[0], p[9]), dist(p[5], p[17]));
-    return { c:p[9], polegar:p[4], indicador:p[8], tam, pinca: dist(p[4], p[8]) / tam, lado: p[9].x < W/2 ? 0 : 1 };
-  });
-  const vez = nFrame++ % 2, l = dRostos.ler(video, vez); // um rosto por quadro: sobra fôlego para as mãos
-  rostos = rostos.filter(r => r.lado !== vez);
-  if (l) {
-    const p = [33, 263, 13, 14, 10, 152, 1].map(i => tela({ x:l[i].x / video.videoWidth, y:l[i].y / video.videoHeight })), alt = dist(p[4], p[5]);
-    let ang = Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x) * 180 / Math.PI;
-    if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-    rostos.push({ c:p[6], tam:alt, boca: dist(p[2], p[3]) / alt, ang, lado:vez });
-  }
-  P.forEach((j, i) => {
-    const minhas = maos.filter(m => m.lado === i), mao = maior(minhas), r = rostos.find(r => r.lado === i);
-    if (mao) {
-      j.maoVista = j.visto = agora;
-      const u = (mao.c.x / (W/2) - i - .5) * 1.5 + .5;
-      const novo = Math.max(0, Math.min(1, u));
-      j.alvo = j.alvo == null ? novo : j.alvo + (novo - j.alvo) * .6;
-      const aperto = Math.min(...minhas.map(m => m.pinca)), agoraPinca = aperto < (j.pinca ? PINCA + .08 : PINCA);
-      if (agoraPinca && !j.pinca) j.pulou = true;
-      j.pinca = agoraPinca;
-    } else if (agora - j.maoVista > 250) { j.alvo = null; j.pinca = false }
-    if (r) {
-      if (vez === i) { j.rostoVisto = j.visto = agora; j.boca = r.boca > (j.boca ? BOCA * .75 : BOCA); j.cabeca = Math.abs(r.ang) > (j.cabeca ? CABECA * .7 : CABECA) }
-    } else if (agora - j.rostoVisto > 400) j.boca = j.cabeca = false;
-  });
-}
-
-// ---------- andamento ----------
-const J = { tela:'menu', t:0, modo:null, fase:0, mundos:[], vitorias:[0,0], vencedor:0, carga:[0,0], tempo:0, recorde:0, novoRecorde:false, confete:[] };
-window.jogo = { J, P, maos:() => maos, rostos:() => rostos };
-const chaveRec = 'bolinha-recorde-juntos';
-function lerRecorde(){ try { return +localStorage.getItem(chaveRec) || 0 } catch { return 0 } }
-function irMenu(){ Object.assign(J, { tela:'menu', modo:null, carga:[0,0], confete:[], recorde:lerRecorde() }); $('menu').hidden = true }
-$('menu').onclick = irMenu;
-function iniciar(modo){ Object.assign(J, { modo, vitorias:[0,0], tempo:0, novoRecorde:false }); $('menu').hidden = false; prepararFase(0) }
-function prepararFase(n){
-  J.fase = n; J.tela = 'apresenta'; J.t = J.modo === 'juntos' ? 5 : 4; J.confete = []; resto = 0;
-  J.mundos = J.modo === 'juntos' ? [criarMundo(n)] : [criarMundo(n), criarMundo(n)];
-}
-// Juntos: um dirige e fala (mão + boca), o outro pula e chama elevador (pinça + cabeça). Troca a cada fase.
-const papel = i => J.fase % 2 === i ? 'mao' : 'pulo';
-const alvoMenu = i => ({ x: W * (i ? .75 : .25), y: H * .56, r: U * .17 });
-function comando(k, agora){
-  let a = P[k], b = P[k];
-  if (J.modo === 'juntos') {
-    const d = J.fase % 2; a = P[d]; b = P[1-d];
-    if (agora - a.visto > 4000) a = b; else if (agora - b.visto > 4000) b = a; // só um na frente da câmera: faz tudo
-  }
-  const pula = b.pulou; return { alvo:a.alvo, boca:a.boca, cabeca:b.cabeca, pula };
-}
-let resto = 0;
-function atualizar(dt, agora){
-  if (J.tela === 'menu') {
-    for (const i of [0,1]) {
-      const a = alvoMenu(i), dentro = maos.some(m => dist(m.c, a) < a.r * 1.15);
-      J.carga[i] = Math.max(0, J.carga[i] + (dentro ? dt / 1.4 : -dt));
-    }
-    const i = J.carga.findIndex(c => c >= 1);
-    if (i >= 0) { melodia([659, 880]); iniciar(i ? 'juntos' : 'corrida') }
-  } else if (J.tela === 'apresenta') {
-    const n = Math.ceil(J.t); J.t -= dt;
-    if (J.t <= 0) { J.tela = 'jogo'; som(880, 880, .4, 'square') } else if (n <= 3 && Math.ceil(J.t) !== n) som(440, 440, .2, 'square');
-  } else if (J.tela === 'jogo') {
-    const cmds = J.mundos.map((_, k) => comando(k, agora));
-    resto += dt;
-    while (resto >= PASSO) { resto -= PASSO; J.mundos.forEach((m, k) => { passo(m, cmds[k]); cmds[k].pula = false }) }
-    J.mundos.forEach(m => { for (const e of m.eventos) {
-      if (e === 'pulo') som(300, 720, .14); else if (e === 'batida') som(150, 80, .07, 'sine', .12); else if (e === 'portao') som(500, 250, .16, 'square') }
-      m.eventos.length = 0 });
-    const c = J.mundos.map(m => m.chegou);
-    if (c.some(Boolean)) {
-      J.tela = 'passou'; J.t = 4; melodia([523, 659, 784, 1047]);
-      if (J.modo === 'juntos') J.tempo += J.mundos[0].tempo;
-      else { J.vencedor = c[0] && c[1] ? -1 : c[0] ? 0 : 1; J.vitorias.forEach((_, i) => { if (c[i]) J.vitorias[i]++ }) }
-      soltarConfete(J.modo === 'juntos' || J.vencedor < 0 ? W/2 : W * (J.vencedor ? .75 : .25));
-    }
-  } else if ((J.t -= dt) <= 0) {
-    if (J.tela === 'fim') irMenu();
-    else if (J.fase + 1 < FASES.length) prepararFase(J.fase + 1);
-    else {
-      J.tela = 'fim'; J.t = 9; melodia([523, 659, 784, 1047, 784, 1047]); soltarConfete(W/2);
-      if (J.modo === 'juntos' && (!J.recorde || J.tempo < J.recorde)) { J.recorde = J.tempo; J.novoRecorde = true; try { localStorage.setItem(chaveRec, J.tempo) } catch {} }
-    }
-  }
-  P.forEach(j => j.pulou = false);
-  for (const k of J.confete) { k.x += k.vx*dt; k.y += k.vy*dt; k.vy += U*.9*dt; k.vida -= dt*.45 }
-  J.confete = J.confete.filter(k => k.vida > 0);
-}
-function soltarConfete(x){
-  for (let i = 0; i < 70; i++) J.confete.push({ x, y:H*.45, vx:(Math.random()-.5)*U*1.4, vy:-Math.random()*U*1.1, r:U*(.008+Math.random()*.008), cor:[AMARELO, ...CORES, CREME][i%4], vida:1 });
-}
-
-// ---------- desenho ----------
-function escrever(s, x, y, tam, cor = CREME, al = 'center', max = W * .94){ texto(g, K, s, x, y, tam, cor, al, max) }
-function circulo(x, y, r, preench, traco, lw){
-  g.beginPath(); g.arc(x, y, r, 0, 6.2832);
-  if (preench) { g.fillStyle = preench; g.fill() } if (traco) { g.strokeStyle = traco; g.lineWidth = lw; g.stroke() }
-}
-const emoji = (s, x, y, t) => icones(g, s, x, y, t);
-const relogio = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-
-// A bolinha é o rosto de quem joga. Fica numa camada própria, em alta resolução, para dar para reconhecer.
-function desenharBola(b, x0, topo, alt, t, cam, cores, quem){
-  if (J.tela !== 'jogo') return; // não cobre os letreiros
-  h.save(); h.beginPath(); h.rect(x0, topo, t * LARG, alt); h.clip();
-  h.translate(x0 + b.x * t, topo + (b.y - cam) * t); h.rotate(b.giro); h.scale(t * RAIO, t * RAIO);
-  h.save(); h.beginPath(); h.arc(0, 0, 1, 0, 6.2832); h.clip();
-  h.fillStyle = cores[0]; h.fillRect(-1, -1, 2, 1); h.fillStyle = cores[1]; h.fillRect(-1, 0, 2, 1);
-  if (quem.length === 1) { if (ROSTOS[quem[0]]) h.drawImage(ROSTOS[quem[0]], -1, -1, 2, 2) }
-  else for (const i of quem) if (ROSTOS[i]) { const l = ROSTOS[i].width; h.drawImage(ROSTOS[i], i * l/2, 0, l/2, l, i - 1, -1, 1, 2) } // metade de cada um
-  h.restore();
-  h.beginPath(); h.arc(0, 0, .95, 0, 6.2832); h.lineWidth = .1; h.strokeStyle = quem.length === 1 ? cores[0] : CREME; h.stroke();
-  h.restore();
-}
-function desenharMundo(m, cx, larg, cores, alvo, quem){
-  const topo = H * .09, alt = H * .77, t = Math.min(larg * .97 / LARG, alt / 10.5), x0 = cx - t * LARG / 2;
-  const vis = alt / t, quer = Math.max(0, Math.min(Math.max(0, m.alt - vis), m.b.y - vis * .42));
-  m.cam = m.cam == null ? quer : m.cam + (quer - m.cam) * .12;
-  g.save(); g.beginPath(); g.rect(x0, topo, t * LARG, alt); g.clip();
-  g.fillStyle = 'rgba(12,10,40,.62)'; g.fillRect(x0, topo, t * LARG, alt);
-  g.translate(x0, topo - m.cam * t); g.scale(t, t);
-  const cor = PAREDES[J.fase % PAREDES.length];
-  for (let r = Math.floor(m.cam); r < Math.min(m.alt, m.cam + vis + 1); r++) for (let c = 0; c < LARG; c++) if (m.mapa[r][c] === '#') {
-    g.fillStyle = cor; g.fillRect(c, r, 1.02, 1.02);
-    g.fillStyle = 'rgba(12,10,40,.45)'; // tijolinhos
-    g.fillRect(c, r + .45, 1.02, .07); g.fillRect(c, r + .95, 1.02, .07); g.fillRect(c + .46, r, .07, .5); g.fillRect(c + .95, r + .5, .07, .5);
-    if (r && m.mapa[r-1][c] !== '#') { g.fillStyle = 'rgba(255,241,232,.55)'; g.fillRect(c, r, 1.02, .1) }
-  }
-  for (const p of m.portoes) {
-    g.fillStyle = PORTAO; g.globalAlpha = p.aberto ? .22 : 1; g.fillRect(p.c + .03, p.r + .03, .94, .94); g.globalAlpha = 1;
-    if (!p.aberto) emoji(':labios:', p.c + .5, p.r + .5, .62);
-  }
-  for (const e of m.elevadores) {
-    g.strokeStyle = 'rgba(255,236,39,.4)'; g.lineWidth = .06; g.setLineDash([.16, .16]);
-    g.beginPath(); g.moveTo(e.x + 1, e.topo); g.lineTo(e.x + 1, e.base); g.stroke(); g.setLineDash([]);
-    g.fillStyle = AMARELO; g.beginPath(); g.roundRect(e.x + .04, e.y, e.w - .08, ESP, .1); g.fill();
-    g.fillStyle = FUNDO; for (const k of [.55, 1, 1.45]) { g.beginPath(); g.moveTo(e.x+k-.12, e.y+.21); g.lineTo(e.x+k, e.y+.07); g.lineTo(e.x+k+.12, e.y+.21); g.fill() }
-  }
-  emoji(':bandeira:', m.meta.x, m.meta.y, .8);
-  const b = m.b;
-  if (alvo != null) { // onde a mão está mandando a bolinha
-    const ax = 1 + alvo * (LARG - 2);
-    g.strokeStyle = 'rgba(255,241,232,.55)'; g.lineWidth = .06; g.setLineDash([.1, .16]);
-    g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(ax, b.y); g.stroke(); g.setLineDash([]); circulo(ax, b.y, .13, CREME);
-  }
-  desenharBola(b, x0, topo, alt, t, m.cam, cores, quem);
-  g.restore();
-}
-function dica(m){
-  const d = (x, y) => Math.hypot(m.b.x - x, m.b.y - y);
-  if (m.elevadores.some(e => d(e.x + 1, e.base - .5) < 1.6 && e.y > e.base - .1)) return ['cabeca', 'Tilt your head! :cabeca:'];
-  if (m.portoes.some(p => !p.aberto && d(p.c + .5, p.r + .5) < 1.7)) return ['boca', 'Open your mouth! :boca:'];
-  return null;
-}
-function painel(i, agora){ // gestos que valem para este jogador, acesos quando a câmera reconhece
-  const j = P[i], todos = [[':mao:', j.alvo != null, 'mao'], [':boca:', j.boca, 'mao'], [':pinca:', j.pinca, 'pulo'], [':cabeca:', j.cabeca, 'pulo']];
-  const outro = agora - P[1-i].visto > 4000;
-  const itens = J.modo === 'juntos' && !outro ? todos.filter(t => t[2] === papel(i)) : todos;
-  const cx = W * (i ? .75 : .25), y = H * .93, r = U * .042;
-  const s = U * .085, fx = cx - itens.length * r * 1.2 - r * .5 - s; foto(g, i, fx, y - s/2, s); escrever('P' + (i+1), fx - r * .4, y, U * .045, CORES[i], 'right');
-  itens.forEach(([cara, on], k) => {
-    const x = cx + (k - (itens.length - 1) / 2) * r * 2.4;
-    circulo(x, y, r, on ? CORES[i] : 'rgba(12,10,40,.8)', on ? CREME : 'rgba(255,241,232,.4)', on ? 5 : 2); emoji(cara, x, y, r * 1.15);
-  });
-}
-function vencedor(quem, y){ const s = U*.22; quem.forEach((i, k) => foto(g, i, W/2 + (k - quem.length/2) * s * 1.25 + s*.125, y, s)) }
-function desenhar(agora){
-  const e = encaixe(); h.clearRect(0, 0, W, H);
-  g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(video, e.x, e.y, e.w, e.h); g.restore();
-  g.fillStyle = 'rgba(12,10,40,.35)'; g.fillRect(0, 0, W, H);
-
-  if (J.tela !== 'menu' && J.tela !== 'fim') {
-    if (J.modo === 'juntos') desenharMundo(J.mundos[0], W/2, W, CORES, P[agora - P[J.fase%2].visto > 4000 ? 1 - J.fase%2 : J.fase%2].alvo, [0, 1]);
-    else for (const i of [0,1]) desenharMundo(J.mundos[i], W * (i ? .75 : .25), W/2, [CORES[i], CREME], P[i].alvo, [i]);
-  }
-  for (const m of maos) {
-    circulo(m.c.x, m.c.y, m.tam * .5, null, CORES[m.lado], U*.008);
-    const fechou = m.pinca < PINCA; g.strokeStyle = fechou ? AMARELO : CORES[m.lado]; g.lineWidth = U*.006;
-    g.beginPath(); g.moveTo(m.polegar.x, m.polegar.y); g.lineTo(m.indicador.x, m.indicador.y); g.stroke();
-    for (const q of [m.polegar, m.indicador]) circulo(q.x, q.y, U*.011, fechou ? AMARELO : CORES[m.lado]);
-  }
-
-  if (J.tela === 'menu') {
-    escrever('Choose with your hand', W/2, H*.13, U*.09);
-    ['Versus', 'Together'].forEach((nome, i) => {
-      const a = alvoMenu(i);
-      circulo(a.x, a.y, a.r, 'rgba(12,10,40,.55)', 'rgba(255,241,232,.6)', U*.012);
-      g.beginPath(); g.arc(a.x, a.y, a.r, -1.5708, -1.5708 + 6.2832 * Math.min(1, J.carga[i])); g.strokeStyle = AMARELO; g.lineWidth = U*.03; g.stroke();
-      emoji(i ? ':toque:' : ':bandeira:', a.x, a.y, a.r); escrever(nome, a.x, a.y - a.r - U*.06, U*.06, CREME, 'center', W*.46);
-    });
-    if (J.recorde) escrever('Best time together: ' + relogio(J.recorde), W/2, H*.9, U*.045, AMARELO);
-  } else if (J.tela !== 'fim') {
-    painel(0, agora); painel(1, agora);
-    if (J.modo === 'juntos') {
-      escrever(`Stage ${J.fase+1} of ${FASES.length}`, W*.03, H*.05, U*.04, CREME, 'left');
-      escrever(relogio(J.tempo + (J.tela === 'passou' ? 0 : J.mundos[0].tempo)), W*.97, H*.05, U*.05, AMARELO, 'right');
-    } else for (const i of [0,1]) escrever(`${NOMES[i]}: ${J.vitorias[i]}`, W * (i ? .97 : .03), H*.05, U*.05, CORES[i], i ? 'right' : 'left');
-  }
-  if (J.tela === 'jogo') J.mundos.forEach((m, k) => {
-    const d = dica(m); if (!d) return;
-    const quem = d[0] === 'boca' ? J.fase % 2 : 1 - J.fase % 2;
-    escrever(J.modo === 'juntos' ? `${NOMES[quem]}: ${d[1].toLowerCase()}` : d[1], J.modo === 'juntos' ? W/2 : W * (k ? .75 : .25), H*.8, U*.055, AMARELO, 'center', W*.45);
-  });
-  if (J.tela === 'apresenta') {
-    g.fillStyle = 'rgba(12,10,40,.6)'; g.fillRect(0, 0, W, H);
-    escrever(`Stage ${J.fase+1}: ${FASES[J.fase].nome}`, W/2, H*.2, U*.11, AMARELO, 'center', W*.9);
-    escrever(Math.min(3, Math.ceil(J.t)), W/2, H*.48, U*.2);
-    for (const i of [0,1]) {
-      const l = J.modo === 'corrida' ? ['Get to the flag', 'first! :bandeira:'] : papel(i) === 'mao' ? [':mao: moves the ball', ':boca: opens the gate'] : [':pinca: pula', ':cabeca: lifts the platform'];
-      const x = W * (i ? .8 : .2); escrever(NOMES[i], x, H*.4, U*.075, CORES[i]);
-      l.forEach((s, k) => escrever(s, x, H*(.5 + k*.08), U*.045, CREME, 'center', W*.32));
-    }
-  } else if (J.tela === 'passou') {
-    vencedor(J.modo === 'juntos' || J.vencedor < 0 ? [0,1] : [J.vencedor], H*.1);
-    escrever(J.modo === 'juntos' ? 'Stage clear!' : J.vencedor < 0 ? 'Draw!' : `${NOMES[J.vencedor]} got there first!`, W/2, H*.42, U*.12, AMARELO, 'center', W*.9);
-  } else if (J.tela === 'fim') {
-    const [a, b] = J.vitorias; vencedor(J.modo === 'juntos' || a === b ? [0,1] : [a > b ? 0 : 1], H*.05);
-    if (J.modo === 'juntos') {
-      escrever('You did it!', W/2, H*.35, U*.13, AMARELO, 'center', W*.9);
-      escrever('Time: ' + relogio(J.tempo), W/2, H*.52, U*.08);
-      escrever(J.novoRecorde ? 'New record! :trofeu:' : 'Record: ' + relogio(J.recorde), W/2, H*.65, U*.055);
-    } else {
-      escrever(a === b ? 'It is a draw!' : `${NOMES[a > b ? 0 : 1]} wins! :trofeu:`, W/2, H*.38, U*.14, AMARELO, 'center', W*.9);
-      escrever(`${a} × ${b}`, W/2, H*.56, U*.12);
-    }
-  }
-  for (const k of J.confete) { g.globalAlpha = Math.min(1, k.vida*2); g.fillStyle = k.cor; g.fillRect(k.x, k.y, k.r*2, k.r*1.3) }
-  g.globalAlpha = 1;
-}
-let antes = 0;
-function quadro(agora){
-  const dt = Math.max(0, Math.min(.1, (agora - antes) / 1000)); antes = agora;
-  lerCamera(agora); atualizar(dt, agora); desenhar(agora); requestAnimationFrame(quadro);
-}
-preparar('hand', 'face'); botoesSom($('som'), $('musica')); botao.disabled = false; botao.textContent = 'Play';
+import { sprite } from './icones.js';
+for (const e of document.querySelectorAll('.gestos')) for (const n of e.dataset.g.split(' ')) { const c = sprite(n, 16), q = document.createElement('canvas'); q.width = c.width; q.height = c.height; q.getContext('2d').drawImage(c, 0, 0); e.append(q) }
+// Carpete de fliperama: rabiscos em pixel art, repetidos
+const cv = document.getElementById('carpete'), g = cv.getContext('2d'), lado = cv.width = cv.height = 96; g.fillStyle = '#17123a'; g.fillRect(0, 0, lado, lado);
+const p = (c, l) => { g.fillStyle = c; for (const [x, y, w = 1, h = 1] of l) g.fillRect(x, y, w, h) };
+p('#2b5a9c', [[8,10,6,2],[14,12,2,6],[16,18,6,2],[22,12,2,6]]); p('#8a2d6e', [[60,20,10,2],[62,22,6,2],[64,24,2,2]]); p('#2a7d6e', [[34,50,2,8],[31,53,8,2]]); p('#9a6a1e', [[78,62,4,4],[74,66,4,4],[78,70,4,4],[82,66,4,4]]); p('#5a3aa0', [[10,70,2,2],[12,72,2,2],[14,74,2,2],[16,72,2,2],[18,70,2,2],[20,72,2,2]]); p('#2b5a9c', [[52,80,8,2],[52,82,2,4]]); p('#3a3070', [[44,8,2,2],[88,38,2,2],[30,30,2,2],[66,48,2,2],[4,42,2,2],[40,88,2,2],[90,90,2,2]]);
+document.body.style.backgroundImage = `url(${cv.toDataURL()})`; cv.remove();
+// As telas só rodam quando aparecem; quem pede menos movimento vê a imagem parada até escolher a máquina
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, maquinas = [...document.querySelectorAll('.maquina')], video = m => m.querySelector('video'), toca = v => v.play().catch(() => {});
+const olho = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting && !calmo) toca(video(e.target)); else video(e.target).pause() }, { threshold:.2 });
+for (const m of maquinas) { olho.observe(m); if (calmo) { for (const e of ['focus', 'pointerenter']) m.addEventListener(e, () => toca(video(m))); for (const e of ['blur', 'pointerleave']) m.addEventListener(e, () => video(m).pause()) } }
+// Setas do teclado andam entre as máquinas
+addEventListener('keydown', e => {
+  const passo = { ArrowRight:1, ArrowLeft:-1, ArrowDown:'baixo', ArrowUp:'cima' }[e.key]; if (!passo) return; e.preventDefault();
+  const i = maquinas.indexOf(document.activeElement); if (i < 0) return maquinas[0].focus();
+  const colunas = maquinas.filter(m => m.offsetTop === maquinas[0].offsetTop).length, n = i + (passo === 'baixo' ? colunas : passo === 'cima' ? -colunas : passo); maquinas[n]?.focus();
+});
 </script>
 </body>
 </html>

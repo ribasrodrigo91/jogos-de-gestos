@@ -1,0 +1,24 @@
+@font-face{font-family:"Press Start 2P";src:url(vendor/PressStart2P.ttf);font-display:block}
+*{box-sizing:border-box}
+html{background:#17123a}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:clamp(12px,2.4vh,26px);padding:clamp(14px,2vh,24px) clamp(14px,3vw,48px);background:#17123a 0 0/288px;image-rendering:pixelated;color:#fff1e8;font:12px/1.6 "Press Start 2P",monospace;text-transform:uppercase}
+header{text-align:center;justify-self:center;background:#0c0a28;padding:10px 24px;box-shadow:0 0 0 4px #fff1e8,0 0 0 8px #0c0a28}
+h1{margin:0;font-weight:normal;font-size:clamp(22px,min(3.6vw,5vh),46px);line-height:1.25;color:#ffec27;text-shadow:.07em .07em #ff004d,.14em .14em #7e2553}
+p{margin:.5em 0 0;font-size:clamp(9px,1vw,13px)}
+#salao{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vh,30px) clamp(16px,2.6vw,40px);width:100%;max-width:min(1320px,max(116vh,760px));margin:auto}
+.maquina{display:flex;flex-direction:column;color:#fff1e8;text-decoration:none;background:var(--sombra);box-shadow:0 0 0 4px #0c0a28,8px 8px 0 4px #0006;transition:transform .12s steps(3)}
+.letreiro{font-weight:normal;font-size:clamp(11px,min(1.35vw,2vh),19px);line-height:1;text-align:center;padding:.75em .3em;background:var(--cor);color:#0c0a28;box-shadow:inset 0 -4px #0003,inset 0 4px #fff6}
+.tela{position:relative;margin:8px 12px 0;border:6px solid #0c0a28;background:#0c0a28}
+.tela::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 4px);pointer-events:none}
+.tela video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.selo{position:absolute;z-index:1;right:-10px;top:-10px;padding:7px 9px;font-style:normal;font-size:clamp(8px,.85vw,12px);line-height:1;background:#00e436;color:#0c0a28;box-shadow:0 0 0 3px #0c0a28}
+.painel{flex:1;display:flex;align-items:center;gap:12px;margin-top:8px;padding:7px 10px;background:#0c0a28;border-top:4px solid var(--cor)}
+.gestos{display:flex;gap:6px;flex:none} .gestos canvas{width:clamp(20px,min(2.1vw,3vh),32px);height:auto;aspect-ratio:1}
+.texto{font-size:clamp(8px,min(.78vw,1.15vh),11px);line-height:1.6}
+.maquina:hover,.maquina:focus-visible{transform:translateY(-8px);outline:4px solid #fff1e8;outline-offset:4px;z-index:1}
+.maquina:active{transform:none}
+footer{text-align:center;justify-self:center;font-size:clamp(8px,.85vw,11px);background:#0c0a28;padding:9px 14px}
+@media (max-width:760px) and (orientation:portrait){#salao{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}.painel{flex-direction:column;align-items:flex-start;gap:7px;padding:9px}.letreiro{font-size:clamp(9px,2.7vw,15px)}.tela{margin:6px 6px 0;border-width:4px}.texto{font-size:8px}}
+@media (max-width:360px){#salao{grid-template-columns:1fr}}
+@media (max-height:520px){header{padding:8px 16px}#salao{max-width:none}}
+@media (prefers-reduced-motion:reduce){.maquina{transition:none}}

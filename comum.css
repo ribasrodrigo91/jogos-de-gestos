@@ -57,3 +57,4 @@ figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
 #pular{position:fixed;right:18px;bottom:18px;z-index:5;font-size:11px;padding:10px 14px}
 @media (max-height:520px){#capa button#ir3{font-size:14px;padding:11px 24px} #sala{gap:7px;line-height:1.4;font-size:10px} #sala button{padding:8px 12px} #lugares li{padding:6px 2px}}
 #capa{padding-bottom:64px}
+.voltar{display:inline-block;padding:8px 4px}
