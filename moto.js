@@ -5,14 +5,19 @@ export const curva = z => z < 90 ? 0 : lim(Math.min(1, (z - 90) / 90) * (Math.si
 export const altura = z => (z < 0 ? 0 : Math.min(1, z / 200)) * (Math.sin(z / 88) * 3.4 + Math.sin(z / 37) * 1.1);
 const piloto = x => ({ x, z:0, v:0, y:0, vy:0, estado:'livre', t:0, dir:0, equilibrio:100, corrente:0, nitro:0, lateral:0, moto:null, golpe:null, recarga:0, imune:0, chegou:null });
 export const comandoVazio = () => ({ dir:0, acelera:0, freia:false, golpe:0, corrente:false });
-export function criarCorrida(sorte = Math.random){
+export const TRAFEGO = ['None', 'Light', 'Normal', 'Heavy'];
+// vel: velocidade das duas motos · dano: o que cada batida tira de equilíbrio · robo: esperteza do computador, de 0 a 1 · ritmo: aceleração dele
+export const NIVEIS = [{ nome:'Easy', vel:.88, dano:.55, robo:.05, ritmo:.45 }, { nome:'Normal', vel:1, dano:1, robo:.35, ritmo:.84 }, { nome:'Hard', vel:1.14, dano:1.5, robo:.7, ritmo:.97 }];
+export function criarCorrida(sorte = Math.random, { trafego = 2, nivel = 1 } = {}){
   const coisas = []; let z = 130;
   while (z < PISTA - 90) {
     const r = sorte(), tipo = r < .3 ? 'carro' : r < .43 ? 'oleo' : r < .57 ? 'fardo' : r < .69 ? 'rampa' : r < .84 ? 'nitro' : 'corrente';
-    coisas.push({ tipo, z, x: (sorte() * 2 - 1) * (MEIA - 1.6), v: tipo === 'carro' ? 11 + sorte() * 4 : 0, cor: sorte() * 5 | 0, fora:false });
+    if (tipo !== 'carro' || trafego === 2 || trafego === 1 && sorte() < .5) coisas.push({ tipo, z, x: (sorte() * 2 - 1) * (MEIA - 1.6), v: tipo === 'carro' ? 11 + sorte() * 4 : 0, cor: sorte() * 5 | 0, fora:false });
     z += 27 + sorte() * 18;
   }
-  return { p:[piloto(-2), piloto(2)], coisas, eventos:[], t:0, fim:null };
+  // trânsito pesado: um carro por vez, trocando de faixa e todos na mesma velocidade, para sempre sobrar passagem
+  if (trafego === 3) for (let c = 150, f = 1; c < PISTA - 90; c += 24 + sorte() * 18) { f = (f + 1 + (sorte() * 2 | 0)) % 3; coisas.push({ tipo:'carro', z:c, x:(f - 1) * 3.7 + sorte() - .5, v:13, cor:sorte() * 5 | 0, fora:false }) }
+  return { nivel:NIVEIS[nivel], p:[piloto(-2), piloto(2)], coisas, eventos:[], t:0, fim:null };
 }
 const TAM = { carro:[1.5, 2.6], oleo:[1.3, 1.2], fardo:[1.2, 1.1], rampa:[1.7, 1.4], nitro:[1.3, 1.3], corrente:[1.3, 1.3] }; // meia largura (já com a moto) e meio comprimento
 export const noChao = p => p.estado === 'caiu' || p.estado === 'correndo';
@@ -34,20 +39,20 @@ function aPe(m, p, i, dt){
 }
 function chegada(m, p, i){ if (p.chegou == null && p.z >= PISTA) { p.chegou = m.t; m.eventos.push({ e:'chegou', i }); if (m.fim == null) m.fim = i } }
 export function passo(m, cmds){
-  const dt = PASSO; m.t += dt;
+  const dt = PASSO, N = m.nivel, VM = VMAX * N.vel; m.t += dt;
   m.p.forEach((p, i) => {
     const o = m.p[1-i], c = p.chegou == null ? cmds[i] : { ...comandoVazio(), acelera:.4 }, atras = o.z - p.z;
     if (noChao(p)) { aPe(m, p, i, dt); chegada(m, p, i); return }
     p.t += dt; p.recarga -= dt; p.imune -= dt; p.nitro = Math.max(0, p.nitro - dt); p.equilibrio = Math.min(100, p.equilibrio + 8 * dt);
     // elástico: quem fica para trás pega vácuo, quem dispara segura um pouco — a briga continua até o fim
     const ajuda = atras > 0 ? 1 + Math.min(.3, atras * .02) : 1 - Math.min(.12, -atras * .008);
-    let alvo = VMAX * (.66 + .34 * c.acelera) * ajuda; if (c.freia) alvo = VMAX * .3; if (p.nitro > 0) alvo = VMAX * 1.35;
+    let alvo = VM * (.66 + .34 * c.acelera) * ajuda; if (c.freia) alvo = VM * .3; if (p.nitro > 0) alvo = VM * 1.35;
     if (Math.abs(p.x) > MEIA && p.y <= 0) alvo *= .55;
-    if (atras > 14) alvo = Math.max(alvo, VMAX * Math.min(1.75, 1.1 + (atras - 14) * .03)); // ficou longe: acelera sozinho até encostar
-    if (atras < -22) alvo = Math.min(alvo, Math.max(o.v, VMAX * (atras < -45 ? .34 : .5)));
+    if (atras > 14) alvo = Math.max(alvo, VM * Math.min(1.75, 1.1 + (atras - 14) * .03)); // ficou longe: acelera sozinho até encostar
+    if (atras < -22) alvo = Math.min(alvo, Math.max(o.v, VM * (atras < -45 ? .34 : .5)));
     if (p.estado === 'zonzo' && p.t > .5) p.estado = 'livre';
     p.v += lim(alvo - p.v, -20 * dt, (p.nitro > 0 || atras > 14 ? 30 : 13) * dt);
-    const f = p.v / VMAX, firme = p.estado === 'livre' ? 1 : .3; p.dir += (c.dir * firme - p.dir) * .16;
+    const f = p.v / VM, firme = p.estado === 'livre' ? 1 : .3; p.dir += (c.dir * firme - p.dir) * .16;
     // ímã: a moto faz a curva sozinha e volta para a pista; perto do rival, puxa de leve para ficar ao alcance do soco
     const solto = 1 - Math.min(1, Math.abs(c.dir) * 1.6), fora = Math.max(0, Math.abs(p.x) - (MEIA - 1.6)), lado = o.x - p.x; let ima = -p.x * .5 * solto - Math.sign(p.x) * fora * 3.2;
     if (!noChao(o) && Math.abs(atras) < 7 && Math.abs(lado) < 4.5) ima += (lado - Math.sign(lado || 1) * 1.9) * 1.1 * solto;
@@ -77,8 +82,8 @@ export function passo(m, cmds){
       else if (p.imune > 0 || m.p[1-i].z - p.z > 55) continue; // muito atrás: nada derruba até encostar
       else if (q.tipo === 'oleo') { if (p.estado !== 'zonzo') { p.estado = 'zonzo'; p.t = -.4; p.lateral = (i ? 1 : -1) * 5; m.eventos.push({ e:'oleo', i }) } }
       else { // batida: perde equilíbrio e velocidade; só cai se já estava bambo ou vinha de nitro
-        const carro = q.tipo === 'carro', s = Math.sign(p.x - q.x) || 1; if (!carro) q.fora = true; m.eventos.push({ e:q.tipo, i }); p.equilibrio -= carro ? 45 : 26;
-        if (p.equilibrio <= 0 || carro && p.v > VMAX * 1.12) cair(m, i, q.tipo); else { p.estado = 'zonzo'; p.t = 0; p.v *= carro ? .5 : .72; p.lateral = s * (carro ? 7 : 3); p.imune = .7 }
+        const carro = q.tipo === 'carro', s = Math.sign(p.x - q.x) || 1; if (!carro) q.fora = true; m.eventos.push({ e:q.tipo, i }); p.equilibrio -= (carro ? 45 : 26) * N.dano;
+        if (p.equilibrio <= 0 || carro && p.v > VM * 1.12) cair(m, i, q.tipo); else { p.estado = 'zonzo'; p.t = 0; p.v *= carro ? .5 : .72; p.lateral = s * (carro ? 7 : 3); p.imune = .7 }
       }
     }
   });
@@ -87,8 +92,8 @@ export function passo(m, cmds){
   const frente = Math.max(a.z, b.z); for (const q of m.coisas) if (q.v && q.z - frente < 110 && q.z > Math.min(a.z, b.z) - 40) q.z += q.v * dt;
 }
 // Adversário do computador
-export function computador(m, i, mem, nivel = .4, sorte = Math.random){
-  const p = m.p[i], o = m.p[1-i], c = comandoVazio(); c.acelera = .75 + nivel * .25; mem.t = (mem.t ?? 0) - PASSO;
+export function computador(m, i, mem, nivel = .4, sorte = Math.random, ritmo = .75 + nivel * .25){
+  const p = m.p[i], o = m.p[1-i], c = comandoVazio(); c.acelera = ritmo; mem.t = (mem.t ?? 0) - PASSO;
   const perigo = m.coisas.find(q => !q.fora && ['carro','fardo','oleo'].includes(q.tipo) && q.z > p.z && q.z - p.z < 24 && Math.abs(q.x - p.x) < 2.2), bom = m.coisas.find(q => !q.fora && ['nitro','corrente','rampa'].includes(q.tipo) && q.z > p.z + 5 && q.z - p.z < 45);
   if (mem.t <= 0) { mem.t = .25 + sorte() * .4; mem.distrai = sorte() > .55 + nivel * .4; mem.bate = sorte() < .3 + nivel * .4 }
   let alvo = bom ? bom.x : Math.abs(o.z - p.z) < 8 ? o.x - Math.sign(o.x - p.x) * 2.2 : 0;
