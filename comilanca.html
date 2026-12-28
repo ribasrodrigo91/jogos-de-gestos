@@ -27,6 +27,7 @@
 <body>
 <canvas id="c"></canvas>
 <video id="v" playsinline muted></video>
+<div class="cantos"><button id="som">Som</button><button id="musica">Música</button></div>
 <div id="capa">
   <h1>Comilança</h1>
   <p>Abra a boca para comer o que cai. Feche para escapar do que faz mal!</p>
@@ -43,11 +44,12 @@
   <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
   <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
-  <p><a href="./">Bolinha Maluca</a> · <a href="bolhas.html">Estoura Bolhas</a></p>
+  <p><a href="./">Bolinha Maluca</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="luta.html">Luta Maluca</a> · <a href="moto.html">Moto Maluca</a> · <a href="tiro.html">Tiroteio Maluco</a></p>
 </div>
 <script type="module">
 import { NOMES, pixelao, texto, foto, fotografar } from './comum.js';
-import { FilesetResolver } from './vendor/vision_bundle.mjs';
+import { preparar, motorVisao, modelo, etapas, etapa, carregou } from './carrega.js';
+import { ligarSom, botoesSom, musica, volumeMusica, tom } from './sons.js';
 import { Rostos } from './rosto.js';
 
 // ---------- ajustes fáceis ----------
@@ -77,27 +79,21 @@ function medir(){
 }
 addEventListener('resize', medir); medir();
 
-let audio;
-function som(f1, f2, dur = .12, tipo = 'square', vol = .06, atraso = 0){
-  if (!audio) return;
-  const t = audio.currentTime + atraso, o = audio.createOscillator(), a = audio.createGain();
-  o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(a).connect(audio.destination); o.start(t); o.stop(t + dur);
-}
+const som = tom;
 const melodia = ns => ns.forEach((n, i) => som(n, n, .16, 'square', .07, i * .11));
 
 // ---------- câmera e rostos ----------
 let detector, rostos = [], ultimoFrame = -1;
 botao.onclick = async () => {
-  botao.disabled = true; botao.textContent = 'Preparando… (a 1ª vez demora)'; erro.textContent = '';
+  botao.disabled = true; botao.textContent = 'Preparando…'; erro.textContent = '';
   try {
-    audio ??= new AudioContext(); audio.resume();
+    etapas(3); ligarSom();
     document.documentElement.requestFullscreen?.().catch(() => {});
+    await etapa('Ligando a câmera');
     const fluxo = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } });
     video.srcObject = fluxo; await video.play();
-    detector ??= await Rostos.criar(await FilesetResolver.forVisionTasks('./vendor/wasm'));
-    capa.hidden = true; await fotografar(video, detector, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); espera(); antes = performance.now(); requestAnimationFrame(quadro);
+    await etapa('Aprendendo a ver rostos'); detector ??= await Rostos.criar(await motorVisao());
+    carregou(); capa.hidden = true; musica('calma', 1); volumeMusica(.55); await fotografar(video, detector, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); espera(); antes = performance.now(); requestAnimationFrame(quadro);
   } catch (e) {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
@@ -106,7 +102,7 @@ botao.onclick = async () => {
       : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
       : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
       : 'Não consegui iniciar: ' + e.message;
-    botao.disabled = false; botao.textContent = 'Tentar de novo';
+    carregou(); botao.disabled = false; botao.textContent = 'Tentar de novo';
   }
 };
 function encaixe(){ // vídeo cobre a tela inteira, espelhado
@@ -268,7 +264,7 @@ function quadro(agora){
   const dt = Math.max(0, Math.min(.05, (agora - antes) / 1000)); antes = agora;
   lerCamera(agora); atualizar(dt); desenhar(agora); requestAnimationFrame(quadro);
 }
-botao.disabled = false; botao.textContent = 'Jogar';
+preparar('face'); botoesSom($('som'), $('musica')); botao.disabled = false; botao.textContent = 'Jogar';
 </script>
 </body>
 </html>

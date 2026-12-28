@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiroteio Maluco</title>
+<link rel="stylesheet" href="arcade.css">
+<link rel="stylesheet" href="comum.css">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tiroteio Maluco">
+</head>
+<body>
+<canvas id="c"></canvas>
+<video id="v" playsinline muted></video>
+<div class="cantos"><button id="som">Som</button><button id="musica">Música</button><button id="menu" hidden>Menu</button></div>
+<div id="capa">
+  <h1>Tiroteio Maluco</h1>
+  <ul>
+    <li>🔫 Mãos juntas, dedo apontado: mira</li>
+    <li>😮 Abrir a boca: pá pá pá!</li>
+    <li>👐 Afastar e juntar as mãos: recarrega</li>
+    <li>👊 Punho rápido para a tela: facada</li>
+    <li>✋✋ Duas mãos abertas: disco de armas</li>
+    <li>↔️ Inclinar o corpo: anda para o lado</li>
+    <li>🔍 Chegar perto ou longe da tela: avança ou recua</li>
+    <li>⬇️ Agachar: se esconde</li>
+  </ul>
+  <p>As armas são de tinta. Quem pintar o outro 5 vezes ganha!</p>
+  <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
+  <div><button id="ir" disabled>Carregando…</button><button id="ir2" disabled hidden>2 jogadores</button><button id="fotos" hidden>Novas fotos</button></div>
+  <p id="erro" role="alert"></p>
+  <p><a href="./">Bolinha Maluca</a> · <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="luta.html">Luta Maluca</a> · <a href="moto.html">Moto Maluca</a></p>
+</div>
+<script type="module">
+import { NOMES, foto } from './comum.js';
+import { ARMAS, META, PASSO, criarJogo, passo, computador, comandoVazio } from './tiro.js';
+import { criar3D, desenhar3D, projetar, miraNaTela, nomeMapa } from './tiro-3d.js';
+import { g, W, H, U, K, P, gestos, CORES, CREME, AMARELO, FUNDO, VERMELHO, VERDE, E, escrever, emoji, caixa, camera, painel, limparEfeitos, letreiro, faiscas, andarEfeitos, desenharEfeitos, desenharTextos, iniciar, voltarCapa } from './arcade.js';
+import { FX, musica, locutor, volumeMusica, grito } from './sons.js';
+
+const ROBO = .35, MISSOES = [.05, .25, .45, .65, .9]; // esperteza do computador: 0 a 1
+const GIRO = .42, SOBE = .34;                         // quanto a mira anda para cada "altura de rosto" que a mão anda
+const $ = id => document.getElementById(id);
+const J = { tela:'espera', t:0, solo:false, missao:0, pronto:[0,0], cpu:[false,false], m:null, mem:{}, mapa:1, sozinho:0, resto:0, sinal:0, vistas:[], neutro:[null,null], disco:[null,null], semFaca:[0,0], ef:{ manchas:[], cacos:[] }, tempo:0, serie:[0,0], avisou:false };
+window.jogo = { J, E, get P(){ return P }, maos:() => gestos.maos, rostos:() => gestos.rostos };
+let palco3D = null;
+const vivo = i => !J.cpu[i], quem = i => J.cpu[i] ? 'CPU' : NOMES[i], fala = i => J.cpu[i] ? 'The computer' : 'Player ' + (i ? 'two' : 'one'), sorteia = l => l[Math.random() * l.length | 0];
+function irEspera(){ Object.assign(J, { tela:'espera', pronto:[0,0], cpu:[false,J.solo], sozinho:0, m:null, neutro:[null,null] }); limparEfeitos(); $('menu').hidden = false; musica('menu'); volumeMusica(.5) }
+$('menu').onclick = () => { J.missao = 0; irEspera(); voltarCapa() };
+function largar(){
+  Object.assign(J, { tela:'largada', t:3.4, sinal:4, m:criarJogo(), mem:{}, resto:0, mapa:(J.mapa + 1) % 2, disco:[null,null], ef:{ manchas:[], cacos:[] }, serie:[0,0], avisou:false });
+  J.vistas = [0,1].filter(vivo).map(q => ({ quem:q, x:0, w:0, treme:0, tinta:[], marca:0 })); J.m.p.forEach(p => { p.pingos = []; p.dor = 0 }); limparEfeitos(); musica('tiro', J.mapa); volumeMusica(.4); locutor(J.solo ? 'Mission ' + ['one', 'two', 'three', 'four', 'five'][J.missao] : 'Get ready!');
+}
+function espirra(x, y, z, cor, n, f = 1){ for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, v = (1 + Math.random() * 3.5) * f; J.ef.cacos.push({ x, y, z, vx:Math.cos(a) * v, vy:1 + Math.random() * 3.5 * f, vz:Math.sin(a) * v, a, g:.04 + Math.random() * .08, cor, vida:.5 + Math.random() * .5 }) } }
+const vista = i => J.vistas.find(v => v.quem === i);
+const diz = (i, s, tam, cor, y = .3) => { const v = vista(i); if (v) letreiro((v.x + v.w/2) * K, H * y, s, tam, cor, 1) };
+function reagir(m){
+  for (const v of m.eventos) {
+    const p = m.p[v.i], meu = vista(v.i), outro = vista(1 - v.i);
+    if (v.e === 'tiro') FX['tiro' + v.arma](); else if (v.e === 'vazio') { if (meu) FX.vazio() }
+    else if (v.e === 'mancha') { J.ef.manchas.push({ ...v, cor:CORES[v.dono], k:J.tempo * 60 % 997 + J.ef.manchas.length }); if (J.ef.manchas.length > 130) J.ef.manchas.shift(); espirra(v.x, v.y + .05, v.z, CORES[v.dono], v.g > 1 ? 20 : 4, v.g > 1 ? 1.5 : .7); FX.tinta() }
+    else if (v.e === 'estouro') { espirra(v.x, v.y + .2, v.z, CORES[v.dono], 34, 2); FX.explode() }
+    else if (v.e === 'acerto') {
+      espirra(v.x, v.y, v.z, CORES[v.por], 7); FX.tinta(); p.dor = .35; gritar(v.i, 'dor'); if (p.pingos.length < 16) p.pingos.push([(Math.random() - .5) * .42, .15 + Math.random() * .45, Math.random() - .35, .12 + Math.random() * .16]);
+      if (meu) { meu.treme = .3; if (meu.tinta.length < 5) { const b = Math.random(), l = Math.random() < .5 ? b * .2 : 1 - b * .2; meu.tinta.push({ x:l, y:.2 + Math.random() * .5, g:.03 + Math.random() * .04, vida:1.5, s:Math.random() * 99 }) } FX.pinga() } if (outro) { outro.marca = .18; FX.acertei() }
+    } else if (v.e === 'facada') { FX.forte(); gritar(v.i, 'dor'); diz(v.i, 'ZÁS!', .1, CREME) }
+    else if (v.e === 'pintou') {
+      espirra(p.x, 1.2, p.z, CORES[v.por], 50, 1.6); FX.poder2(); gritar(v.i, 'caiu'); diz(v.por, `Pintou o ${J.cpu[v.i] ? 'robô' : 'P' + (v.i + 1)}!`, .07, AMARELO); diz(v.i, 'Splash!', .13, CORES[v.por]); if (meu) meu.treme = .6; for (let k = 0; k < 7; k++) p.pingos.push([(Math.random() - .5) * .5, Math.random() * .6, Math.random() - .3, .2 + Math.random() * .2]);
+      J.serie[v.por]++; J.serie[v.i] = 0; if (m.fim == null) locutor(J.serie[v.por] === 2 ? 'Double splash!' : J.serie[v.por] >= 3 ? 'Unstoppable!' : m.p[v.por].pontos === META - 1 ? 'One to go!' : sorteia(['Splash!', 'Nice shot!', 'Got one!', 'Painted!']));
+    } else if (v.e === 'nasceu') { p.pingos = []; p.dor = 0; if (meu) meu.tinta = [] }
+    else if (v.e === 'recarrega') { if (meu) FX.recarrega() } else if (v.e === 'pronta') { if (meu) FX.pronta() } else if (v.e === 'faca') FX.faca(); else if (v.e === 'trocou') { if (meu) { FX.troca(); diz(v.i, ARMAS[p.arma].nome, .05, CREME, .72) } }
+    else if (v.e === 'kit') { FX.kit(); diz(v.i, '+50', .08, VERDE) }
+    else if (v.e === 'fim') { J.tela = 'acabou'; J.t = 4; if (m.fim >= 0) setTimeout(() => gritar(m.fim, 'vence'), 1600); E.lento = .8; volumeMusica(.15); FX.torcida(); FX.vitoria(); locutor(m.fim < 0 ? 'Draw!' : J.solo ? m.fim ? 'Mission failed!' : 'Mission complete!' : fala(m.fim) + ' wins!') }
+  }
+  m.eventos.length = 0;
+}
+// Traduz os gestos em comandos
+function comando(i, agora){
+  const j = P[i], c = comandoVazio(), n = J.neutro[i]; c.lado = Math.abs(j.inclina) > .15 ? j.inclina : 0; c.frente = j.frente; c.agacha = j.agacha;
+  const mx = n && j.mira ? j.mira.x - n.x : 0, my = n && j.mira ? j.mira.y - n.y : 0, D = J.disco[i];
+  if (j.abertas && agora - j.abertas > 300 && !D) { J.disco[i] = { sel:J.m.p[i].arma, fecha:0 }; FX.bip() }
+  if (D) { // disco de armas: leve as mãos para um lado e feche
+    if (Math.hypot(mx, my) > .45) { const s = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 1 : 3) : my < 0 ? 0 : 2; if (s !== D.sel) { D.sel = s; FX.vazio() } }
+    D.fecha = j.abertas ? 0 : D.fecha + 1; if (D.fecha > 6) { c.arma = D.sel; J.disco[i] = null; J.semFaca[i] = agora + 800 } c.mx = J.m.p[i].mx; c.my = J.m.p[i].my; return c;
+  }
+  const lim = (v, a) => Math.max(-a, Math.min(a, v)); c.mx = lim(mx * GIRO, .62); c.my = lim(-my * SOBE, .4); c.fogo = j.boca; c.recarrega = j.recarrega; c.faca = (j.estocada || !!j.ergue) && agora > J.semFaca[i]; return c;
+}
+function atualizar(dt, agora){
+  J.tempo += dt;
+  if (J.tela === 'espera') {
+    for (const i of J.solo ? [0] : [0,1]) if (J.pronto[i] < 1) {
+      J.pronto[i] = Math.max(0, J.pronto[i] + ((P[i].maos || P[i].boca) && gestos.rostos[i] ? dt / 1.6 : -dt));
+      if (J.pronto[i] >= 1) { J.pronto[i] = 1; J.neutro[i] = P[i].maos && P[i].mira ? { ...P[i].mira } : { x:0, y:1.1 }; FX.pronta() }
+    }
+    const f = J.pronto.findIndex((p, i) => p < 1 && !J.cpu[i]);
+    if (f < 0) { gestos.calibrar(); largar() } else if (!J.solo && J.pronto[1-f] >= 1) { J.sozinho = agora - P[f].visto > 1500 ? J.sozinho + dt : 0; if (J.sozinho > 5) { J.cpu[f] = true; largar() } }
+  } else if (J.tela === 'largada') { J.t -= dt; const n = Math.ceil(J.t); if (n < J.sinal && n > 0) FX.bip(); J.sinal = n; if (J.t <= 0) { J.tela = 'jogo'; FX.vai(); locutor('Go go go!') } }
+  else if (J.tela === 'fim' && (J.t -= dt) <= 0) { if (J.solo && J.m.fim === 0) J.missao = (J.missao + 1) % MISSOES.length; if (J.solo) largar(); else irEspera() }
+  if (J.tela === 'jogo' || J.tela === 'acabou') {
+    const cmds = [0,1].map(i => J.cpu[i] || J.tela !== 'jogo' ? comandoVazio() : comando(i, agora)); J.resto += dt * (E.lento > 0 ? .3 : 1); let rodou = false;
+    while (J.resto >= PASSO) { J.resto -= PASSO; rodou = true; passo(J.m, cmds.map((c, i) => J.cpu[i] && J.tela === 'jogo' ? computador(J.m, i, J.mem, J.solo ? MISSOES[J.missao] : ROBO) : c)); for (const c of cmds) { c.recarrega = c.faca = false; c.arma = -1 } }
+    if (rodou) { gestos.gastar(); reagir(J.m) }
+    if (J.tela === 'jogo' && J.m.t < 20 && !J.avisou) { J.avisou = true; locutor('Twenty seconds!') }
+    if (J.tela === 'acabou' && (J.t -= dt) <= 0) { J.tela = 'fim'; J.t = 7; musica('menu'); volumeMusica(.5) }
+  } else gestos.gastar();
+  if (J.m) for (const p of J.m.p) p.dor -= dt;
+  for (const c of J.ef.cacos) { c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.vy -= 11 * dt; c.a += dt * 9; if (c.y < .04) { c.y = .04; c.vx = c.vz = c.vy = 0 } c.vida -= dt } J.ef.cacos = J.ef.cacos.filter(c => c.vida > 0).slice(-160);
+  for (const v of J.vistas) { v.treme = Math.max(0, v.treme - dt); v.marca -= dt; for (const q of v.tinta) q.vida -= dt; v.tinta = v.tinta.filter(q => q.vida > 0) }
+  andarEfeitos(dt);
+}
+// ---------- desenho ----------
+const ICONES = ['🔫', '💥', '🎇', '🎈'];
+function borrao(x, y, r, cor, s, a){ g.globalAlpha = a; g.fillStyle = cor; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); for (let k = 0; k < 9; k++) { const q = Math.sin(s + k * 12.9) * 43.7 % 1, b = k * .698 + q, d = r * (.9 + Math.abs(q) * .7); g.beginPath(); g.arc(x + Math.cos(b) * d, y + Math.sin(b) * d, r * (.18 + Math.abs(q) * .25), 0, 6.2832); g.fill() } g.globalAlpha = 1 }
+function escorre(x, y, r, cor, vida){ const h = r * (1.5 - vida) * 1.6; g.globalAlpha = Math.min(.8, vida); caixa(x - r * .18, y, r * .36, r + h, cor); caixa(x + r * .4, y, r * .22, r * .6 + h * .6, cor); g.globalAlpha = 1 }
+function hud(v, agora){
+  const i = v.quem, p = J.m.p[i], o = J.m.p[1 - i], A = ARMAS[p.arma], w = v.w * K, cor = CORES[i], vivoP = p.estado === 'vivo';
+  for (const q of v.tinta) { escorre(q.x * w, q.y * H, q.g * U, CORES[1 - i], q.vida); borrao(q.x * w, q.y * H, q.g * U, CORES[1 - i], q.s, Math.min(.8, q.vida)) }
+  if (o.estado === 'vivo' && vivoP) { const q = projetar(v, o.x, 2.45 - o.baixo * .85, o.z); if (q && q.w > 3) escrever(J.cpu[1 - i] ? 'CPU' : 'P' + (2 - i), q.x * w, q.y * H, U * .035, CORES[1 - i]) }
+  if (vivoP && !J.disco[i]) { // mira
+    const m = miraNaTela(v, p), x = Math.round(m.x * w / K) * K, y = Math.round(m.y * H / K) * K, a = U * (.018 + A.erro * .35 + p.coice * .012), l = U * .022, e = 2 * K, c = v.marca > 0 ? VERMELHO : CREME;
+    for (const [cr, f] of [[FUNDO, K], [c, 0]]) { caixa(x - a - l - f, y - e/2 - f, l + 2*f, e + 2*f, cr); caixa(x + a - f, y - e/2 - f, l + 2*f, e + 2*f, cr); caixa(x - e/2 - f, y - a - l - f, e + 2*f, l + 2*f, cr); caixa(x - e/2 - f, y + a - f, e + 2*f, l + 2*f, cr) } caixa(x - K, y - K, 2*K, 2*K, c);
+    if (v.marca > 0) { g.strokeStyle = CREME; g.lineWidth = 2 * K; for (const [s, t] of [[-1,-1],[1,-1],[-1,1],[1,1]]) { g.beginPath(); g.moveTo(x + s * U*.03, y + t * U*.03); g.lineTo(x + s * U*.05, y + t * U*.05); g.stroke() } }
+  }
+  // vida e munição
+  const s = U * .11, by = H * .985 - s, dir = i && J.vistas.length > 1, bx = dir ? w - U*.03 - s : U*.03, y0 = J.vistas.length > 1 || true ? by - U * .05 : by, tx = dir ? bx - U*.025 : bx + s + U*.025, al = dir ? 'right' : 'left', bw = U * .24, vx = dir ? tx - bw : tx, qv = bw * p.vida / 100;
+  foto(g, i, bx, y0, s); caixa(vx - K, y0 + K, bw + 2*K, U*.034 + 2*K, CREME); caixa(vx, y0 + 2*K, bw, U*.034, FUNDO); caixa(dir ? vx + bw - qv : vx, y0 + 2*K, qv, U*.034, p.vida < 35 ? VERMELHO : VERDE);
+  const nb = p.balas[p.arma]; escrever(p.rec > 0 ? 'Recarregando' : `${nb}/${A.pente}`, tx, y0 + U*.085, U*(p.rec > 0 ? .04 : .06), nb <= A.pente * .25 ? VERMELHO : CREME, al); 
+  escrever(A.nome, dir ? U*.03 : w - U*.03, y0 + U*.085, U*.04, cor, dir ? 'left' : 'right');
+  if (vivoP && nb === 0 && p.rec <= 0 && Math.floor(agora / 250) % 2) { escrever('Recarregue!', w/2, H*.62, U*.07, VERMELHO, 'center', w*.9); escrever('Afaste e junte as mãos 👐', w/2, H*.7, U*.04, CREME, 'center', w*.9) }
+  if (!vivoP) { escrever('Você foi pintado!', w/2, H*.4, U*.07, CORES[1 - i], 'center', w*.92); escrever(`Volta em ${Math.max(1, Math.ceil(2.6 - p.t))}`, w/2, H*.5, U*.05) }
+  const D = J.disco[i]; if (D && vivoP) { // disco de armas
+    const cx = w/2, cy = H * .56, R = Math.min(w * .38, H * .24); g.fillStyle = 'rgba(12,10,40,.72)'; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill(); g.strokeStyle = CREME; g.lineWidth = 2*K; g.stroke();
+    for (let k = 0; k < 4; k++) { const a = -Math.PI/2 + k * Math.PI/2; if (D.sel === k) { g.fillStyle = cor; g.globalAlpha = .8; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a - .785, a + .785); g.fill(); g.globalAlpha = 1 } g.strokeStyle = CREME; g.lineWidth = K; g.beginPath(); g.moveTo(cx + Math.cos(a + .785) * R * .25, cy + Math.sin(a + .785) * R * .25); g.lineTo(cx + Math.cos(a + .785) * R, cy + Math.sin(a + .785) * R); g.stroke(); emoji(ICONES[k], cx + Math.cos(a) * R * .64, cy + Math.sin(a) * R * .64 - U*.015, U*.07); escrever(`${p.balas[k]}`, cx + Math.cos(a) * R * .64, cy + Math.sin(a) * R * .64 + U*.045, U*.035) }
+    escrever(ARMAS[D.sel].nome, cx, cy - R - U*.04, U*.055, AMARELO, 'center', w*.9); escrever('Leve as mãos e feche', cx, cy + R + U*.04, U*.04, CREME, 'center', w*.9);
+  }
+}
+const gestosTiro = (j, luz) => [['🔫', j.maos], ['😮', j.boca], ['👐', luz('recarrega')], ['👊', luz('estocada') || luz('ergue')], ['↔️', Math.abs(j.inclina) > .15], ['⬇️', j.agacha]];
+function desenhar(agora){
+  const t = agora / 1000;
+  if (J.tela === 'espera') {
+    camera(0, 0, W, H, .45); escrever('Prepare a arma! 🔫', W/2, H*.12, U*.09); escrever('Junte as mãos, aponte para a tela e segure', W/2, H*.22, U*.045, AMARELO);
+    for (const m of gestos.maos) { g.strokeStyle = CORES[m.lado]; g.lineWidth = U*.012; const r = Math.max(U*.03, m.tam * .6); g.beginPath(); g.arc(m.c.x, m.c.y, r, 0, 6.2832); g.moveTo(m.c.x - r * 1.5, m.c.y); g.lineTo(m.c.x + r * 1.5, m.c.y); g.moveTo(m.c.x, m.c.y - r * 1.5); g.lineTo(m.c.x, m.c.y + r * 1.5); g.stroke() }
+    for (const i of J.solo ? [0] : [0,1]) { const x = W * (J.solo ? .5 : i ? .75 : .25), w = U*.4, y = H*.84, ok = J.pronto[i] >= 1; escrever(NOMES[i] + (ok ? ' 👍' : ''), x, y - U*.06, U*.065, CORES[i]); caixa(x - w/2 - K, y - K, w + 2*K, U*.035 + 2*K, CREME); caixa(x - w/2, y, w, U*.035, FUNDO); caixa(x - w/2, y, w * J.pronto[i], U*.035, CORES[i]) }
+    if (J.sozinho > .5) escrever(`O robô entra em ${Math.ceil(5 - J.sozinho)}`, W/2, H*.95, U*.045, AMARELO); return;
+  }
+  const L = Math.round(W / K), A = Math.round(H / K), n = J.vistas.length; J.vistas.forEach((v, k) => { v.x = Math.round(L * k / n); v.w = Math.round(L * (k + 1) / n) - v.x });
+  g.imageSmoothingEnabled = false; g.drawImage(desenhar3D(J.m, J.vistas, L, A, J.mapa, t, CORES, J.cpu, J.ef), 0, 0, W, H); g.imageSmoothingEnabled = true;
+  if (J.tela !== 'fim') for (const v of J.vistas) { g.save(); g.beginPath(); g.rect(v.x * K, 0, v.w * K, H); g.clip(); g.translate(v.x * K, 0); hud(v, agora); g.restore() }
+  if (n > 1) { caixa(W/2 - 2*K, 0, 4*K, H, FUNDO); caixa(W/2 - K/2, 0, K, H, CREME) }
+  desenharEfeitos();
+  if (J.tela !== 'fim') {
+    const [a, b] = J.m.p; caixa(W/2 - U*.13, U*.012, U*.26, U*.075, FUNDO); escrever(Math.ceil(J.m.t), W/2, U*.05, U*.06, J.m.t < 20 ? VERMELHO : CREME); [a, b].forEach((p, i) => { const s = i ? 1 : -1; escrever(p.pontos, W/2 + s * U*.2, U*.055, U*.1, CORES[i]); for (let k = 0; k < META; k++) { const x = W/2 + s * U*(.29 + k * .035); caixa(x - U*.013, U*.035, U*.026, U*.026, k < p.pontos ? CORES[i] : 'rgba(12,10,40,.7)') } });
+    painel(agora, U*.1, H*.13, J.cpu, gestosTiro);
+  }
+  desenharTextos();
+  if (J.tela === 'largada') { escrever(J.solo ? `Missão ${J.missao + 1} de ${MISSOES.length}` : nomeMapa(J.mapa), W/2, H*.34, U*.08, CREME); escrever(Math.max(1, Math.ceil(J.t)), W/2, H*.5, U*.22, AMARELO); escrever('Boca aberta = pá pá pá!', W/2, H*.66, U*.05, CREME) }
+  else if (J.tela === 'acabou') escrever(J.m.fim < 0 ? 'Empate!' : J.solo ? J.m.fim ? 'Quase!' : 'Missão cumprida!' : `${quem(J.m.fim)} venceu!`, W/2, H*.38, U*.13, AMARELO);
+  else if (J.tela === 'fim') {
+    caixa(0, 0, W, H, 'rgba(12,10,40,.62)'); const v = J.m.fim, s = U*.28; if (v >= 0 && vivo(v)) foto(g, v, W/2 - s/2, H*.12, s); else emoji(v < 0 ? '🤝' : '🤖', W/2, H*.12 + s/2, s);
+    escrever(v < 0 ? 'Empate!' : J.solo ? v ? 'O robô ganhou essa' : J.missao === MISSOES.length - 1 ? 'Você zerou o jogo! 🏆' : 'Missão cumprida! 🏆' : `${quem(v)} ganhou! 🏆`, W/2, H*.56, U*.1, AMARELO); escrever(`${J.m.p[0].pontos} x ${J.m.p[1].pontos}`, W/2, H*.69, U*.1); escrever(J.solo ? v ? 'Tentando de novo…' : 'Próxima missão…' : 'Bom jogo! 🤝', W/2, H*.84, U*.05);
+  }
+}
+const gritar = (i, qual) => grito(i ? 3 : 0, qual, J.cpu[i] ? null : i);
+iniciar({ voz:true, poses:['normal','grito','dor','vence'], comecar:solo => { palco3D ??= criar3D(); J.solo = solo; J.missao = 0; irEspera() }, quadro:(dt, agora) => { atualizar(dt, agora); desenhar(agora) } });
+</script>
+</body>
+</html>

@@ -25,17 +25,20 @@
 <body>
 <canvas id="c"></canvas>
 <video id="v" playsinline muted></video>
+<div class="cantos"><button id="som">Som</button><button id="musica">Música</button></div>
 <div id="capa">
   <h1>Estoura Bolhas</h1>
   <p>Fiquem lado a lado, a um passo e meio da tela. Estourem as bolhas com as mãos e fujam dos cactos!</p>
   <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
   <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
-  <p><a href="./" style="color:#ffec27">Bolinha Maluca</a> · <a href="comilanca.html" style="color:#ffec27">Comilança</a></p>
+  <p><a href="./" style="color:#ffec27">Bolinha Maluca</a> · <a href="comilanca.html" style="color:#ffec27">Comilança</a> · <a href="luta.html" style="color:#ffec27">Luta Maluca</a> · <a href="moto.html" style="color:#ffec27">Moto Maluca</a> · <a href="tiro.html" style="color:#ffec27">Tiroteio Maluco</a></p>
 </div>
 <script type="module">
 import { NOMES, pixelao, texto, foto, fotografar } from './comum.js';
-import { FilesetResolver, HandLandmarker } from './vendor/vision_bundle.mjs';
+import { HandLandmarker } from './vendor/vision_bundle.mjs';
+import { preparar, motorVisao, modelo, etapas, etapa, carregou } from './carrega.js';
+import { ligarSom, botoesSom, musica, volumeMusica, tom } from './sons.js';
 import { Rostos } from './rosto.js';
 
 // ---------- ajustes fáceis ----------
@@ -55,33 +58,28 @@ function medir(){
 }
 addEventListener('resize', medir); medir();
 
-let detector, rostos, audio, maos = [], ultimoFrame = -1;
+let detector, rostos, maos = [], ultimoFrame = -1;
 const J = { fase:'espera', t:0, pontos:[0,0], ativos:[false,false], pronto:[0,0], bolhas:[], cacos:[], textos:[],
             poder:0, punho:[-9,-9], recorde:lerRecorde(), novoRecorde:false, spawn:0, sozinho:0, clarao:0 };
 window.jogo = { J, maos: () => maos };
 function lerRecorde(){ try { return +localStorage.getItem('bolhas-recorde') || 0 } catch { return 0 } }
 
 // ---------- som ----------
-function som(f1, f2, dur = .12, tipo = 'square', vol = .06, atraso = 0){
-  if (!audio) return;
-  const t = audio.currentTime + atraso, o = audio.createOscillator(), a = audio.createGain();
-  o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(a).connect(audio.destination); o.start(t); o.stop(t + dur);
-}
+const som = tom;
 const melodia = ns => ns.forEach((n, i) => som(n, n, .16, 'square', .07, i * .11));
 
 // ---------- câmera e mãos ----------
 botao.onclick = async () => {
-  botao.disabled = true; botao.textContent = 'Preparando… (a 1ª vez demora)'; erro.textContent = '';
+  botao.disabled = true; botao.textContent = 'Preparando…'; erro.textContent = '';
   try {
-    audio ??= new AudioContext(); audio.resume();
+    etapas(4); ligarSom();
     document.documentElement.requestFullscreen?.().catch(() => {});
+    await etapa('Ligando a câmera');
     const fluxo = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } });
     video.srcObject = fluxo; await video.play();
-    detector ??= await criarDetector();
-    rostos ??= await Rostos.criar(await FilesetResolver.forVisionTasks('./vendor/wasm'));
-    capa.hidden = true; await fotografar(video, rostos, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); novaEspera(); antes = performance.now(); requestAnimationFrame(quadro);
+    await etapa('Aprendendo a ver mãos'); detector ??= await criarDetector();
+    await etapa('Aprendendo a ver rostos'); rostos ??= await Rostos.criar(await motorVisao());
+    carregou(); capa.hidden = true; musica('calma', 2); volumeMusica(.55); await fotografar(video, rostos, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); novaEspera(); antes = performance.now(); requestAnimationFrame(quadro);
   } catch (e) {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
@@ -90,12 +88,12 @@ botao.onclick = async () => {
       : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
       : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
       : 'Não consegui iniciar: ' + e.message;
-    botao.disabled = false; botao.textContent = 'Tentar de novo';
+    carregou(); botao.disabled = false; botao.textContent = 'Tentar de novo';
   }
 };
 async function criarDetector(){
-  const arquivos = await FilesetResolver.forVisionTasks('./vendor/wasm');
-  const opcoes = delegate => ({ baseOptions:{ modelAssetPath:'./vendor/hand_landmarker.task', delegate },
+  const arquivos = await motorVisao();
+  const dados = await modelo('hand'), opcoes = delegate => ({ baseOptions:{ modelAssetBuffer:dados, delegate },
     runningMode:'VIDEO', numHands:4, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
   try { return await HandLandmarker.createFromOptions(arquivos, opcoes('GPU')) }
   catch { return HandLandmarker.createFromOptions(arquivos, opcoes('CPU')) }
@@ -283,7 +281,7 @@ function quadro(agora){
   const dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
   lerMaos(agora); atualizar(Math.max(0, dt), agora); desenhar(); requestAnimationFrame(quadro);
 }
-botao.disabled = false; botao.textContent = 'Jogar';
+preparar('hand', 'face'); botoesSom(document.getElementById('som'), document.getElementById('musica')); botao.disabled = false; botao.textContent = 'Jogar';
 </script>
 </body>
 </html>

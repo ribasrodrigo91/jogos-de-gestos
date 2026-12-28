@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luta Maluca</title>
+<link rel="stylesheet" href="arcade.css">
+<link rel="stylesheet" href="comum.css">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Luta Maluca">
+</head>
+<body>
+<canvas id="c"></canvas>
+<video id="v" playsinline muted></video>
+<div class="cantos"><button id="som">Som</button><button id="musica">Música</button><button id="menu" hidden>Menu</button></div>
+<div id="capa">
+  <h1>Luta Maluca</h1>
+  <ul>
+    <li>👊 Fechar a mão: soco (sem parar: combo!)</li>
+    <li>👊👊 As duas mãos juntas: marretada</li>
+    <li>✊ Punho para o alto: gancho</li>
+    <li>🙃 Inclinar: anda. Com soco: chutes</li>
+    <li>⬇️ Agachar escapa. Com soco: rasteira</li>
+    <li>⬆️ Pular. Com soco: voadora</li>
+    <li>✋✋ Mãos abertas no rosto: defesa</li>
+    <li>😮 Abrir a boca: superpoder</li>
+  </ul>
+  <p>Socos só para a tela, nunca para o lado!</p>
+  <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
+  <div><button id="ir" disabled>Carregando…</button><button id="ir2" disabled hidden>2 jogadores</button><button id="fotos" hidden>Novas fotos</button></div>
+  <p id="erro" role="alert"></p>
+  <p><a href="./">Bolinha Maluca</a> · <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="moto.html">Moto Maluca</a> · <a href="tiro.html">Tiroteio Maluco</a></p>
+</div>
+<script type="module">
+import { NOMES } from './comum.js';
+import { TRACOS } from './caretas.js';
+import { visual, CABELOS, CORPOS, PELES, ROUPAS, ACESSORIOS } from './lutador.js';
+import { GOLPES, LUTADORES, ARENA, PASSO, criarLuta, passo, computador, comandoVazio } from './luta.js';
+import { desenharLutador, desenharPoder, estrela, pintarArena } from './luta-desenho.js';
+import { g, W, H, U, K, P, gestos, CORES, CREME, AMARELO, FUNDO, VERMELHO, VERDE, E, escrever, emoji, caixa, camera, painel, limparEfeitos, clarao, onda, letreiro, faiscas, andarEfeitos, tremer, desenharEfeitos, desenharTextos, riscos, iniciar, voltarCapa } from './arcade.js';
+import { FX, musica, locutor, volumeMusica, grito } from './sons.js';
+
+const COMPUTADOR = .3; // esperteza do robô que entra no lugar do Player 2: 0 a 1
+const NIVEIS = [.05, .3, .55, .85]; // contra a máquina: esperteza em cada uma das quatro lutas
+const TROCA = 40; // segundos no vestiário
+const $ = id => document.getElementById(id);
+let arenas = [];
+
+// ---------- andamento ----------
+const J = { tela:'escolha', solo:false, etapa:0, rivais:[], conta:9, punho:0, t:0, tipo:[null, null], carga:[[0,0,0,0],[0,0,0,0]], cpu:[false,false], luta:null, round:1, vitorias:[0,0], mem:{}, espera:0, resto:0, combo:[{n:0,t:0},{n:0,t:0}], look:[{},{}], pronto:[false,false], botao:[null,null], muda:[0,0], trilha:0 };
+window.jogo = { J, E, get P(){ return P }, maos:() => gestos.maos, rostos:() => gestos.rostos };
+function irEscolha(){ Object.assign(J, { tela:'escolha', tipo:[null,null], carga:[[0,0,0,0],[0,0,0,0]], cpu:[false,J.solo], etapa:0, luta:null, vitorias:[0,0], round:1, espera:0 }); limparEfeitos(); $('menu').hidden = false; musica('menu'); volumeMusica(.5) }
+$('menu').onclick = () => { irEscolha(); voltarCapa() };
+const chefe = () => J.solo && J.etapa === 3, nivel = () => J.solo ? NIVEIS[J.etapa] : COMPUTADOR;
+const nomeDe = i => i && chefe() ? 'Sombra' : LUTADORES[J.tipo[i]].nome, falaDe = i => i && chefe() ? 'Shadow' : LUTADORES[J.tipo[i]].fala;
+// aparência de cada um: lutador + rosto da foto + o que foi escolhido no vestiário. O chefe é a sombra do próprio jogador
+function vis(i, tipo = J.tipo[i]){ if (i && chefe()) return visual(J.tipo[0], { rosto:TRACOS[0], escolha:J.look[0], sombra:true }); return visual(tipo, { rosto:J.cpu[i] ? null : TRACOS[i], escolha:J.look[i], outro:i === 1 && J.tipo[0] === tipo }) }
+const gritar = (i, qual) => { const sombra = i === 1 && chefe(); grito(J.tipo[i] ?? 0, qual, sombra ? 0 : J.cpu[i] ? null : i, sombra) };
+// ---------- vestiário ----------
+const ITENS = [['cabelo','💇','Cabelo',CABELOS], ['corpo','💪','Músculos',CORPOS], ['pele','🎨','Pele',PELES], ['roupa','👕','Roupa',ROUPAS], ['acess','👑','Enfeite',ACESSORIOS], ['ok','✅','Pronto',null]];
+const vaiVestir = i => !(i && J.solo) && !J.cpu[i];
+function irVestiario(){ const nova = () => ({ cabelo:Math.random() * 6 | 0, acess:Math.random() < .6 ? 1 + (Math.random() * 5 | 0) : 0, roupa:Math.random() * 6 | 0, corpo:Math.random() * 6 | 0 }); J.look = [0,1].map(i => J.cpu[i] && !J.solo ? nova() : {}); Object.assign(J, { tela:'vestiario', t:TROCA, pronto:[!vaiVestir(0), !vaiVestir(1)], botao:[null,null], muda:[0,0], espera:0 }); FX.gongo(); locutor('Customize your fighter!') }
+function botaoV(i, k){ const lado = J.solo ? W : W / 2, cx = J.solo ? W / 2 : W * (i ? .75 : .25), s = Math.min(lado * .2, H * .2); return { x:cx + (k < 3 ? -1 : 1) * Math.min(lado * .37, H * .55), y:H * (.32 + (k % 3) * .235), s } }
+function trocar(i, k){ const [q, , , lista] = ITENS[k]; if (q === 'ok') { J.pronto[i] = !J.pronto[i]; FX.escolheu(); if (J.pronto[i]) gritar(i, 'vence'); return } if (J.pronto[i]) return; const agora = q === 'pele' ? J.look[i].pele ?? 0 : vis(i)[q]; J.look[i][q] = (agora + 1) % lista.length; FX.bip() }
+function vestir(dt){ // mão parada em cima do botão vai trocando
+  for (const i of [0,1]) { if (!vaiVestir(i)) continue; let k = null; for (let b = 0; b < 6; b++) { const c = botaoV(i, b); if (gestos.maos.some(m => m.lado === i && Math.abs(m.c.x - c.x) < c.s * .6 && Math.abs(m.c.y - c.y) < c.s * .6)) k = b }
+    if (k !== J.botao[i]) { J.botao[i] = k; J.muda[i] = 0 } if (k == null || J.pronto[i] && k !== 5) continue; J.muda[i] += dt / (k !== 5 ? .75 : J.pronto[i] ? 3 : 1.1); if (J.muda[i] >= 1) { J.muda[i] = 0; trocar(i, k) } }
+  const n = Math.ceil(J.t); J.t -= dt; if (n <= 6 && n > 1 && Math.ceil(J.t) !== n) FX.bip();
+  if (J.pronto[0] && J.pronto[1]) J.espera += dt; else J.espera = 0; if (J.t <= 0 || J.espera > 1) { if (J.solo) irEscada(); else irVersus() }
+}
+$('c').addEventListener('pointerdown', e => { // também dá para escolher com o dedo ou o mouse
+  const x = e.clientX, y = e.clientY, em = c => Math.abs(x - c.x) < c.s / 2 && Math.abs(y - c.y) < c.s / 2;
+  if (J.tela === 'vestiario') { for (const i of [0,1]) if (vaiVestir(i)) for (let k = 0; k < 6; k++) if (em(botaoV(i, k))) trocar(i, k) }
+  else if (J.tela === 'escolha') for (const i of J.solo ? [0] : [0,1]) for (let k = 0; k < 4; k++) if (J.tipo[i] == null && em(cartao(i, k))) J.carga[i][k] = 2;
+});
+const dono = i => J.solo ? (i ? nomeDe(1) : 'Você') : J.cpu[i] ? 'O robô' : NOMES[i];
+function irEscada(){ // mostra os quatro adversários e quem é o próximo
+  J.tipo[1] = J.rivais[J.etapa]; Object.assign(J, { tela:'escada', t:4, vitorias:[0,0], round:1, luta:null }); limparEfeitos(); musica('menu'); volumeMusica(.4); FX.gongo(); locutor(chefe() ? 'Final battle! Shadow!' : 'Stage ' + ['one', 'two', 'three'][J.etapa] + '! ' + falaDe(1));
+}
+function irVersus(){ J.tela = 'versus'; J.t = J.solo && J.etapa ? 4 : 8; FX.gongo(); locutor(falaDe(0) + ' versus ' + falaDe(1)) }
+function novoRound(){ Object.assign(J, { tela:'pronto', t:2.4, luta:criarLuta(...J.tipo), mem:{}, resto:0, combo:[{n:0,t:0},{n:0,t:0}] }); limparEfeitos(); gestos.calibrar(); musica('luta', J.trilha++); volumeMusica(.42); FX.gongo(); locutor('Round ' + ['', 'one', 'two', 'three', 'four', 'five'][J.round]) }
+function cartao(i, k){ if (J.solo) { const s = Math.min(W * .21, H * .5); return { x: W/2 + (k - 1.5) * s * 1.1, y: H * .52, s } }  const s = Math.min(W * .19, H * .3); return { x: W * (i ? .75 : .25) + (k % 2 ? 1 : -1) * s * .55, y: H * (.22) + s * .5 + (k > 1 ? s * 1.1 : 0), s } }
+const PALAVRAS = { soco:['POF!','TUM!','PLOFT!','TOIM!'], forte:['KAPOW!','CATAPLOFT!','BOING!'], poder:['KABUM!'], defendeu:['DEFENDEU!'], tonto:['TONTINHO!'], chute:['TCHAF!','VAPT!','ZUM!'] };
+const CORPODER = ['#ffec27', '#ff77a8', '#4fd15a', '#c9a6ff'];
+// a câmera chega perto quando os dois estão perto
+const cam = { x:ARENA/2, larg:12 };
+function seguir(m, dt){ const [a, b] = m.f, q = Math.min(1, dt * 4), l = Math.max(9.2, Math.min(ARENA, Math.max(Math.abs(a.x - b.x) + 5.2, 9.2 + Math.max(a.y, b.y) * 2.6))); cam.larg += (l - cam.larg) * (l > cam.larg ? q * 2.5 : q); const meia = cam.larg / 2, c = Math.max(meia, Math.min(ARENA - meia, (a.x + b.x) / 2)); cam.x += (c - cam.x) * Math.min(1, dt * 6); cam.x = Math.max(meia, Math.min(ARENA - meia, cam.x)) }
+const escala = () => Math.min(W / cam.larg, H / 4.9), px = x => W/2 + (x - cam.x) * escala(), py = y => H * .79 - y * escala();
+function reagir(m){
+  for (const v of m.eventos) {
+    const f = v.i != null && m.f[v.i], x = f && px(f.x), y = f && py(f.y + 2.5), lista = PALAVRAS[v.e === 'soco' && /chute|rasteira/.test(v.mov) ? 'chute' : v.e], cor = f && CORPODER[m.f[1 - v.i].tipo];
+    if (lista) E.textos = E.textos.filter(k => k.nome); // uma palavra por vez
+    if (lista) letreiro(x, Math.max(y - U*.2, H*.38), lista[Math.random() * lista.length | 0], v.e === 'poder' ? .12 : v.e === 'forte' ? .085 : .06, v.e === 'defendeu' ? '#c2f0ff' : v.e === 'poder' ? VERMELHO : AMARELO);
+    if (v.e === 'soco' || v.e === 'forte' || v.e === 'poder') {
+      const c = J.combo[1 - v.i]; c.n = c.t > 0 ? c.n + 1 : 1; c.t = 1.6; J.combo[v.i].n = 0; gritar(v.i, v.cai ? 'caiu' : 'dor'); // golpes seguidos
+    }
+    if (v.e === 'soco') { FX.soco(); faiscas(x, y, 7); onda(x, y, CREME, U*.16); E.treme = .12 }
+    else if (v.e === 'forte') { FX.forte(); faiscas(x, y, 16, [AMARELO, CREME]); onda(x, y, AMARELO, U*.3); clarao(.35); E.treme = .28 }
+    else if (v.e === 'poder') { FX.explode(); faiscas(x, y, 40, [cor, CREME, AMARELO], 1.5); onda(x, y, cor, U*.5); onda(x, y, CREME, U*.8); clarao(.8, cor); E.treme = .6; E.lento = .35 }
+    else if (v.e === 'defendeu') { FX.defesa(); faiscas(x + f.dir * U*.1, y, 5, ['#c2f0ff'], .7) }
+    else if (v.e === 'tonto') FX.tonto(); else if (v.e === 'pulo') FX.pulo(); else if (v.e === 'soco_ar') { FX.vento(); const G = GOLPES[v.mov]; gritar(v.i, G.grito); if (G.especial) { letreiro(W/2, H*.27, G.nome + '!', .085, v.mov === 'dragao' ? '#ffa300' : '#c2f0ff'); E.textos.at(-1).nome = true; onda(x, y + U*.1, CREME, U*.35) } }
+    else if (v.e === 'carrega') { FX.carrega(); gritar(v.i, 'poder'); J.carregando = .4; locutor(v.i && chefe() ? 'Shadow strike!' : LUTADORES[f.tipo].grito) } else if (v.e === 'lancou') FX['poder' + f.tipo]();
+    else if (v.e === 'fim') {
+      J.tela = 'fimround'; J.t = 4.2; if (m.fim >= 0) J.vitorias[m.fim]++; volumeMusica(.15); FX.gongo(); FX.torcida(); if (m.fim >= 0) setTimeout(() => gritar(m.fim, 'vence'), 1500);
+      if (m.nocaute) { E.lento = 1; clarao(1); E.treme = .6 }
+      E.textos = []; J.combo.forEach(c => c.n = 0); locutor(m.fim < 0 ? 'Draw!' : (m.nocaute ? 'Knockout! ' : 'Time over! ') + (J.solo ? falaDe(m.fim) : J.cpu[m.fim] ? 'The robot' : 'Player ' + (m.fim ? 'two' : 'one')) + ' wins!');
+    }
+  }
+  m.eventos.length = 0;
+}
+function atualizar(dt, agora){
+  if (J.tela === 'escolha') {
+    for (const i of J.solo ? [0] : [0,1]) if (J.tipo[i] == null) for (let k = 0; k < 4; k++) {
+      const c = cartao(i, k), dentro = gestos.maos.some(m => m.lado === i && Math.abs(m.c.x - c.x) < c.s/2 && Math.abs(m.c.y - c.y) < c.s/2);
+      J.carga[i][k] = Math.max(0, J.carga[i][k] + (dentro ? dt / 1.2 : -dt * 2));
+      if (J.carga[i][k] >= 1) { J.tipo[i] = k; FX.escolheu(); locutor(LUTADORES[k].fala); break }
+    }
+    const falta = J.tipo.findIndex(t => t == null);
+    if (J.solo) { if (J.tipo[0] != null && (J.espera += dt) > .8) { J.rivais = [0,1,2,3].filter(k => k !== J.tipo[0]).sort(() => Math.random() - .5).concat(J.tipo[0]); irVestiario() } }
+    else if (falta >= 0 && J.tipo[1-falta] != null) { // só uma pessoa: entra o computador
+      J.espera = agora - P[falta].visto > 1500 ? J.espera + dt : 0;
+      if (J.espera > 5) { J.cpu[falta] = true; J.tipo[falta] = (J.tipo[1-falta] + 1 + (Math.random() * 3 | 0)) % 4 }
+    } else if (falta < 0 && (J.espera = Math.max(J.espera, 0) + dt) > .8) irVestiario()
+  } else if (J.tela === 'vestiario') vestir(dt);
+  else if (J.tela === 'escada') { if ((J.t -= dt) <= 0) irVersus() }
+  else if (J.tela === 'continua') { // perdeu: feche a mão para tentar de novo
+    const n = Math.ceil(J.t); J.t -= dt; if (Math.ceil(J.t) !== n && J.t > 0) FX.bip(); J.punho = P[0].punho || P[0].boca ? J.punho + dt : 0;
+    if (J.punho > .7) { FX.escolheu(); irEscada() } else if (J.t <= 0) { locutor('Game over!'); irEscolha() }
+  } else if (J.tela === 'versus') { if ((J.t -= dt) <= 0) novoRound() }
+  else if (J.tela === 'pronto') { if ((J.t -= dt) <= 0) { J.tela = 'luta'; FX.gongo(); locutor('Fight!') } }
+  else if (J.tela === 'luta' || J.tela === 'fimround') {
+    const cmds = P.map((j, i) => J.cpu[i] || J.tela !== 'luta' ? comandoVazio() : { andar:j.andar, soco:j.soco, pulo:j.pulo, agacha:j.agacha, defende:j.defende, poder:j.poder, sobe:!!j.ergue, duplo:j.duplo, golpe:null });
+    J.resto += dt * (E.lento > 0 ? .28 : 1); let rodou = false;
+    while (J.resto >= PASSO) {
+      J.resto -= PASSO; rodou = true;
+      passo(J.luta, cmds.map((c, i) => J.cpu[i] && J.tela === 'luta' ? computador(J.luta, i, J.mem, nivel()) : c));
+      for (const c of cmds) c.soco = c.pulo = c.poder = c.sobe = c.duplo = false;
+    }
+    reagir(J.luta); seguir(J.luta, dt);
+    if (rodou) gestos.gastar();
+    if (J.tela === 'fimround' && (J.t -= dt) <= 0) {
+      if (J.solo && (Math.max(...J.vitorias) >= 2 || J.round >= 5) && !(J.vitorias[0] > J.vitorias[1] && chefe())) {
+        if (J.vitorias[0] > J.vitorias[1]) { J.etapa++; FX.vitoria(); irEscada() } else { J.tela = 'continua'; J.t = 9.9; J.punho = 0; musica('menu'); volumeMusica(.3); locutor('You lose! Continue?') }
+      } else if (Math.max(...J.vitorias) >= 2 || J.round >= 5) { J.tela = 'fim'; J.t = 9; musica('menu'); volumeMusica(.5); FX.vitoria(); FX.torcida(); const [a, b] = J.vitorias; locutor(J.solo ? 'You are the champion! Congratulations!' : a === b ? 'Draw game! Good fight!' : (J.cpu[a > b ? 0 : 1] ? 'The robot' : 'Player ' + (a > b ? 'one' : 'two')) + ' is the champion! Good fight!') } else { J.round++; novoRound() }
+    }
+  } else if (J.tela === 'fim' && (J.t -= dt) <= 0) irEscolha();
+  if (J.tela !== 'luta') gestos.gastar();
+  J.carregando = Math.max(0, (J.carregando ?? 0) - dt); for (const c of J.combo) if ((c.t -= dt) <= 0) c.n = 0;
+  andarEfeitos(dt);
+}
+
+// ---------- desenho ----------
+const boneco = (tipo, dir, estado = 'livre') => ({ tipo, dir, estado, t:1, x:0, y:0, vx:0, golpe:1, guarda:3, andando:0, livreDe:0 });
+function fundo(t, publico = true){
+  const n = J.round - 1 + J.etapa; arenas[n % 3] ??= pintarArena(n, W, H, K);
+  const luta = J.luta && /pronto|luta|fimround/.test(J.tela), z = luta ? 1 + (ARENA / cam.larg - 1) * .16 + .14 : 1, dx = luta ? (ARENA/2 - cam.x) * W * .02 : 0; g.drawImage(arenas[n % 3], W/2 - W*z/2 + dx, H*.7 - H*.7*z, W*z, H*z);
+  if (publico) for (let i = 0; i < 34; i++) { // torcida
+    const x = W/2 + ((i + .5) / 34 - .5) * W * z + dx, y = H * .7 - Math.abs(Math.sin(t * (J.tela === 'fimround' ? 7 : 3) + i * 1.7)) * U * .015, r = U * .022;
+    g.fillStyle = ['#7e2553','#1d2b53','#008751','#5f574f','#ab5236'][i % 5]; g.fillRect(x - r * 1.2, y - r * .2, r * 2.4, r * 2); g.fillStyle = ['#d98e5a','#ffccaa','#8a5a3a'][i % 3]; g.fillRect(x - r * .7, y - r * 1.6, r * 1.4, r * 1.5);
+  }
+}
+function barra(x, y, w, h, v, atras, cor, i){ // esvazia em direção ao centro
+  g.fillStyle = CREME; g.fillRect(x - K, y - K, w + 2*K, h + 2*K); g.fillStyle = FUNDO; g.fillRect(x, y, w, h);
+  for (const [q, c] of [[atras, '#fff1e8'], [v, cor]]) { g.fillStyle = c; const l = w * Math.max(0, q) / 100; g.fillRect(i ? x : x + w - l, y, l, h) }
+}
+function retratinho(i, x, y, s, t, estado){ // busto do lutador numa moldura
+  g.save(); g.beginPath(); g.rect(x, y, s, s); g.clip(); desenharLutador(g, boneco(J.tipo[i], i ? -1 : 1, estado), i, x + s/2, y + s * 1.85, s * .47, t, vis(i)); g.restore();
+}
+function placar(m, agora){
+  const t = agora / 1000, s = U * .13, larg = W * .5 - U * .12 - s - U * .05;
+  for (const i of [0,1]) {
+    const f = m.f[i], fx = i ? W - U*.03 - s : U*.03, bx = i ? W - U*.05 - s - larg : U*.05 + s, cheio = f.energia >= 100;
+    caixa(fx - 2*K, U*.03 - 2*K, s + 4*K, s + 4*K, CORES[i]); caixa(fx, U*.03, s, s, '#3a2a5c'); retratinho(i, fx, U*.03, s, t, f.estado === 'dor' || f.estado === 'queda' ? 'dor' : 'livre');
+    barra(bx, U*.035, larg, U*.045, f.vida, f.mostra, f.vida < 25 ? VERMELHO : VERDE, i);
+    barra(bx + (i ? 0 : larg * .4), U*.125, larg * .6, U*.02, f.energia, 0, cheio && Math.floor(agora / 120) % 2 ? CREME : AMARELO, i);
+    escrever(`${J.cpu[i] ? 'CPU' : 'P' + (i+1)} ${nomeDe(i)}`, i ? W - U*.055 - s : U*.055 + s, U*.105, U*.04, CORES[i], i ? 'right' : 'left', larg * .7);
+    for (let k = 0; k < J.vitorias[i]; k++) estrela(g, i ? bx + larg - U*(.02 + k*.05) : bx + U*(.02 + k*.05), U*.165, U*.022, AMARELO);
+  }
+  escrever(Math.ceil(m.t), W/2, U*.1, U*.1, m.t < 10 ? VERMELHO : CREME);
+}
+const gestosLuta = (j, luz) => [['👊', luz('soco') || j.punho], ['✋', j.defende], ['🙃', j.andar], ['⬆️', luz('pulo')], ['⬇️', j.agacha], ['😮', j.boca]];
+function desenharLutadorFantasma(f, i, x, chao, u, t){ g.save(); g.beginPath(); g.ellipse(x, chao - (f.y + 2) * u, u * .8, u * 1.9, 0, 0, 6.2832); g.fillStyle = CORES[i]; g.fill(); g.restore() }
+function desenhar(agora){
+  const t = agora / 1000;
+  if (J.tela === 'escolha') {
+    camera(0, 0, W, H, .55);
+    escrever('Escolha seu lutador', W/2, H*.07, U*.09);
+    for (const i of J.solo ? [0] : [0,1]) {
+      if (!J.solo) escrever(NOMES[i], W * (i ? .75 : .25), H*.165, U*.05, CORES[i]); else escrever('Você contra a máquina', W/2, H*.17, U*.05, CORES[0]);
+      for (let k = 0; k < 4; k++) {
+        const c = cartao(i, k), meu = J.tipo[i] === k, fora = J.tipo[i] != null && !meu, x = c.x - c.s/2, y = c.y - c.s/2;
+        g.fillStyle = meu ? AMARELO : CORES[i]; g.fillRect(x - 2*K, y - 2*K, c.s + 4*K, c.s + 4*K); g.fillStyle = ['#7a3b2e','#3d1f63','#143d3a','#2a1b52'][k]; g.fillRect(x, y, c.s, c.s);
+        g.save(); g.beginPath(); g.rect(x, y, c.s, c.s); g.clip();
+        desenharLutador(g, boneco(k, i ? -1 : 1, meu ? 'vence' : 'livre'), i, c.x, y + c.s * (meu ? 1.0 : 1.12), c.s * (meu ? .21 : .3), t + k, visual(k, { rosto:TRACOS[i] })); g.restore();
+        if (J.carga[i][k] > 0 && !meu) { g.fillStyle = AMARELO; g.fillRect(x, y + c.s * .95, c.s * Math.min(1, J.carga[i][k]), c.s * .05) }
+        if (fora) { g.fillStyle = 'rgba(12,10,40,.7)'; g.fillRect(x, y, c.s, c.s) }
+        escrever(LUTADORES[k].nome, c.x, y + c.s * .88, U*.045, meu ? AMARELO : CREME, 'center', c.s);
+      }
+    }
+    const falta = J.tipo.findIndex(q => q == null);
+    escrever(!J.solo && falta >= 0 && J.espera > .5 ? `O robô entra em ${Math.ceil(5 - J.espera)}` : 'Deixe a mão em cima de um deles', W/2, H*.95, U*.045, AMARELO);
+    for (const m of gestos.maos) { g.strokeStyle = CORES[m.lado]; g.lineWidth = U*.012; g.beginPath(); g.arc(m.c.x, m.c.y, m.tam * .5, 0, 6.2832); g.stroke() }
+    return;
+  }
+  if (J.tela === 'vestiario') {
+    camera(0, 0, W, H, .62); escrever('Monte seu lutador', W/2, H*.07, U*.08); escrever(Math.max(0, Math.ceil(J.t)), W*.93, H*.08, U*.09, J.t < 6 ? VERMELHO : AMARELO);
+    for (const i of [0,1]) { if (i && J.solo) continue; const cx = J.solo ? W/2 : W * (i ? .75 : .25), u = Math.min(H * .19, (J.solo ? W : W/2) * .13), v = vis(i);
+      if (!J.solo) escrever(J.cpu[i] ? 'Robô' : NOMES[i], cx, H*.155, U*.045, CORES[i]); g.fillStyle = 'rgba(12,10,40,.55)'; g.beginPath(); g.ellipse(cx, H*.86, u * 1.5, u * .3, 0, 0, 7); g.fill();
+      desenharLutador(g, boneco(J.tipo[i], i ? -1 : 1, J.pronto[i] ? 'vence' : 'livre'), i, cx, H*.86, u, t, v); if (!vaiVestir(i)) continue;
+      ITENS.forEach(([q, icone, nome, lista], k) => { const c = botaoV(i, k), x = c.x - c.s/2, y = c.y - c.s/2, on = J.botao[i] === k, foi = k === 5 && J.pronto[i];
+        caixa(x - 2*K, y - 2*K, c.s + 4*K, c.s + 4*K, on ? AMARELO : foi ? VERDE : CORES[i]); caixa(x, y, c.s, c.s, on ? '#4a2a72' : '#1d1b44'); if (on) caixa(x, y + c.s * .93, c.s * Math.min(1, J.muda[i]), c.s * .07, AMARELO);
+        if (q === 'pele') caixa(c.x - c.s*.2, y + c.s*.18, c.s*.4, c.s*.4, v.pele); else emoji(icone, c.x, y + c.s*.38, c.s*.42); escrever(nome, c.x, y + c.s*.76, U*.032, CREME, 'center', c.s * .96);
+        const valor = q === 'ok' ? '' : q === 'pele' ? '' : lista[v[q]]; if (valor) escrever(valor, c.x, y + c.s*1.1, U*.032, AMARELO, 'center', c.s * 1.12) }) }
+    escrever('Mão em cima do quadrado: vai trocando', W/2, H*.96, U*.042, AMARELO); for (const m of gestos.maos) { g.strokeStyle = CORES[m.lado]; g.lineWidth = U*.012; g.beginPath(); g.arc(m.c.x, m.c.y, m.tam * .5, 0, 6.2832); g.stroke() }
+    return;
+  }
+  fundo(t);
+  if (J.tela === 'escada') {
+    caixa(0, 0, W, H, 'rgba(12,10,40,.72)'); escrever(chefe() ? 'Luta final!' : `Luta ${J.etapa + 1} de 4`, W/2, H*.14, U*.13, chefe() ? VERMELHO : AMARELO);
+    const s = Math.min(W * .19, H * .42);
+    J.rivais.forEach((k, n) => {
+      const x = W/2 + (n - 1.5) * s * 1.15 - s/2, y = H * .3, agoraE = n === J.etapa, foi = n < J.etapa, escondido = n === 3 && !chefe();
+      caixa(x - 2*K, y - 2*K, s + 4*K, s + 4*K, agoraE && Math.floor(t * 5) % 2 ? AMARELO : CREME); caixa(x, y, s, s, agoraE ? '#5a1f4a' : '#1d1b44');
+      if (escondido) escrever('?', x + s/2, y + s * .5, s * .6, VERMELHO); else { g.save(); g.beginPath(); g.rect(x, y, s, s); g.clip(); desenharLutador(g, boneco(k, -1, foi ? 'tonto' : 'livre'), 1, x + s/2, y + s * 1.12, s * .3, t + n, n === 3 ? vis(1) : visual(k)); g.restore() }
+      if (foi) { caixa(x, y, s, s, 'rgba(12,10,40,.6)'); escrever('Vencido', x + s/2, y + s/2, U*.045, VERDE, 'center', s) }
+      escrever(escondido ? '???' : n === 3 ? 'Sombra' : LUTADORES[k].nome, x + s/2, y + s + U*.05, U*.045, agoraE ? AMARELO : CREME, 'center', s);
+    });
+    return;
+  }
+  if (J.tela === 'continua') {
+    caixa(0, 0, W, H, 'rgba(12,10,40,.7)'); const u = Math.min(W / 13, H / 7); desenharLutador(g, boneco(J.tipo[0], 1, 'caido'), 0, W * .3, H * .82, u, t, vis(0)); desenharLutador(g, boneco(J.tipo[1], -1, 'vence'), 1, W * .74, H * .82, u, t, vis(1));
+    escrever('Continuar?', W/2, H*.14, U*.14, AMARELO); escrever(Math.max(0, Math.ceil(J.t) - 1), W/2, H*.42, U*.28, VERMELHO); escrever('Feche a mão para tentar de novo ✊', W/2, H*.94, U*.05); caixa(W*.35, H*.88, W*.3 * Math.min(1, J.punho / .7), U*.02, AMARELO); return;
+  }
+  if (J.tela === 'versus') {
+    const u = Math.min(W / 13, H / 7.5);
+    for (const i of [0,1]) {
+      const x = W * (i ? .8 : .2); desenharLutador(g, boneco(J.tipo[i], i ? -1 : 1), i, x, H * .8, u, t, vis(i));
+      escrever(nomeDe(i), x, H*.12, U*.08, CORES[i], 'center', W*.36); escrever('Poder: ' + LUTADORES[J.tipo[i]].poder, x, H*.9, U*.045, AMARELO, 'center', W*.38);
+    }
+    escrever('VS', W/2, H*.15, U*.18, VERMELHO);
+    [['👊','Sem parar: combo'], ['👊👊','Juntas: marretada'], ['✊','Punho no alto: gancho'], ['⬇️✊','Agacha e sobe: dragão'], ['🙃👊','Inclina + soco: chute'], ['↔️👊','Vai e volta: furacão']].forEach(([c, s], k) => {
+      const y = H * (.32 + k * .09); caixa(W*.31, y - H*.04, W*.385, H*.08, 'rgba(12,10,40,.8)'); emoji(c, W*.345, y, U*.034); escrever(s, W*.385, y, U*.034, CREME, 'left', W*.305);
+    });
+    return;
+  }
+  if (J.tela === 'fim') { // cumprimento no final
+    const u = Math.min(W / 13, H / 7), [a, b] = J.vitorias, v = a === b ? -1 : a > b ? 0 : 1;
+    for (const i of [0,1]) desenharLutador(g, boneco(J.tipo[i], i ? -1 : 1, 'toca'), i, W/2 + (i ? 1.3 : -1.3) * u, H * .86, u, t, vis(i));
+    estrela(g, W/2, H*.86 - 3.1 * u, u * (.4 + Math.sin(t * 8) * .08), AMARELO);
+    escrever(J.solo ? 'Você é o campeão! 🏆' : v < 0 ? 'Empate!' : J.cpu[v] ? 'O robô ganhou!' : `${NOMES[v]} é campeão!`, W/2, H*.12, U*.13, AMARELO);
+    escrever(`${a} x ${b}`, W/2, H*.24, U*.08); escrever('Boa luta! 🤝', W/2, H*.94, U*.06);
+    return;
+  }
+  const m = J.luta, u = escala(), chao = H * .79;
+  g.save(); tremer();
+  if (J.carregando) { caixa(-U, -U, W + 2*U, H + 2*U, 'rgba(12,10,40,.6)'); const i = m.f[0].estado === 'poder' ? 0 : 1; riscos(t, CORPODER[m.f[i].tipo], px(m.f[i].x), py(2)) }
+  painel(agora, H * .795, H * .19, J.cpu, gestosLuta);
+  const ordem = m.f[0].estado === 'soco' || m.f[0].estado === 'poder' ? [1, 0] : [0, 1];
+  for (const i of ordem) {
+    const f = m.f[i]; if (Math.abs(f.vx) > 5) for (const k of [2, 1]) { g.globalAlpha = .16; desenharLutadorFantasma(f, i, px(f.x - f.vx * .035 * k), chao, u, t) } g.globalAlpha = 1; // rastro
+    desenharLutador(g, f, i, px(f.x), chao, u, t, vis(i));
+  }
+  for (const p of m.poderes) { for (const k of [2, 1]) { g.globalAlpha = .3 / k; desenharPoder(g, m.f[p.dono].tipo, px(p.x - p.dir * k * .7), chao - .95 * u, u * (.85 - k * .15), t) } g.globalAlpha = 1; desenharPoder(g, m.f[p.dono].tipo, px(p.x), chao - .95 * u, u * .9, t) }
+  desenharEfeitos(); g.restore();
+  placar(m, agora);
+  desenharTextos();
+  J.combo.forEach((c, i) => { if (c.n > 1) escrever(`${c.n} golpes!`, i ? W*.95 : W*.05, U*.3, U*(.07 + Math.max(0, c.t - 1.4) * .15), CORES[i], i ? 'right' : 'left') });
+  if (J.tela === 'pronto') escrever(J.t > .8 ? `Round ${J.round}` : 'Lutem!', W/2, H*.42, U*.18, AMARELO);
+  if (J.tela === 'fimround') { escrever(m.fim < 0 ? 'Empate!' : m.nocaute ? 'Nocaute!' : 'Acabou o tempo!', W/2, H*.3, U*.15, VERMELHO); if (m.fim >= 0) escrever(`${dono(m.fim)} venceu o round`, W/2, H*.42, U*.06) }
+  if (J.tela === 'luta') m.f.forEach((f, i) => { if (f.energia >= 100 && !J.cpu[i] && Math.floor(agora / 300) % 3) escrever('Abra a boca! 😮', W * (i ? .8 : .2), U*.24, U*.045, AMARELO, 'center', W*.36) });
+}
+iniciar({ voz:true, aoMedir:() => { arenas = [] }, comecar:solo => { J.solo = solo; irEscolha() }, quadro:(dt, agora) => { atualizar(dt, agora); desenhar(agora) } });
+</script>
+</body>
+</html>

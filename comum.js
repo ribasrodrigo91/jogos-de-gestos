@@ -1,4 +1,5 @@
 // O que os três jogos dividem: nomes, texto de fliperama e a cabine de fotos.
+import { CARAS, TRACOS, analisar, recortar, previa, montar } from './caretas.js';
 export const NOMES = ['Player 1', 'Player 2']; // esquerda, direita
 export const FOTOS = [null, null];             // só na memória: somem ao fechar ou recarregar a página
 export const ROSTOS = [null, null];            // só o rosto, nítido: vira a bolinha
@@ -39,47 +40,54 @@ function retrato(g, video, q){
   g.putImageData(img, 0, 0);
 }
 
-// Cabine: espera os rostos aparecerem, conta 3-2-1 e fotografa. Sem rosto, segue o jogo sem foto.
-export async function fotografar(video, rostos, bip = () => {}){
+// Cabine: espera os rostos aparecerem, conta 3-2-1 e fotografa cada careta. Sem rosto, segue o jogo sem foto.
+const POSES = { normal:'Cara de valente! 😠', grito:'Boca bem aberta! 😱', dor:'Cara de ai-ai-ai! 😖', vence:'Careta de campeão! 😜' };
+export async function fotografar(video, rostos, bip = () => {}, { poses = null, solo = false } = {}){
   await document.fonts.load('8px "Press Start 2P"').catch(() => {});
-  const el = document.createElement('div'); el.id = 'cabine';
-  el.innerHTML = `<p class="titulo">Foto dos jogadores!</p><div class="fotos">${NOMES.map(n => `<figure><canvas width="${PX}" height="${PX}"></canvas><figcaption>${n}</figcaption></figure>`).join('')}</div><p class="conta" role="status"></p>`;
+  const el = document.createElement('div'), quais = solo ? [0] : [0,1]; el.id = 'cabine';
+  el.innerHTML = `<p class="titulo">${solo ? 'Sua foto!' : 'Foto dos jogadores!'}</p><div class="fotos">${quais.map(i => `<figure><canvas width="${PX}" height="${PX}"></canvas><figcaption>${NOMES[i]}</figcaption></figure>`).join('')}</div><p class="conta" role="status"></p>`;
   document.body.append(el);
-  const telas = [...el.querySelectorAll('canvas')].map(c => c.getContext('2d', { willReadFrequently:true })), conta = el.querySelector('.conta');
-  const vw = video.videoWidth, vh = video.videoHeight, viu = [false, false], alvo = [0,1].map(i => ({ x: vw * (i ? .25 : .75), y: vh / 2, s: Math.min(vw / 2, vh) }));
-  const inicio = performance.now(); let fim = 0, ultimo = -1, numero = 0;
+  const telas = [...el.querySelectorAll('canvas')].map(c => c.getContext('2d', { willReadFrequently:true })), conta = el.querySelector('.conta'), titulo = el.querySelector('.titulo');
+  const vw = video.videoWidth, vh = video.videoHeight, viu = [false, false], pontos = [null, null], alvo = [0,1].map(i => ({ x: solo ? vw / 2 : vw * (i ? .25 : .75), y: vh / 2, s: Math.min(vw / 2, vh) }));
+  const brutos = [{}, {}], refs = [{}, {}], fila = poses ? [...poses] : [null];
+  const inicio = performance.now(); let fim = 0, ultimo = -1, numero = 0, mostra = 0;
   await new Promise(pronto => (function quadro(){
     const agora = performance.now(), t = agora - inicio;
     if (video.currentTime !== ultimo) {
       ultimo = video.currentTime;
-      for (const i of [0,1]) {
+      for (const i of quais) {
         const l = rostos.ler(video, i);
         if (l) {
           const c = { x:(l[10].x + l[152].x) / 2, y:(l[10].y + l[152].y) / 2, s: Math.hypot(l[10].x - l[152].x, l[10].y - l[152].y) * 1.7 }, f = viu[i] ? .35 : 1;
           for (const k in c) alvo[i][k] += (c[k] - alvo[i][k]) * f;
-          viu[i] = true;
+          viu[i] = true; pontos[i] = l;
         }
-        retrato(telas[i], video, alvo[i]);
+        if (agora > mostra) retrato(telas[i], video, alvo[i]);
       }
     }
     const n = viu[0] + viu[1];
-    if (!fim && ((n === 2 && t > 1200) || (n && t > 8000))) fim = agora + 3000;
+    if (!fim && ((n === quais.length && t > 1200) || (n && t > 8000))) fim = agora + (poses ? 3600 : 3000);
     if (!fim && t > 13000) return pronto();
     if (fim) {
-      const falta = Math.ceil((fim - agora) / 1000);
-      if (falta <= 0) return pronto();
-      if (falta !== numero) { numero = falta; bip(falta) }
-      conta.textContent = falta;
-    } else conta.textContent = n === 1 ? `Cadê o ${NOMES[viu[0] ? 1 : 0]}?` : 'Mostrem o rosto';
+      if (poses) titulo.textContent = POSES[fila[0]];
+      const falta = Math.min(3, Math.ceil((fim - agora) / 1000));
+      if (falta <= 0) {
+        for (const i of quais) if (viu[i]) {
+          if (!brutos[i].tirada) { const c = document.createElement('canvas'); c.width = c.height = PX; retrato(c.getContext('2d', { willReadFrequently:true }), video, alvo[i]); FOTOS[i] = c; ROSTOS[i] = nitido(video, alvo[i]); TRACOS[i] = analisar(video, pontos[i]); Object.defineProperty(brutos[i], 'tirada', { value:true, enumerable:false }) }
+          if (poses) { brutos[i][fila[0]] = recortar(video, pontos[i], refs[i]); const p = previa(brutos[i][fila[0]]), g = telas[i]; if (p) { g.fillStyle = CORES[i]; g.fillRect(0, 0, PX, PX); g.imageSmoothingEnabled = false; g.drawImage(p, 0, 0, PX, PX) } }
+        }
+        fila.shift(); if (!fila.length) return pronto();
+        bip(0); numero = 0; mostra = agora + 1100; fim = agora + 4300; // mostra a pixel art e prepara a próxima
+      } else if (agora > mostra) { if (falta !== numero) { numero = falta; bip(falta) } conta.textContent = falta } else conta.textContent = 'Boa!';
+    } else conta.textContent = !solo && n === 1 ? `Cadê o ${NOMES[viu[0] ? 1 : 0]}?` : 'Mostre o rosto';
     requestAnimationFrame(quadro);
   })());
-  for (const i of [0,1]) {
-    FOTOS[i] = viu[i] ? telas[i].canvas : null; ROSTOS[i] = null;
-    if (!viu[i]) continue;
-    const c = document.createElement('canvas'), q = alvo[i], s = q.s * .74, r = c.getContext('2d'); // recorte justo no rosto
-    c.width = c.height = 200; r.translate(200, 0); r.scale(-1, 1); r.filter = 'contrast(1.12) saturate(1.2) brightness(1.08)';
-    r.drawImage(video, q.x - s/2, q.y - s/2, s, s, 0, 0, 200, 200); ROSTOS[i] = c;
-  }
-  if (viu[0] || viu[1]) { el.classList.add('flash'); conta.textContent = 'Prontos!'; bip(0); await new Promise(r => setTimeout(r, 1700)) }
+  for (const i of [0,1]) { if (!viu[i]) FOTOS[i] = ROSTOS[i] = CARAS[i] = TRACOS[i] = null; else if (poses) CARAS[i] = montar(brutos[i]) }
+  if (viu[0] || viu[1]) { titulo.textContent = ''; el.classList.add('flash'); conta.textContent = solo ? 'Pronto!' : 'Prontos!'; bip(0); await new Promise(r => setTimeout(r, 1700)) }
   el.remove();
+}
+function nitido(video, q){ // recorte justo no rosto
+  const c = document.createElement('canvas'), s = q.s * .74, r = c.getContext('2d');
+  c.width = c.height = 200; r.translate(200, 0); r.scale(-1, 1); r.filter = 'contrast(1.12) saturate(1.2) brightness(1.08)';
+  r.drawImage(video, q.x - s/2, q.y - s/2, s, s, 0, 0, 200, 200); return c;
 }

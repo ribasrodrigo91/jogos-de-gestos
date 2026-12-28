@@ -30,6 +30,7 @@
 <canvas id="c2"></canvas>
 <video id="v" playsinline muted></video>
 <button id="menu" hidden>Menu</button>
+<div class="cantos"><button id="som">Som</button><button id="musica">Música</button></div>
 <div id="capa">
   <h1>Bolinha Maluca</h1>
   <p>Levem a bolinha até a bandeira, lá embaixo do labirinto.</p>
@@ -42,11 +43,13 @@
   <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
   <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
-  <p>Outros jogos: <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a></p>
+  <p>Outros jogos: <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a> · <a href="luta.html">Luta Maluca</a> · <a href="moto.html">Moto Maluca</a> · <a href="tiro.html">Tiroteio Maluco</a></p>
 </div>
 <script type="module">
 import { NOMES, ROSTOS, pixelao, texto, foto, fotografar } from './comum.js';
-import { FilesetResolver, HandLandmarker } from './vendor/vision_bundle.mjs';
+import { HandLandmarker } from './vendor/vision_bundle.mjs';
+import { preparar, motorVisao, modelo, etapas, etapa, carregou } from './carrega.js';
+import { ligarSom, botoesSom, musica, volumeMusica, tom } from './sons.js';
 import { Rostos } from './rosto.js';
 import { FASES, LARG, RAIO, PASSO, ESP, criarMundo, passo } from './fisica.js';
 
@@ -69,14 +72,7 @@ function medir(){
 addEventListener('resize', medir); medir();
 
 // ---------- som ----------
-let audio;
-function som(f1, f2, dur = .12, tipo = 'square', vol = .06, atraso = 0){
-  if (!audio) return;
-  const t = audio.currentTime + atraso, o = audio.createOscillator(), a = audio.createGain();
-  o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(a).connect(audio.destination); o.start(t); o.stop(t + dur);
-}
+const som = tom;
 const melodia = ns => ns.forEach((n, i) => som(n, n, .16, 'square', .07, i * .11));
 
 // ---------- câmera, mãos e rostos ----------
@@ -85,16 +81,17 @@ const novoJogador = () => ({ alvo:null, pinca:false, pulou:false, boca:false, ca
 const P = [novoJogador(), novoJogador()];
 
 botao.onclick = async () => {
-  botao.disabled = true; botao.textContent = 'Preparando… (a 1ª vez demora)'; erro.textContent = '';
+  botao.disabled = true; botao.textContent = 'Preparando…'; erro.textContent = '';
   try {
-    audio ??= new AudioContext(); audio.resume();
+    etapas(4); ligarSom();
     document.documentElement.requestFullscreen?.().catch(() => {});
+    await etapa('Ligando a câmera');
     const fluxo = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } });
     video.srcObject = fluxo; await video.play();
-    const arq = await FilesetResolver.forVisionTasks('./vendor/wasm');
-    dMaos ??= await criar(HandLandmarker, arq, 'hand', { numHands:4, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
-    dRostos ??= await Rostos.criar(arq);
-    capa.hidden = true; await fotografar(video, dRostos, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); irMenu(); antes = performance.now(); requestAnimationFrame(quadro);
+    const arq = await motorVisao();
+    await etapa('Aprendendo a ver mãos'); dMaos ??= await criar(HandLandmarker, arq, 'hand', { numHands:4, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
+    await etapa('Aprendendo a ver rostos'); dRostos ??= await Rostos.criar(arq);
+    carregou(); capa.hidden = true; musica('calma', 0); volumeMusica(.55); await fotografar(video, dRostos, n => n ? som(440, 440, .15) : som(1200, 2400, .2)); irMenu(); antes = performance.now(); requestAnimationFrame(quadro);
   } catch (e) {
     console.error(e);
     video.srcObject?.getTracks().forEach(t => t.stop());
@@ -103,11 +100,11 @@ botao.onclick = async () => {
       : e.name === 'NotFoundError' ? 'Não encontrei nenhuma câmera.'
       : e.name === 'NotReadableError' ? 'A câmera está em uso por outro app. Feche-o e tente de novo.'
       : 'Não consegui iniciar: ' + e.message;
-    botao.disabled = false; botao.textContent = 'Tentar de novo';
+    carregou(); botao.disabled = false; botao.textContent = 'Tentar de novo';
   }
 };
 async function criar(Tipo, arq, nome, extra){
-  const o = delegate => ({ baseOptions:{ modelAssetPath:`./vendor/${nome}_landmarker.task`, delegate }, runningMode:'VIDEO', ...extra });
+  const dados = await modelo(nome), o = delegate => ({ baseOptions:{ modelAssetBuffer:dados, delegate }, runningMode:'VIDEO', ...extra });
   try { return await Tipo.createFromOptions(arq, o('GPU')) } catch { return Tipo.createFromOptions(arq, o('CPU')) }
 }
 function encaixe(){ // vídeo cobre a tela inteira, espelhado
@@ -356,7 +353,7 @@ function quadro(agora){
   const dt = Math.max(0, Math.min(.1, (agora - antes) / 1000)); antes = agora;
   lerCamera(agora); atualizar(dt, agora); desenhar(agora); requestAnimationFrame(quadro);
 }
-botao.disabled = false; botao.textContent = 'Jogar';
+preparar('hand', 'face'); botoesSom($('som'), $('musica')); botao.disabled = false; botao.textContent = 'Jogar';
 </script>
 </body>
 </html>
