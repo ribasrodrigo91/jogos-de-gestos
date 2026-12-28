@@ -1,5 +1,6 @@
 // Motor 3D do tiroteio (WebGL): laboratório e posto avançado de ficção científica, com poucos polígonos, texturas pequenas e pixels grandes, como em 1998.
 import { cara, CARAS } from './caretas.js';
+import { AVATARES } from './avatar.js';
 import { BLOCOS, LADO, ARMAS, olho } from './tiro.js';
 const VS = `attribute vec3 p,n;attribute vec2 uv;uniform mat4 vp,m;uniform vec3 esc;uniform float rep;varying vec2 t;varying float luz,dist;varying float alt;
 void main(){vec4 w=m*vec4(p,1.);gl_Position=vp*w;dist=gl_Position.w;alt=w.y;vec3 N=normalize(mat3(m)*(n/max(esc*esc,vec3(1e-4))));luz=.62+.38*max(0.,dot(N,normalize(vec3(.35,.8,-.45))))+.1*N.x;
@@ -108,7 +109,7 @@ const escuro = (c, q) => '#' + rgb(c).map(x => Math.round(x * q * 255).toString(
 // ---------- jogador de armadura ----------
 const FARDA = ['#5d6c86', '#7d6c5a', '#5a7a64', '#7c5c70'];
 function soldado(p, i, t, cor, rival, cpu, v){
-  const morto = p.estado === 'caido', q = morto ? Math.min(1, p.t / .45) : 0, corre = Math.min(1, Math.hypot(p.vx, p.vz) / 4), w = p.anda * 2.6, b = p.baixo, pele = !cpu && CARAS[i]?.pele ? '#' + CARAS[i].pele.match(/\d+/g).map(n => (+n).toString(16).padStart(2, '0')).join('') : cpu ? '#8b93a3' : '#d99a6c', farda = FARDA[i];
+  const morto = p.estado === 'caido', q = morto ? Math.min(1, p.t / .45) : 0, corre = Math.min(1, Math.hypot(p.vx, p.vz) / 4), w = p.anda * 2.6, b = p.baixo, av = !cpu && AVATARES[i], pele = av ? av.t.pele : !cpu && CARAS[i]?.pele ? '#' + CARAS[i].pele.match(/\d+/g).map(n => (+n).toString(16).padStart(2, '0')).join('') : cpu ? '#8b93a3' : '#d99a6c', farda = FARDA[i];
   if (p.imune > 0 && !morto && Math.floor(t * 12) % 2) return; sombra(p.x, p.z, 1.3 + q);
   let M = ry(mv(I, p.x, p.y, p.z), p.yaw); if (morto) M = rx(mv(M, 0, .16 * q, -.2 * q), -1.5 * q * (1 + Math.sin(Math.min(1, p.t * 2.2) * 9) * .06 * (1 - Math.min(1, p.t))));
   const bal = Math.abs(Math.sin(w)) * .05 * corre, quad = .92 - b * .42 + bal;
@@ -121,9 +122,21 @@ function soldado(p, i, t, cor, rival, cpu, v){
   for (const s of [-1, 1]) { let B = rx(ry(mv(A, s * .29, 0, .02), s * -.5), -1.3); cubo(B, 0, -.22, 0, .14, .46, .15, 'farda', farda, { rep:2.2 }); cubo(B, 0, -.5, 0, .13, .14, .14, 'liso', '#2c2c33') }
   if (!morto) { if (fc) faca(G, rival === cor ? '#ffffff' : cor); else for (const h of ARMAS[p.arma].dupla ? ['', '2'] : ['']) { const n = ARMAS[p.arma].dupla ? 0 : p.arma, D = ARMAS[p.arma].dupla ? mv(G, h ? .32 : -.12, 0, 0) : G; arma(D, n, cor, t, p['coice' + h]); if (p['coice' + h] > .55) { const f = .45 + sorte(t * 60 | 0) * .3; des('placa', sc(rz(mv(D, 0, .08, [.38, .76, .82, .8][n]), t * 40), f, f, 1), 'fogo', cor, { brilho:1 }) } } }
   // cabeça grande, com a careta do jogador
-  const H = ry(rx(mv(T, 0, .86, .02), -.06 - b * .2 - mira * .5 + (morto ? -.3 : 0)), Math.sin(t * 1.3 + i) * .05), pose = morto || p.dor > 0 ? 'dor' : p.coice > .3 || fc ? 'grito' : v ? 'vence' : 'normal'; cubo(H, 0, -.2, 0, .18, .16, .18, 'liso', pele); cubo(H, 0, .06, 0, .44, .5, .42, 'liso', pele);
+  const H = ry(rx(mv(T, 0, .86, .02), -.06 - b * .2 - mira * .5 + (morto ? -.3 : 0)), Math.sin(t * 1.3 + i) * .05), pose = morto || p.dor > 0 ? 'dor' : p.coice > .3 || fc ? 'grito' : v ? 'vence' : 'normal'; cubo(H, 0, -.2, 0, .18, .16, .18, 'liso', pele); if (av) return cabeca(H, av, pose, i, cor); cubo(H, 0, .06, 0, .44, .5, .42, 'liso', pele);
   const c = !cpu && cara(i, pose); if (c) { const n = 'cara' + i + pose; if (tex[n]?.fonte !== c) textura(n, c); des('placa', sc(mv(H, 0, .035, .216), .66, .66, 1), n, '#ffffff', { brilho:.45 }) } else if (cpu) cubo(H, 0, .05, .02, .46, .46, .42, 'robo', '#ffffff', { brilho:.2 }); else cubo(H, 0, .07, .19, .4, .26, .08, 'liso', morto ? '#30343e' : escuro(cor, .55 + Math.abs(Math.sin(t * 2)) * .25), { brilho:1 });
   const cas = escuro(cor, .92); cubo(H, 0, .33, -.02, .52, .14, .52, 'colete', cas); cubo(H, 0, .07, -.2, .52, .5, .16, 'colete', cas); cubo(H, 0, .38, -.04, .1, .1, .44, 'liso', escuro(cor, .6)); for (const s of [-1, 1]) { cubo(H, s * .26, .06, -.02, .06, .4, .4, 'metal', '#6d7889'); des('bola', sc(mv(H, s * .3, .06, 0), .1, .2, .2), 'liso', cor, { brilho:.8 }) } cubo(H, 0, -.2, .1, .4, .1, .26, 'metal', '#6d7889') // capacete aberto na frente: a careta aparece dentro
+}
+// Personagem do jogo a distância: rosto desenhado na frente, cabelo em blocos e um fone na cor do jogador (sem capacete, para dar para reconhecer)
+function cabeca(H, av, pose, i, cor){
+  const t = av.t, c = av[pose] ?? av.normal, n = 'avatar' + i + pose; if (tex[n]?.fonte !== c) textura(n, c); const pelo = t.corCabelo, somb = escuro(pelo, .72), est = t.cabelo, topo = est ? .3 + t.volume * .085 : .28;
+  const bola = (x, y, z, w, h, d, cor) => des('bola', sc(mv(H, x, y, z), w, h, d), 'liso', cor);
+  bola(0, .03, -.01, .43, .52, .4, t.pele); if (est) bola(0, .09, -.07, .47, 2 * (topo - .09), .42, est === 4 ? pelo : somb); // crânio e cabelo arredondados, por trás do desenho
+  if (est === 2) for (let k = 0; k < 6; k++) cubo(rz(mv(H, (k % 3 - 1) * .11, topo - (k % 3 === 1 ? .03 : .07), k > 2 ? -.2 : -.06), (1 - k % 3) * .4), 0, 0, 0, .08, .14, .08, 'liso', k % 2 ? pelo : somb);
+  if (est === 3) for (let k = 0; k < 9; k++) bola((k % 3 - 1) * .15, topo - (k % 3 === 1 ? .08 : .14) - (k > 5 ? .1 : 0), .02 - (k / 3 | 0) * .13, .19, .19, .19, k % 2 ? pelo : somb);
+  if (est === 4) { const h = .3 + t.compr * .14; cubo(H, 0, .06 - h / 2, -.17, .48, h, .12, 'liso', somb); for (const s of [-1, 1]) cubo(H, s * .235, .08 - h / 2, -.03, .05, h, .2, 'liso', pelo) }
+  if (est === 5) { bola(0, .24, -.29, .15, .15, .15, cor); cubo(rx(mv(H, 0, .21, -.34), .25), 0, -.18, 0, .13, .38, .11, 'liso', pelo) }
+  des('placa', sc(mv(H, 0, .045, .2), .84, .84, 1), n, '#ffffff', { brilho:.45 });
+  cubo(H, 0, topo + .01, -.1, .3, .04, .08, 'metal', '#4a5364'); for (const s of [-1, 1]) { cubo(rz(mv(H, s * .2, (topo + .06) / 2 + .04, -.1), s * .42), 0, 0, 0, .035, topo * .9, .07, 'metal', '#4a5364'); des('bola', sc(mv(H, s * .265, .02, -.06), .1, .2, .2), 'liso', cor, { brilho:.8 }) }
 }
 // ---------- visão de cada jogador ----------
 // vistas: [{ quem, x, w }] em pixels da tela pequena; ef = { manchas, cacos, bolas }

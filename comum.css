@@ -48,7 +48,7 @@ figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
 @media (max-height:520px){#capa .opcoes button{font-size:10px;padding:7px 10px;margin:3px 6px}}
 #capa button#ir3{font-size:22px;padding:20px 34px;background:#00e436;box-shadow:inset -4px -4px #008751,0 0 0 4px #fff1e8}
 .convite #ir,.convite #ir2{display:none!important}
-#sala{position:fixed;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:min(3.4vh,24px);padding:16px;text-align:center;text-transform:uppercase;background:#0c0a28cc;font-size:clamp(11px,1.3vw,17px);line-height:1.7;overflow:auto}
+#sala{position:fixed;inset:0;z-index:4;display:grid;place-content:safe center center;justify-items:center;gap:min(2.4vh,24px);padding:16px;text-align:center;text-transform:uppercase;background:#0c0a28cc;font-size:clamp(11px,1.3vw,17px);line-height:1.7;overflow:auto}
 #sala[hidden],#sala button[hidden],#pular[hidden]{display:none}
 #sala h2{margin:0;font-weight:normal;font-size:clamp(20px,3.6vw,46px);color:#ffec27;text-shadow:.07em .07em #ff004d} #sala h2 b{font-weight:normal;color:#fff1e8;letter-spacing:.12em}
 #sala input{font:inherit;width:min(86vw,46em);box-sizing:border-box;padding:10px;border:0;background:#1d1b44;color:#c2c3c7;text-align:center;font-size:clamp(9px,1vw,13px)}
@@ -58,3 +58,10 @@ figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
 @media (max-height:520px){#capa button#ir3{font-size:14px;padding:11px 24px} #sala{gap:7px;line-height:1.4;font-size:10px} #sala button{padding:8px 12px} #lugares li{padding:6px 2px}}
 #capa{padding-bottom:64px}
 .voltar{display:inline-block;padding:8px 4px}
+#cabine{z-index:6} .feitio .fotos{display:flex;gap:4vw;justify-content:center} .feitio canvas{position:static;width:min(38vh,34vw,300px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#29336b;box-shadow:0 0 0 6px #29adff} .feitio [hidden]{display:none!important}
+#cabine.feitio{gap:min(3vh,24px)} #cabine.feitio .conta{min-height:0;font-size:clamp(11px,1.8vw,20px)} #cabine .nota{font-size:clamp(8px,1vw,13px);color:#c2c3c7}
+.ajustes,.feitio .fim{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:min(92vw,900px)} .feitio button{text-transform:uppercase;padding:12px 16px;margin:0;font-size:clamp(9px,1.2vw,15px)} .ajustes button{background:#fff1e8;box-shadow:inset -4px -4px #83769c} .ajustes i{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;box-shadow:0 0 0 2px #0c0a28}
+.feitio .ok{background:#00e436;box-shadow:inset -4px -4px #008751}
+#lugares canvas{position:static;height:auto;display:block;width:min(13vw,14vh,92px);aspect-ratio:1;margin:0 auto 8px;image-rendering:pixelated;background:#0c0a2866} #sala #rosto{background:#fff1e8;box-shadow:inset -4px -4px #83769c,0 0 0 4px #29adff}
+@media (max-height:520px){#lugares canvas{width:44px;margin-bottom:3px} .feitio canvas{width:min(34vh,150px)} #cabine.feitio{gap:9px} .feitio button{padding:8px 10px}}
+@media (max-height:520px){#lugares canvas{width:40px} #sala p{margin:0}}

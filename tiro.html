@@ -19,7 +19,7 @@
   <h2>Room <b id="codigo"></b></h2>
   <p id="convite">Send this link to up to 3 friends:</p>
   <input id="link" readonly aria-label="Room link">
-  <div id="partilha"><button id="copiar">Copy link</button><button id="enviar" hidden>Share</button></div>
+  <div id="partilha"><button id="copiar">Copy link</button><button id="enviar" hidden>Share</button><button id="rosto">Edit my character</button></div>
   <ul id="lugares"></ul>
   <div id="dono"><button id="robos"></button><button id="comecar">Start</button></div>
   <p id="recado" role="status"></p>
@@ -45,6 +45,7 @@
 </div>
 <script type="module">
 import { FOTOS, foto } from './comum.js';
+import { AVATARES, criarPersonagem, fecharEditor, limpar, montarAvatar, meu as minhaCara } from './avatar.js';
 import { ARMAS, META, PASSO, AJUDA, criarJogo, passo, computador, comandoVazio, ve, resumo, aplicar, prever, encolheCmd, abreCmd, arredonda } from './tiro.js';
 import { criar3D, desenhar3D, projetar, miraNaTela, nomeMapa } from './tiro-3d.js';
 import { MaosTiro } from './tiro-maos.js';
@@ -55,7 +56,7 @@ import { FX, musica, locutor, volumeMusica, grito } from './sons.js';
 
 const CORES = [...CORES2, '#7dff5a', '#ff6ad0'], ROBO = .35, MISSOES = [[2, .05], [2, .25], [3, .3], [3, .5], [4, .65]]; // [jogadores, esperteza dos robôs]
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), $ = id => document.getElementById(id), sorteia = l => l[Math.random() * l.length | 0], nomes = ['one', 'two', 'three', 'four', 'five'];
-const J = { tela:'espera', t:0, solo:false, online:false, eu:0, missao:0, pronto:[0,0], cpu:[false,false], m:null, mem:[], mapa:1, sozinho:0, resto:0, sinal:0, vistas:[], ef:{ manchas:[], cacos:[] }, tempo:0, serie:[0,0,0,0], avisou:false, treino:null, sala:null, lugar:[], remoto:[], pend:[], envio:0, uma:{}, robos:true, lido:-1, dica:[0,0] };
+const J = { tela:'espera', t:0, solo:false, online:false, eu:0, missao:0, pronto:[0,0], cpu:[false,false], m:null, mem:[], mapa:1, sozinho:0, resto:0, sinal:0, vistas:[], ef:{ manchas:[], cacos:[] }, tempo:0, serie:[0,0,0,0], avisou:false, treino:null, sala:null, lugar:[], remoto:[], pend:[], envio:0, uma:{}, robos:true, caras:[], lido:-1, dica:[0,0] };
 const maos = [new MaosTiro(), new MaosTiro()];
 window.jogo = { J, E, get P(){ return P }, M:maos, maos:() => gestos.maos, rostos:() => gestos.rostos };
 let palco3D = null;
@@ -70,7 +71,8 @@ function fimTreino(){ $('pular').hidden = true; J.treino = null; mudaTreino(fals
 $('pular').onclick = fimTreino;
 function irEspera(){ zerar(); Object.assign(J, { tela:'espera', pronto:[0,0], cpu:[false,J.solo], sozinho:0, m:null }) }
 $('menu').onclick = () => { J.missao = 0; J.treino = null; $('pular').hidden = true; J.sala?.fechar(); J.sala = null; $('sala').hidden = true; J.tela = 'parado'; J.m = null; musica('menu'); voltarCapa() };
-function largar(n, cpu, mapa){
+function largar(n, cpu, mapa, caras){
+  fecharEditor(); AVATARES.forEach((_, i) => { AVATARES[i] = caras && i < n && !cpu[i] ? montarAvatar(caras[i] ?? {}) : null });
   Object.assign(J, { tela:'largada', t:3.4, sinal:4, m:criarJogo(n, n > 2 ? 8 : META), cpu, mem:cpu.map(() => ({})), resto:0, mapa:mapa ?? (J.mapa + 1) % 2, ef:{ manchas:[], cacos:[] }, serie:[0,0,0,0], avisou:false, remoto:[], pend:[], envio:0, dica:[0,0] });
   J.vistas = cpu.map((_, i) => i).filter(meu).map(q => ({ quem:q, x:0, w:0, treme:0, raios:[], marca:0 })); J.m.p.forEach(p => { p.pingos = []; p.dor = 0 }); limparEfeitos(); $('sala').hidden = true; musica('tiro', J.mapa); volumeMusica(.4); locutor(J.solo && !J.online ? 'Mission ' + nomes[J.missao] : 'Get ready!');
 }
@@ -78,31 +80,36 @@ const missao = () => largar(MISSOES[J.missao][0], Array.from({ length:MISSOES[J.
 // ---------- sala a distância ----------
 const convite = codigoValido(new URLSearchParams(location.search).get('room')?.toUpperCase()) ? new URLSearchParams(location.search).get('room').toUpperCase() : null;
 if (convite) { document.body.classList.add('convite'); $('aviso').textContent = `You were invited to room ${convite}! Your camera never leaves this device.` }
-$('lugares').append(...CORES.map(c => { const l = document.createElement('li'); l.style.setProperty('--cor', c); return l }));
+$('lugares').append(...CORES.map(c => { const l = document.createElement('li'); l.style.setProperty('--cor', c); const d = document.createElement('canvas'); d.width = d.height = 48; l.append(d, document.createElement('span')); return l }));
+// Cada um manda só as características do personagem (cores e proporções); quem abriu a sala repassa a lista para todos
+function mostrarCara(){ const s = J.sala; if (!s || !minhaCara) return; if (s.dono) { J.caras[0] = limpar(minhaCara); espalharCaras() } else s.enviar({ k:'cara', t:minhaCara }) }
+function espalharCaras(){ J.sala.lugares.forEach((l, i) => { if (!l) J.caras[i] = null }); J.sala.todos({ k:'caras', l:Array.from({ length:LUGARES }, (_, i) => J.caras[i] ?? null) }); verSala() }
+$('rosto').onclick = async () => { await criarPersonagem($('v'), gestos.rosto, n => n ? FX.bip() : FX.foto(), true); mostrarCara() };
 function verSala(){
   const s = J.sala; if (!s) return; const lig = `${location.origin}${location.pathname}?room=${s.codigo}`; $('codigo').textContent = s.codigo; $('link').value = lig; $('dono').hidden = !s.dono; $('enviar').hidden = !navigator.share; $('robos').textContent = `Fill with robots: ${J.robos ? 'yes' : 'no'}`;
-  [...$('lugares').children].forEach((l, i) => { const q = s.lugares[i]; l.className = q ? q.pronto ? 'tem pronto' : 'tem' : ''; l.textContent = `P${i + 1} ${i === s.eu ? 'you' : q ? q.pronto ? 'ready' : 'training' : 'free'}` });
+  [...$('lugares').children].forEach((l, i) => { const q = s.lugares[i]; l.className = q ? q.pronto ? 'tem pronto' : 'tem' : ''; l.lastChild.textContent = `P${i + 1} ${i === s.eu ? 'you' : q ? q.pronto ? 'ready' : 'training' : 'free'}`; const c = q && J.caras[i], d = l.firstChild; if (d.cara !== c) { d.cara = c; const x = d.getContext('2d'); x.clearRect(0, 0, 48, 48); if (c) x.drawImage(montarAvatar(c).retrato, 0, 0) } });
   const n = s.lugares.filter(l => l?.pronto).length; $('comecar').disabled = n < 2 && !J.robos; if (J.tela === 'sala') $('recado').textContent = s.dono ? n < 2 ? J.robos ? 'Waiting for friends. You can also start with robots.' : 'Waiting for friends…' : `${n} players ready!` : s.jogando ? 'A match is running. You join the next one!' : 'Waiting for the host to start…';
 }
-function irSala(){ zerar(); Object.assign(J, { tela:'sala', m:null }); $('sala').hidden = false; J.sala?.pronto(true); verSala() }
+function irSala(){ zerar(); Object.assign(J, { tela:'sala', m:null }); $('sala').hidden = false; J.sala?.pronto(true); mostrarCara(); verSala() }
 function caiu(motivo){ J.sala = null; $('menu').onclick(); $('erro').textContent = motivo }
 async function conectar(){
-  const avisos = { aoMudar(){ verSala(); if (J.sala?.dono && J.m) J.lugar.forEach((l, i) => { if (l > 0 && !J.sala.lugares[l] && !J.cpu[i]) { J.cpu[i] = true; J.sala.todos({ k:'cpu', i }) } }) }, aoReceber:receber, aoCair:caiu };
-  J.online = true; J.sala = convite ? await Sala.entrar(convite, avisos) : await Sala.criar(avisos); verSala();
+  const avisos = { aoMudar(){ if (J.sala?.dono && J.sala.lugares.some((l, i) => !l && J.caras[i])) espalharCaras(); verSala(); if (J.sala?.dono && J.m) J.lugar.forEach((l, i) => { if (l > 0 && !J.sala.lugares[l] && !J.cpu[i]) { J.cpu[i] = true; J.sala.todos({ k:'cpu', i }) } }) }, aoReceber:receber, aoCair:caiu };
+  J.online = true; J.caras = []; J.sala = convite ? await Sala.entrar(convite, avisos) : await Sala.criar(avisos); verSala();
 }
 $('robos').onclick = () => { J.robos = !J.robos; verSala() };
 $('copiar').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); $('recado').textContent = 'Link copied! Paste it to your friends.' } catch { $('link').select(); $('recado').textContent = 'Copy the selected link.' } };
 $('enviar').onclick = () => navigator.share({ title:'Crazy Shootout', text:'Play with me!', url:$('link').value }).catch(() => {});
 $('comecar').onclick = () => {
   const s = J.sala; if (!s?.dono || J.tela !== 'sala') return; J.lugar = s.lugares.map((l, i) => l?.pronto ? i : -1).filter(i => i >= 0); if (J.robos) while (J.lugar.length < LUGARES) J.lugar.push(-1); if (J.lugar.length < 2) return;
-  const cpu = J.lugar.map(l => l < 0), mapa = (J.mapa + 1) % 2; J.lugar.forEach((l, i) => { if (l > 0) s.mandar(l, { k:'comeca', eu:i, cpu, mapa }) }); s.jogando = true; s.contar(); J.eu = 0; largar(cpu.length, cpu, mapa);
+  const cpu = J.lugar.map(l => l < 0), mapa = (J.mapa + 1) % 2, caras = J.lugar.map(l => l < 0 ? null : J.caras[l] ?? null); J.lugar.forEach((l, i) => { if (l > 0) s.mandar(l, { k:'comeca', eu:i, cpu, mapa, caras }) }); s.jogando = true; s.contar(); J.eu = 0; largar(cpu.length, cpu, mapa, caras);
 };
 const UMA = ['troca', 'faca', 'pulo']; // comandos que valem uma vez
 const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const eventoBom = v => v && typeof v === 'object' && typeof v.e === 'string' && (v.e === 'fim' || (v.e === 'marca' || v.e === 'estouro' ? inteiro(v.dono, 0, J.m.p.length - 1) && ['x','y','z'].every(k => Number.isFinite(v[k])) : inteiro(v.i, 0, J.m.p.length - 1)) && (v.e !== 'derrubou' && v.e !== 'acerto' || inteiro(v.por, 0, J.m.p.length - 1))) && ['i','por','dono'].every(k => v[k] === undefined || inteiro(v[k], 0, J.m.p.length - 1)) && (v.arma === undefined || inteiro(v.arma, 0, ARMAS.length - 1)) && ['x','y','z','g'].every(k => v[k] === undefined || Number.isFinite(v[k])) && (v.e !== 'marca' || Array.isArray(v.n) && v.n.length === 3 && v.n.every(Number.isFinite));
 function receber(lugar, d){
-  if (J.sala?.dono) { const i = J.lugar.indexOf(lugar); if (d.k === 'cmd' && J.m && i > 0) { const c = abreCmd(d.c); if (c) { for (const k of UMA) c[k] ||= !!J.remoto[i]?.c[k]; J.remoto[i] = { c, em:performance.now() } } } return }
-  if (d.k === 'comeca') { if (Array.isArray(d.cpu) && inteiro(d.cpu.length, 2, LUGARES) && inteiro(d.eu, 0, d.cpu.length - 1) && inteiro(d.mapa, 0, 1) && J.tela !== 'treino') { J.eu = d.eu; largar(d.cpu.length, d.cpu.map(Boolean), d.mapa) } }
+  if (J.sala?.dono) { const i = J.lugar.indexOf(lugar); if (d.k === 'cmd' && J.m && i > 0) { const c = abreCmd(d.c); if (c) { for (const k of UMA) c[k] ||= !!J.remoto[i]?.c[k]; J.remoto[i] = { c, em:performance.now() } } } else if (d.k === 'cara' && inteiro(lugar, 1, LUGARES - 1)) { J.caras[lugar] = limpar(d.t); espalharCaras() } return }
+  if (d.k === 'comeca') { if (Array.isArray(d.cpu) && inteiro(d.cpu.length, 2, LUGARES) && inteiro(d.eu, 0, d.cpu.length - 1) && inteiro(d.mapa, 0, 1) && J.tela !== 'treino') { J.eu = d.eu; largar(d.cpu.length, d.cpu.map(Boolean), d.mapa, Array.isArray(d.caras) ? d.caras.slice(0, LUGARES) : []) } }
+  else if (d.k === 'caras') { if (Array.isArray(d.l)) { J.caras = Array.from({ length:LUGARES }, (_, i) => limpar(d.l[i])); verSala() } }
   else if (d.k === 'cpu') { if (J.m && inteiro(d.i, 0, J.m.p.length - 1)) J.cpu[d.i] = d.v !== false }
   else if (d.k === 'e' && J.m && d.s && typeof d.s === 'object') { if (J.tela === 'largada') { J.tela = 'jogo'; FX.vai() } aplicar(J.m, d.s, J.eu); if (Array.isArray(d.ev)) J.m.eventos.push(...d.ev.slice(0, 80).filter(eventoBom)) }
 }
@@ -161,7 +168,7 @@ function atualizar(dt, agora){
 }
 // ---------- desenho ----------
 const ICONES = [':pistola:', ':metralhadora:', ':espingarda:', ':lanca:', ':dupla:'];
-function retrato(i, x, y, s){ if (!J.online && FOTOS[i] && !J.cpu[i]) return foto(g, i, x, y, s); const b = Math.max(2, s * .06); caixa(x - b, y - b, s + 2*b, s + 2*b, CORES[i]); caixa(x, y, s, s, FUNDO); if (J.cpu[i]) emoji(':robo:', x + s/2, y + s/2, s * .7); else escrever('P' + (i + 1), x + s/2, y + s/2, s * .5, CORES[i]) }
+function retrato(i, x, y, s){ if (!J.online && FOTOS[i] && !J.cpu[i]) return foto(g, i, x, y, s); const b = Math.max(2, s * .06); caixa(x - b, y - b, s + 2*b, s + 2*b, CORES[i]); caixa(x, y, s, s, FUNDO); const av = AVATARES[i]; if (av && !J.cpu[i]) { g.imageSmoothingEnabled = false; g.drawImage(av.retrato, x, y, s, s); g.imageSmoothingEnabled = true } else if (J.cpu[i]) emoji(':robo:', x + s/2, y + s/2, s * .7); else escrever('P' + (i + 1), x + s/2, y + s/2, s * .5, CORES[i]) }
 function choque(q, w){ // descarga elétrica nas bordas da tela de quem levou o tiro
   g.globalAlpha = Math.min(1, q.vida * 3); g.lineWidth = 2 * K; for (let k = 0; k < 6; k++) { const l = k % 2, y0 = H * (.12 + .15 * k + .05 * Math.sin(q.s + k)); let x = l ? w : 0, y = y0; g.strokeStyle = k % 3 ? q.cor : '#ffffff'; g.beginPath(); g.moveTo(x, y); for (let n = 0; n < 6; n++) { x += (l ? -1 : 1) * w * (.015 + .03 * Math.random()); y += (Math.random() - .5) * H * .09; g.lineTo(x, y) } g.stroke() } g.globalAlpha = 1;
 }
@@ -225,7 +232,7 @@ function desenhar(agora){
 }
 iniciar({ corpo:true, poses:['normal','grito','dor','vence'], online:convite ? `Join room ${convite}` : 'Play online', comecar(solo, longe){
   palco3D ??= criar3D(); Object.assign(J, { solo, online:longe, eu:0, missao:0, sala:null }); if (querTreino) irTreino(); else longe ? irSala() : irEspera();
-  if (longe) { $('codigo').textContent = '……'; $('link').value = ''; $('recado').textContent = 'Connecting…'; $('comecar').disabled = true; conectar().then(() => { if (!J.online || J.tela === 'parado') { J.sala?.fechar(); J.sala = null } else if (J.tela === 'sala') { J.sala.pronto(true); verSala() } }).catch(e => { console.error(e); if (J.tela !== 'parado') caiu('Online: ' + (e.message || 'could not connect.')) }) }
+  if (longe) { $('codigo').textContent = '……'; $('link').value = ''; $('recado').textContent = 'Connecting…'; $('comecar').disabled = true; conectar().then(() => { if (!J.online || J.tela === 'parado') { J.sala?.fechar(); J.sala = null } else if (J.tela === 'sala') { J.sala.pronto(true); mostrarCara(); verSala() } }).catch(e => { console.error(e); if (J.tela !== 'parado') caiu('Online: ' + (e.message || 'could not connect.')) }) }
 }, quadro:(dt, agora) => { atualizar(dt, agora); if (J.tela !== 'parado') desenhar(agora) } });
 </script>
 </body>

@@ -49,12 +49,12 @@ export function cara(i, pose, sombra){ const c = CARAS[i]; if (!c) return null; 
 
 // O que o personagem herda da pessoa: tom de pele, cor do cabelo, largura do rosto, sobrancelha e barba
 export const TRACOS = [null, null];
-export function analisar(video, l){
+export function analisar(video, l, clareia = 1.22){
   const c = tela(96), g = c.getContext('2d', { willReadFrequently:true }), h = dist(l[10], l[152]), x0 = l[1].x - h, y0 = l[1].y - h * 1.1, e = 96 / (2 * h); g.drawImage(video, x0, y0, 2*h, 2*h, 0, 0, 96, 96); const im = g.getImageData(0, 0, 96, 96).data;
   const cor = (pts, r = 2) => { const v = []; for (const p of pts) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const a = Math.round((p.x - x0) * e) + x, b = Math.round((p.y - y0) * e) + y; if (a >= 0 && b >= 0 && a < 96 && b < 96) { const i = (b * 96 + a) * 4; v.push([im[i], im[i+1], im[i+2]]) } } v.sort((a, b) => luz(...a) - luz(...b)); return v.length ? v[v.length >> 1] : [120, 90, 70] };
   const pele = cor([l[50], l[280], l[151]]), Lp = luz(...pele), cima = q => ({ x:l[10].x + (l[10].x - l[152].x) * q, y:l[10].y + (l[10].y - l[152].y) * q }), cab = cor([cima(.09), cima(.14)], 3), sob = cor([l[105], l[334], l[66], l[296]], 1), queixo = cor([l[199], l[200], l[208], l[428]], 1);
   // a luz da sala engana: a claridade vai para uma faixa de personagem e a cor é avivada
-  const alvo = Math.max(95, Math.min(205, Lp * 1.22)), hex = v => '#' + v.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''), p = pele.map(x => alvo + (x - Lp) * (alvo / Math.max(40, Lp)) * 1.3);
+  const alvo = Math.max(95, Math.min(205, Lp * clareia)), hex = v => '#' + v.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''), p = pele.map(x => alvo + (x - Lp) * (alvo / Math.max(40, Lp)) * 1.3);
   if (p[0] < p[2] + 25) { p[0] = Math.min(250, alvo * 1.18); p[1] = alvo * .95; p[2] = alvo * .72 } // foto azulada ou cinza
   const escuro = luz(...cab) < Lp * .82 ? cab : sob, Lc = luz(...escuro), k = Math.max(1, 46 / Math.max(8, Lc)); // sem contraste acima da testa: usa a cor da sobrancelha
   return { pele:hex(p), cabelo:hex(escuro.map(x => Lc * k + (x - Lc) * k * 1.4)), larg:Math.max(.9, Math.min(1.13, dist(l[234], l[454]) / h / .78)), sobr:Math.max(.8, Math.min(1.5, .7 + (1 - luz(...sob) / Lp) * 1.5)), barba:Math.max(0, Math.min(1, ((1 - luz(...queixo) / Lp) - .16) * 2.6)) };

@@ -17,8 +17,10 @@ A Luta, a Moto e o Tiroteio têm modo para uma pessoa, contra a máquina.
 2. Mande o link para até três pessoas. Cada uma joga no próprio aparelho, com a própria câmera.
 3. Quem abriu a sala aperta **Start**. Robôs podem completar os lugares vazios.
 
+Antes de entrar, o jogo cria um personagem parecido com você: mede no próprio aparelho o formato do rosto, o tom de pele e o cabelo e manda só essas medidas e cores (cerca de vinte valores). Cada aparelho desenha o boneco a partir delas. Dá para ajustar cabelo, pele, barba e óculos.
+
 Quem abriu a sala precisa ficar com a página aberta: a partida roda no aparelho dele. Se alguém sair, um robô assume o lugar.
-Os aparelhos se encontram pelo serviço público gratuito do [PeerJS](https://peerjs.com) e depois conversam direto entre si. Só passam movimentos do jogo; nenhuma imagem ou som é enviado. Como em qualquer conexão direta, os aparelhos da sala enxergam o endereço de internet uns dos outros. Algumas redes de empresa e de celular podem bloquear a conexão.
+Os aparelhos se encontram pelo serviço público gratuito do [PeerJS](https://peerjs.com) e depois conversam direto entre si. Só passam movimentos do jogo e a descrição do seu personagem; nenhuma foto, vídeo ou som é enviado. Como em qualquer conexão direta, os aparelhos da sala enxergam o endereço de internet uns dos outros. Algumas redes de empresa e de celular podem bloquear a conexão.
 
 ## Fotos e privacidade
 

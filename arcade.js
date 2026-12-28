@@ -1,6 +1,7 @@
 // Base da Luta e da Moto: tela pixelada, câmera, foto, gestos, painel e efeitos de tela.
 import { pixelao, texto, icones, fotografar, ROSTOS } from './comum.js';
 import { Gestos } from './gestos.js';
+import { criarPersonagem, meu } from './avatar.js';
 import { ligarSom, botoesSom, FX } from './sons.js';
 import { preparar, etapas, etapa, carregou } from './carrega.js';
 export const CORES = ['#29adff', '#ffa300'], CREME = '#fff1e8', AMARELO = '#ffec27', FUNDO = '#0c0a28', VERMELHO = '#ff004d', VERDE = '#00e436';
@@ -63,7 +64,7 @@ export function riscos(t, cor = 'rgba(255,241,232,.5)', cx = W/2, cy = H/2){ // 
 // ---------- partida ----------
 let rodando = false, temFoto = true;
 export function voltarCapa(){ $('capa').hidden = false; $('menu').hidden = true; $('fotos').hidden = !temFoto } // para trocar de modo ou refazer as fotos
-export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, online, corpo }){ // online: texto do terceiro botão, para quem tem jogo a distância (sem fotos)
+export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, online, corpo }){ // online: texto do terceiro botão, para quem tem jogo a distância (em vez de fotos, um personagem desenhado)
   if (aoMedir) { aoMudar.push(aoMedir); aoMedir() }
   const botoes = [$('ir'), $('ir2'), $('ir3')].filter(Boolean), nomes = ['1 player', '2 players', online], erro = $('erro'); botoesSom($('som'), $('musica'));
   let antes = 0, refazer = true; temFoto = !semFoto; preparar('hand', 'face', ...(corpo ? ['pose'] : []));
@@ -80,6 +81,7 @@ export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, online, corp
       gestos ??= await Gestos.criar({ corpo }); P = gestos.P; gestos.solo = solo; carregou();
       $('capa').hidden = true;
       if (!semFoto && !longe && (refazer || !ROSTOS[0] || (!solo && !ROSTOS[1]))) await fotografar(video, gestos.rosto, n => n ? FX.bip() : FX.foto(), { poses, solo });
+      if (longe && !meu) await criarPersonagem(video, gestos.rosto, n => n ? FX.bip() : FX.foto());
       if (!longe) refazer = false; $('fotos').textContent = 'New photos'; livre();
       gestos.calibrar(); comecar(solo, longe); if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(roda) }
     } catch (e) {
