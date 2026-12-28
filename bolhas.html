@@ -30,7 +30,7 @@
   <p>Fiquem lado a lado, a um passo e meio da tela. Estourem as bolhas com as mãos e fujam dos cactos!</p>
   <div id="nomes"></div>
   <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
-  <button id="ir">Jogar</button>
+  <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
   <p><a href="./" style="color:#ffc93c">Bolinha Maluca</a> · <a href="comilanca.html" style="color:#ffc93c">Comilança</a></p>
 </div>
@@ -75,7 +75,7 @@ const melodia = ns => ns.forEach((n, i) => som(n, n, .2, 'triangle', .2, i * .11
 
 // ---------- câmera e mãos ----------
 botao.onclick = async () => {
-  botao.disabled = true; botao.textContent = 'Preparando…'; erro.textContent = '';
+  botao.disabled = true; botao.textContent = 'Preparando… (a 1ª vez demora)'; erro.textContent = '';
   try {
     audio ??= new AudioContext(); audio.resume();
     document.documentElement.requestFullscreen?.().catch(() => {});
@@ -285,6 +285,7 @@ function quadro(agora){
   const dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
   lerMaos(agora); atualizar(Math.max(0, dt), agora); desenhar(); requestAnimationFrame(quadro);
 }
+botao.disabled = false; botao.textContent = 'Jogar';
 </script>
 </body>
 </html>

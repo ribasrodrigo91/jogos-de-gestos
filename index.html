@@ -40,7 +40,7 @@
   </ul>
   <div id="nomes"></div>
   <p class="deite">Vire o celular de lado 🔄 e apoie em algum lugar firme.</p>
-  <button id="ir">Jogar</button>
+  <button id="ir" disabled>Carregando…</button>
   <p id="erro" role="alert"></p>
   <p>Outros jogos: <a href="comilanca.html">Comilança</a> · <a href="bolhas.html">Estoura Bolhas</a></p>
 </div>
@@ -86,7 +86,7 @@ const novoJogador = () => ({ alvo:null, pinca:false, pulou:false, boca:false, ca
 const P = [novoJogador(), novoJogador()];
 
 botao.onclick = async () => {
-  botao.disabled = true; botao.textContent = 'Preparando…'; erro.textContent = '';
+  botao.disabled = true; botao.textContent = 'Preparando… (a 1ª vez demora)'; erro.textContent = '';
   try {
     audio ??= new AudioContext(); audio.resume();
     document.documentElement.requestFullscreen?.().catch(() => {});
@@ -347,6 +347,7 @@ function quadro(agora){
   const dt = Math.max(0, Math.min(.1, (agora - antes) / 1000)); antes = agora;
   lerCamera(agora); atualizar(dt, agora); desenhar(agora); requestAnimationFrame(quadro);
 }
+botao.disabled = false; botao.textContent = 'Jogar';
 </script>
 </body>
 </html>
