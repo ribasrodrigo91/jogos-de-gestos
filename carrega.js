@@ -1,6 +1,6 @@
 // Baixa os arquivos pesados (visão e modelos) mostrando o progresso. Começa sozinho, enquanto a capa está na tela.
 import { FilesetResolver } from './vendor/vision_bundle.mjs';
-const TAM = { hand:7819105, face:3758596, wasm:9574032 }, baixado = {}, promessas = {};
+const TAM = { hand:7819105, face:3758596, pose:5777746, wasm:9574032 }, baixado = {}, promessas = {};
 let quais = [], passos = 0, total = 1, rotulo = '', el = null;
 function desenhar(){
   if (!el) { el = document.createElement('div'); el.id = 'barra'; el.setAttribute('role', 'progressbar'); el.setAttribute('aria-label', 'Loading'); el.innerHTML = '<i></i><span></span>'; document.getElementById('erro').before(el) }

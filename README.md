@@ -6,7 +6,7 @@ Seis joguinhos para duas pessoas, controlados pela câmera, direto no navegador:
 - **Munch Time** (`comilanca.html`): coma o que faz bem, escape da pimenta e do que não é comida.
 - **Crazy Fight** (`luta.html`): luta de fliperama sem violência, com onze golpes. O personagem nasce da foto e dá para mudar cabelo, músculos, pele, roupa e enfeite.
 - **Crazy Bikes** (`moto.html`): corrida em que se dirige inclinando o corpo, com socos e correntadas de desenho animado. Na capa, dá para escolher o trânsito e a dificuldade.
-- **Crazy Shootout** (`tiro.html`): tiroteio 3D futurista com armas de energia. Mão aberta mira, mão fechada dispara, e um robô ensina cada gesto antes de começar. Também dá para jogar **a distância, até 4 pessoas**.
+- **Crazy Shootout** (`tiro.html`): tiroteio 3D futurista com armas de energia. Mão aberta mira, mão fechada dispara; chegar perto ou longe da câmera anda; o cotovelo direito dá martelada e o esquerdo troca de arma. A arma dupla usa as duas mãos. Um robô ensina cada gesto antes de começar. Também dá para jogar **a distância, até 4 pessoas**.
 - **Bubble Pop** (`bolhas.html`): estoure as bolhas com as mãos.
 
 A Luta, a Moto e o Tiroteio têm modo para uma pessoa, contra a máquina.
@@ -33,7 +33,7 @@ Os ícones são pixel art própria, desenhada por código em `icones.js`; os lut
 
 Ideias para os próximos jogos: [IDEIAS.md](IDEIAS.md).
 
-Reconhecimento de mãos e rosto: [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Google, licença Apache 2.0), em `vendor/`.
+Reconhecimento de mãos, rosto e corpo: [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Google, licença Apache 2.0), em `vendor/`.
 Conexão a distância: [PeerJS](https://github.com/peers/peerjs) 1.5.5 (licença MIT, em `vendor/peerjs-LICENSE.txt`), usada em `rede.js`.
 Fonte: Press Start 2P, de CodeMan38 (licença OFL, em `vendor/PressStart2P-OFL.txt`).
 

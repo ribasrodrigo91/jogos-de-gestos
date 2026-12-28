@@ -63,21 +63,21 @@ export function riscos(t, cor = 'rgba(255,241,232,.5)', cx = W/2, cy = H/2){ // 
 // ---------- partida ----------
 let rodando = false, temFoto = true;
 export function voltarCapa(){ $('capa').hidden = false; $('menu').hidden = true; $('fotos').hidden = !temFoto } // para trocar de modo ou refazer as fotos
-export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, online }){ // online: texto do terceiro botão, para quem tem jogo a distância (sem fotos)
+export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, online, corpo }){ // online: texto do terceiro botão, para quem tem jogo a distância (sem fotos)
   if (aoMedir) { aoMudar.push(aoMedir); aoMedir() }
   const botoes = [$('ir'), $('ir2'), $('ir3')].filter(Boolean), nomes = ['1 player', '2 players', online], erro = $('erro'); botoesSom($('som'), $('musica'));
-  let antes = 0, refazer = true; temFoto = !semFoto; preparar('hand', 'face');
+  let antes = 0, refazer = true; temFoto = !semFoto; preparar('hand', 'face', ...(corpo ? ['pose'] : []));
   const livre = () => botoes.forEach((b, i) => { b.disabled = b.hidden = false; b.textContent = nomes[i] });
   const roda = agora => { const dt = Math.max(0, Math.min(.1, (agora - antes) / 1000)); antes = agora;
     if ($('capa').hidden && !$('cabine')) { const e = encaixe(); gestos.ler(video, agora, (x, y) => ({ x: W - (e.x + x * e.s), y: e.y + y * e.s }), W); quadro(dt, agora) } requestAnimationFrame(roda) };
   $('fotos').onclick = () => { refazer = true; $('fotos').textContent = 'New photos: yes' };
   botoes.forEach((botao, k) => botao.onclick = async () => {
-    const solo = k !== 1, longe = k === 2; botoes.forEach(b => b.disabled = true); botao.textContent = rodando ? 'Almost there…' : 'Getting ready…'; erro.textContent = ''; etapas(5);
+    const solo = k !== 1, longe = k === 2; botoes.forEach(b => b.disabled = true); botao.textContent = rodando ? 'Almost there…' : 'Getting ready…'; erro.textContent = ''; etapas(corpo ? 6 : 5);
     try {
       ligarSom(); try { speechSynthesis.getVoices() } catch {}
       if (!longe) document.documentElement.requestFullscreen?.().catch(() => {});
       if (!video.srcObject?.active) { await etapa('Starting the camera'); video.srcObject = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } }); await video.play() }
-      gestos ??= await Gestos.criar(); P = gestos.P; gestos.solo = solo; carregou();
+      gestos ??= await Gestos.criar({ corpo }); P = gestos.P; gestos.solo = solo; carregou();
       $('capa').hidden = true;
       if (!semFoto && !longe && (refazer || !ROSTOS[0] || (!solo && !ROSTOS[1]))) await fotografar(video, gestos.rosto, n => n ? FX.bip() : FX.foto(), { poses, solo });
       if (!longe) refazer = false; $('fotos').textContent = 'New photos'; livre();

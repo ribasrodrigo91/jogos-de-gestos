@@ -1,7 +1,7 @@
 // Lê mãos e rosto de cada jogador e traduz em gestos. Usado pela Luta e pela Moto.
 // Cada jogador tem o seu recorte com "zoom": de longe, a mão fechada some quando se olha a imagem inteira.
 import { modelo, motorVisao, etapa } from './carrega.js';
-import { HandLandmarker } from './vendor/vision_bundle.mjs';
+import { HandLandmarker, PoseLandmarker } from './vendor/vision_bundle.mjs';
 import { Rostos } from './rosto.js';
 const BOCA = .13;      // menor = basta abrir pouco a boca
 const CABECA = 11;     // graus de inclinação que contam como andar
@@ -11,14 +11,15 @@ const LADO = 512;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), dist3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), lim = (v, a, b) => Math.max(a, Math.min(b, v));
 // soco, pulo, poder e ergue valem uma vez: o jogo lê e apaga
 const novoJogador = () => ({ duplo:false, ultimaMao:null, soco:false, pulo:false, poder:false, ergue:0, andar:0, inclina:0, agacha:false, defende:false, boca:false, punho:false, punhos:0, maos:0,
-  mira:null, frente:0, abertas:0, recarrega:false, estocada:false, separou:-1e9, baseT:null, base:null, baseX:null, alto:false, erguida:{ '-1':false, '1':false }, ultimoSoco:-1e9, visto:-1e9, rostoVisto:-1e9, luz:{} });
+  cotE:false, cotD:false, cotN:{ '-1':0, '1':0 }, mira:null, frente:0, abertas:0, recarrega:false, estocada:false, separou:-1e9, baseT:null, base:null, baseX:null, alto:false, erguida:{ '-1':false, '1':false }, ultimoSoco:-1e9, visto:-1e9, rostoVisto:-1e9, luz:{} });
 
 export class Gestos {
-  static async criar(){
+  static async criar({ corpo } = {}){ // corpo: também procura ombros e cotovelos (só o Tiroteio usa)
     const arq = await motorVisao(), dados = await modelo('hand'), s = new Gestos();
     const o = delegate => ({ baseOptions:{ modelAssetBuffer:dados, delegate }, runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.4, minHandPresenceConfidence:.4, minTrackingConfidence:.4 });
     const novo = async () => { try { return await HandLandmarker.createFromOptions(arq, o('GPU')) } catch { return HandLandmarker.createFromOptions(arq, o('CPU')) } };
     s.det = []; for (const n of [1, 2]) { await etapa(`Learning to see hands ${n}/2`); s.det.push(await novo()) } await etapa('Learning to see faces'); s.rosto = await Rostos.criar(arq);
+    if (corpo) { await etapa('Learning to see elbows'); const d = await modelo('pose'), q = delegate => ({ baseOptions:{ modelAssetBuffer:d, delegate }, runningMode:'IMAGE', numPoses:1 }); try { s.corpo = await PoseLandmarker.createFromOptions(arq, q('GPU')) } catch { s.corpo = await PoseLandmarker.createFromOptions(arq, q('CPU')) } s.cvC = new OffscreenCanvas(256, 256); s.gC = s.cvC.getContext('2d') }
     s.cv = new OffscreenCanvas(LADO, LADO); s.g = s.cv.getContext('2d');
     s.zoom = [null, null]; s.maos = []; s.rostos = [null, null]; s.P = [novoJogador(), novoJogador()]; s.n = 0; s.quadro = -1; s.custo = 15;
     return s;
@@ -38,7 +39,7 @@ export class Gestos {
     if (video.readyState < 2 || video.currentTime === this.quadro) return;
     this.quadro = video.currentTime; const ini = performance.now(), n = this.n++;
     for (const i of this.solo ? [0] : this.custo > 24 ? [n % 2] : [0, 1]) this.lerMaos(video, i, agora, tela, W); // aparelho lento: um jogador por vez
-    this.lerRosto(video, this.solo ? 0 : n % 2, agora, tela);
+    this.lerRosto(video, this.solo ? 0 : n % 2, agora, tela); if (this.corpo && n % 2) this.lerCorpo(video, this.solo ? 0 : (n >> 1) % 2, tela);
     this.custo += (performance.now() - ini - this.custo) * .05;
     this.P.forEach((j, i) => {
       const m = this.maos.filter(m => m.lado === i), r = this.rostos[i];
@@ -80,6 +81,13 @@ export class Gestos {
     });
     this.maos = this.maos.filter(m => m.lado !== lado).concat(novas, velhas.filter(m => agora - m.visto < 160)); // some por um instante: continua valendo
   }
+  lerCorpo(video, i, tela){ // cotovelo erguido até perto da altura do ombro: vale uma vez, até baixar de novo
+    const q = this.recorte(video, i), j = this.P[i], r = this.rostos[i]; if (!r) return;
+    this.gC.fillStyle = '#777'; this.gC.fillRect(0, 0, 256, 256); this.gC.drawImage(video, q.x - q.s/2, q.y - q.s/2, q.s, q.s, 0, 0, 256, 256);
+    const l = this.corpo.detect(this.cvC).landmarks[0]; if (!l) return; const p = k => tela(q.x + (l[k].x - .5) * q.s, q.y + (l[k].y - .5) * q.s); if (dist(p(0), r.c) > r.tam * 1.3) return; // é o corpo do vizinho
+    const larg = Math.max(r.tam * .9, dist(p(11), p(12)));
+    for (const [s, om, co, k] of [[-1, 11, 13, 'cotE'], [1, 12, 14, 'cotD']]) { const alto = (p(om).y - p(co).y) / larg, v = l[co].visibility ?? 1; if (v > .5 && alto > -.25) { if (++j.cotN[s] === 2) j[k] = true } else if (v <= .5 || alto < -.45) j.cotN[s] = 0 }
+  }
   lerRosto(video, i, agora, tela){
     const l = this.rosto.ler(video, i), j = this.P[i];
     if (!l) {
@@ -88,7 +96,7 @@ export class Gestos {
     }
     const [oe, od, cima, baixo, testa, queixo, nariz] = [33, 263, 13, 14, 10, 152, 1].map(k => tela(l[k].x, l[k].y)), tam = dist(testa, queixo);
     let ang = Math.atan2(od.y - oe.y, od.x - oe.x) * 57.3; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-    this.rostos[i] = { c:nariz, queixo, tam, ang }; j.rostoVisto = agora;
+    this.rostos[i] = { c:nariz, queixo, tam, ang, olhos:dist(oe, od) }; j.rostoVisto = agora;
     const antes = j.boca; j.boca = dist(cima, baixo) / tam > (j.boca ? BOCA * .75 : BOCA); if (j.boca && !antes) j.poder = true;
     j.andar = Math.abs(ang) > (j.andar ? CABECA * .7 : CABECA) ? Math.sign(ang) : 0;
     j.base ??= nariz.y; j.baseX ??= nariz.x;
@@ -98,5 +106,5 @@ export class Gestos {
     j.agacha = d > (j.agacha ? AGACHA * .6 : AGACHA);
     j.base += (nariz.y - j.base) * (j.agacha || j.alto ? .008 : .05); j.baseX += (nariz.x - j.baseX) * .004; // aprende devagar a posição normal
   }
-  gastar(){ for (const j of this.P) { j.soco = j.duplo = j.pulo = j.poder = j.recarrega = j.estocada = false; j.ergue = 0 } }
+  gastar(){ for (const j of this.P) { j.soco = j.duplo = j.pulo = j.poder = j.recarrega = j.estocada = j.cotE = j.cotD = false; j.ergue = 0 } }
 }
