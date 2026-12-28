@@ -61,11 +61,11 @@ export const FX = {
   torcida: () => { chiado(2, 700, 1100, .32, 'bandpass', 0, .35); for (let k = 0; k < 6; k++) tom(700 + Math.random()*500, 1100 + Math.random()*600, .25, 'sine', .035, .2 + Math.random()) },
   vitoria: () => { [523, 523, 523, 698, 880].forEach((n, i) => { const t = [0, .13, .26, .39, .65][i]; tom(n, n, i > 2 ? .4 : .12, 'square', .12, t); tom(n/2, n/2, i > 2 ? .4 : .12, 'triangle', .2, t) }) },
   // tiroteio
-  tiro0: () => { chiado(.07, 5200, 700, .5); tom(520, 110, .08, 'square', .16) }, tiro1: () => { chiado(.05, 6000, 1100, .4); tom(420, 130, .05, 'square', .13) },
-  tiro2: () => { chiado(.22, 3400, 160, .85); tom(180, 40, .2, 'sine', .7) }, tiro3: () => { tom(140, 420, .16, 'sine', .55); chiado(.12, 900, 300, .4) },
-  tinta: () => { chiado(.09, 1500, 300, .4); tom(340, 120, .07, 'sine', .25) }, acertei: () => tom(1500, 1500, .05, 'square', .08), pinga: () => { chiado(.16, 1200, 180, .7); tom(260, 70, .14, 'sine', .5) },
-  vazio: () => tom(1900, 1700, .03, 'square', .1), recarrega: () => { [0, .22].forEach((t, k) => { chiado(.05, 4200, 1800, .45, 'bandpass', t); tom(k ? 900 : 600, k ? 700 : 500, .04, 'square', .1, t) }) }, pronta: () => { chiado(.06, 5000, 2400, .5, 'bandpass'); tom(1100, 1500, .06, 'square', .1) },
-  faca: () => chiado(.16, 1800, 6500, .3, 'bandpass'), troca: () => escala([523, 784], .05, .08), kit: () => escala([659, 784, 1047], .06, .14, 'triangle', .2),
+  tiro0: () => { tom(1700, 240, .12, 'square', .13); tom(2600, 420, .07, 'sawtooth', .07); chiado(.04, 6000, 2000, .18) }, tiro1: () => { tom(1250 + Math.random() * 160, 260, .075, 'sawtooth', .13); tom(320, 90, .06, 'sine', .3) },
+  tiro2: () => { chiado(.2, 5200, 260, .6); for (let k = 0; k < 4; k++) tom(1500 - k*240 + Math.random() * 300, 110, .1, 'sawtooth', .1, k * .025); tom(200, 40, .2, 'sine', .6) }, tiro3: () => { tom(80, 560, .24, 'sine', .55); tom(62, 280, .3, 'sawtooth', .12); chiado(.2, 500, 2400, .2, 'bandpass') },
+  zap: () => { tom(900, 170, .08, 'sawtooth', .09); chiado(.05, 5200, 1500, .22, 'bandpass') }, acertei: () => tom(1500, 1500, .05, 'square', .08), choque: () => { tom(240, 55, .2, 'sawtooth', .26); chiado(.14, 3600, 700, .4, 'bandpass') }, some: () => { for (let k = 0; k < 8; k++) tom(300 + k * 190, 420 + k * 260, .07, 'triangle', .16, k * .045); tom(160, 30, .5, 'sine', .5) },
+  vazio: () => tom(1900, 1700, .03, 'square', .1), recarrega: () => { tom(140, 720, .5, 'sawtooth', .05); chiado(.05, 4200, 1800, .35, 'bandpass') }, pronta: () => { tom(880, 1760, .09, 'square', .1); tom(1320, 1320, .08, 'triangle', .12, .08) },
+  faca: () => { chiado(.16, 1800, 6500, .25, 'bandpass'); tom(180, 760, .16, 'sawtooth', .12) }, troca: () => escala([523, 784], .05, .08), kit: () => escala([659, 784, 1047], .06, .14, 'triangle', .2),
   // moto
   corrente: () => { for (let k = 0; k < 8; k++) tom(2200 + Math.random()*1800, 1500, .04, 'square', .07, k * .035); chiado(.35, 900, 3500, .3, 'bandpass') },
   correntada: () => { tom(2600, 700, .2, 'square', .14); chiado(.2, 6000, 600, .7); tom(160, 40, .22, 'sine', .7) },

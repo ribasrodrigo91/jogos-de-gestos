@@ -21,18 +21,18 @@ export function camera(x, y, w, h, escuro){ // câmera espelhada num retângulo
   if (escuro) caixa(x, y, w, h, `rgba(12,10,40,${escuro})`);
 }
 // Câmera pequena com os gestos reconhecidos de cada jogador. icones(j, luz) devolve [[emoji, aceso], …]
-export function painel(agora, y, h, robo, icones){
+export function painel(agora, y, h, robo, icones, cores = CORES){
   const w = Math.min(W * .3, h * video.videoWidth / video.videoHeight), x = (W - w) / 2, e = encaixe();
   caixa(x - 2*K, y - 2*K, w + 4*K, h + 4*K, CREME); camera(x, y, w, h, .1);
   const s = Math.max(w / video.videoWidth, h / video.videoHeight) / e.s;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-  for (const m of gestos.maos) { const r = U * (m.punho ? .013 : .009); caixa(x + w/2 + (m.c.x - W/2) * s - r, y + h/2 + (m.c.y - H/2) * s - r, 2*r, 2*r, m.punho ? AMARELO : CORES[m.lado]) }
+  for (const m of gestos.maos) { const r = U * (m.punho ? .013 : .009); caixa(x + w/2 + (m.c.x - W/2) * s - r, y + h/2 + (m.c.y - H/2) * s - r, 2*r, 2*r, m.punho ? AMARELO : cores[m.lado]) }
   g.restore();
   P.forEach((j, i) => {
     if (robo[i]) return; const r = h * .185;
     icones(j, k => agora - (j.luz[k] ?? -1e9) < 350).forEach(([c, on], k) => {
       const cx = i ? x + w + r * 1.9 + (k % 3) * r * 2.3 : x - r * 1.9 - (2 - k % 3) * r * 2.3, cy = y + h * .27 + (k > 2 ? r * 2.3 : 0);
-      caixa(cx - r, cy - r, 2*r, 2*r, on ? CORES[i] : 'rgba(12,10,40,.75)'); g.globalAlpha = on ? 1 : .55; emoji(c, cx, cy, r * 1.3); g.globalAlpha = 1;
+      caixa(cx - r, cy - r, 2*r, 2*r, on ? cores[i] : 'rgba(12,10,40,.75)'); g.globalAlpha = on ? 1 : .55; emoji(c, cx, cy, r * 1.3); g.globalAlpha = 1;
     });
   });
 }
@@ -63,25 +63,25 @@ export function riscos(t, cor = 'rgba(255,241,232,.5)', cx = W/2, cy = H/2){ // 
 // ---------- partida ----------
 let rodando = false, temFoto = true;
 export function voltarCapa(){ $('capa').hidden = false; $('menu').hidden = true; $('fotos').hidden = !temFoto } // para trocar de modo ou refazer as fotos
-export function iniciar({ aoMedir, comecar, quadro, poses, semFoto }){
+export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, online }){ // online: texto do terceiro botão, para quem tem jogo a distância (sem fotos)
   if (aoMedir) { aoMudar.push(aoMedir); aoMedir() }
-  const botoes = [$('ir'), $('ir2')], nomes = ['1 player', '2 players'], erro = $('erro'); botoesSom($('som'), $('musica'));
+  const botoes = [$('ir'), $('ir2'), $('ir3')].filter(Boolean), nomes = ['1 player', '2 players', online], erro = $('erro'); botoesSom($('som'), $('musica'));
   let antes = 0, refazer = true; temFoto = !semFoto; preparar('hand', 'face');
   const livre = () => botoes.forEach((b, i) => { b.disabled = b.hidden = false; b.textContent = nomes[i] });
   const roda = agora => { const dt = Math.max(0, Math.min(.1, (agora - antes) / 1000)); antes = agora;
     if ($('capa').hidden && !$('cabine')) { const e = encaixe(); gestos.ler(video, agora, (x, y) => ({ x: W - (e.x + x * e.s), y: e.y + y * e.s }), W); quadro(dt, agora) } requestAnimationFrame(roda) };
   $('fotos').onclick = () => { refazer = true; $('fotos').textContent = 'New photos: yes' };
   botoes.forEach((botao, k) => botao.onclick = async () => {
-    const solo = k === 0; botoes.forEach(b => b.disabled = true); botao.textContent = rodando ? 'Almost there…' : 'Getting ready…'; erro.textContent = ''; etapas(5);
+    const solo = k !== 1, longe = k === 2; botoes.forEach(b => b.disabled = true); botao.textContent = rodando ? 'Almost there…' : 'Getting ready…'; erro.textContent = ''; etapas(5);
     try {
       ligarSom(); try { speechSynthesis.getVoices() } catch {}
-      document.documentElement.requestFullscreen?.().catch(() => {});
+      if (!longe) document.documentElement.requestFullscreen?.().catch(() => {});
       if (!video.srcObject?.active) { await etapa('Starting the camera'); video.srcObject = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } }); await video.play() }
       gestos ??= await Gestos.criar(); P = gestos.P; gestos.solo = solo; carregou();
       $('capa').hidden = true;
-      if (!semFoto && (refazer || !ROSTOS[0] || (!solo && !ROSTOS[1]))) await fotografar(video, gestos.rosto, n => n ? FX.bip() : FX.foto(), { poses, solo });
-      refazer = false; $('fotos').textContent = 'New photos'; livre();
-      gestos.calibrar(); comecar(solo); if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(roda) }
+      if (!semFoto && !longe && (refazer || !ROSTOS[0] || (!solo && !ROSTOS[1]))) await fotografar(video, gestos.rosto, n => n ? FX.bip() : FX.foto(), { poses, solo });
+      if (!longe) refazer = false; $('fotos').textContent = 'New photos'; livre();
+      gestos.calibrar(); comecar(solo, longe); if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(roda) }
     } catch (e) {
       console.error(e); if (!rodando) { video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null } $('capa').hidden = false; $('cabine')?.remove(); carregou(); livre();
       erro.textContent = e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it from the icon next to the address (or in the privacy settings of your device) and try again.'

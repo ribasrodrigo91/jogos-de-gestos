@@ -46,3 +46,14 @@ figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
 @media (max-height:520px){body:has(#capa:not([hidden])) .cantos{display:grid;grid-template-columns:auto auto}}
 #capa .opcoes button{font-size:14px;padding:12px 16px;min-width:19em;background:#fff1e8;box-shadow:inset -4px -4px #83769c,0 0 0 4px #29adff}
 @media (max-height:520px){#capa .opcoes button{font-size:10px;padding:7px 10px;margin:3px 6px}}
+#capa button#ir3{font-size:22px;padding:20px 34px;background:#00e436;box-shadow:inset -4px -4px #008751,0 0 0 4px #fff1e8}
+.convite #ir,.convite #ir2{display:none!important}
+#sala{position:fixed;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:min(3.4vh,24px);padding:16px;text-align:center;text-transform:uppercase;background:#0c0a28cc;font-size:clamp(11px,1.3vw,17px);line-height:1.7;overflow:auto}
+#sala[hidden],#sala button[hidden],#pular[hidden]{display:none}
+#sala h2{margin:0;font-weight:normal;font-size:clamp(20px,3.6vw,46px);color:#ffec27;text-shadow:.07em .07em #ff004d} #sala h2 b{font-weight:normal;color:#fff1e8;letter-spacing:.12em}
+#sala input{font:inherit;width:min(86vw,46em);box-sizing:border-box;padding:10px;border:0;background:#1d1b44;color:#c2c3c7;text-align:center;font-size:clamp(9px,1vw,13px)}
+#lugares{display:flex;gap:14px;list-style:none;margin:0;padding:0} #lugares li{text-align:center;list-style:none;width:min(20vw,170px);padding:14px 4px;box-sizing:border-box;border:4px solid var(--cor);background:#1d1b44;opacity:.45} #lugares li.tem{opacity:1} #lugares li.pronto{background:var(--cor);color:#0c0a28}
+#sala button,#pular{text-transform:uppercase;padding:14px 20px;margin:4px 6px;box-shadow:inset -4px -4px #ab5236,0 0 0 4px #fff1e8} #sala #robos{background:#fff1e8;box-shadow:inset -4px -4px #83769c,0 0 0 4px #29adff} #sala #comecar{background:#00e436;box-shadow:inset -4px -4px #008751,0 0 0 4px #fff1e8;font-size:1.3em}
+#pular{position:fixed;right:18px;bottom:18px;z-index:5;font-size:11px;padding:10px 14px}
+@media (max-height:520px){#capa button#ir3{font-size:14px;padding:11px 24px} #sala{gap:7px;line-height:1.4;font-size:10px} #sala button{padding:8px 12px} #lugares li{padding:6px 2px}}
+#capa{padding-bottom:64px}
