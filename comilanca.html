@@ -50,6 +50,7 @@
 <script type="module">
 import { NOMES, icones, pixelao, texto, foto, fotografar } from './comum.js';
 import { preparar, motorVisao, modelo, etapas, etapa, carregou } from './carrega.js';
+import { faixaSom } from './aparelho.js';
 import { ligarSom, botoesSom, musica, volumeMusica, tom } from './sons.js';
 import { Rostos } from './rosto.js';
 
@@ -75,7 +76,7 @@ const $ = id => document.getElementById(id);
 const cv = $('c'), g = cv.getContext('2d'), video = $('v'), capa = $('capa'), botao = $('ir'), erro = $('erro');
 let W = 0, H = 0, U = 0, K = 1;
 function medir(){
-  W = innerWidth; H = innerHeight; U = Math.min(W / 1.6, H);
+  W = innerWidth; H = innerHeight - faixaSom(); document.getElementById('c').style.height = H + 'px'; U = Math.min(W / 1.6, H);
   K = pixelao(H); cv.width = Math.round(W / K); cv.height = Math.round(H / K); g.setTransform(1/K,0,0,1/K,0,0);
 }
 addEventListener('resize', medir); medir();

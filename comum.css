@@ -22,7 +22,7 @@ figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
 .fotos figure+figure canvas{border-color:#ffa300} .fotos figure+figure figcaption{color:#ffa300}
 .flash::before{content:"";position:fixed;inset:0;background:#fff;animation:flash .5s steps(5) forwards}
 @keyframes flash{to{opacity:0}}
-@media (max-width:700px) and (orientation:portrait){.deite{display:block}#capa ul{grid-template-columns:auto}}
+@media (max-width:700px) and (orientation:portrait){#capa ul{grid-template-columns:auto}}
 @media (max-height:520px){
   #capa{gap:8px;padding:8px} #capa h1{font-size:26px} #capa p,#capa ul,#capa table{font-size:10px;line-height:1.6}
   #capa table{border-spacing:12px 0} #capa ul{gap:2px 22px}
@@ -57,7 +57,7 @@ figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
 #pular{position:fixed;right:18px;bottom:18px;z-index:5;font-size:11px;padding:10px 14px}
 @media (max-height:520px){#capa button#ir3{font-size:14px;padding:11px 24px} #sala{gap:7px;line-height:1.4;font-size:10px} #sala button{padding:8px 12px} #lugares li{padding:6px 2px}}
 #capa{padding-bottom:64px}
-.voltar{display:inline-block;padding:8px 4px}
+.voltar{display:inline-block;padding:8px 4px;color:#ffec27}
 #cabine{z-index:6} .feitio .fotos{display:flex;gap:4vw;justify-content:center} .feitio canvas{position:static;width:min(38vh,34vw,300px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#29336b;box-shadow:0 0 0 6px #29adff} .feitio [hidden]{display:none!important}
 #cabine.feitio{gap:min(3vh,24px)} #cabine.feitio .conta{min-height:0;font-size:clamp(11px,1.8vw,20px)} #cabine .nota{font-size:clamp(8px,1vw,13px);color:#c2c3c7}
 .ajustes,.feitio .fim{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:min(92vw,900px)} .feitio button{text-transform:uppercase;padding:12px 16px;margin:0;font-size:clamp(9px,1.2vw,15px)} .ajustes button{background:#fff1e8;box-shadow:inset -4px -4px #83769c} .ajustes i{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;box-shadow:0 0 0 2px #0c0a28}
@@ -65,3 +65,19 @@ figcaption{margin-top:16px;font-size:clamp(11px,1.8vw,22px);color:#29adff}
 #lugares canvas{position:static;height:auto;display:block;width:min(13vw,14vh,92px);aspect-ratio:1;margin:0 auto 8px;image-rendering:pixelated;background:#0c0a2866} #sala #rosto{background:#fff1e8;box-shadow:inset -4px -4px #83769c,0 0 0 4px #29adff}
 @media (max-height:520px){#lugares canvas{width:44px;margin-bottom:3px} .feitio canvas{width:min(34vh,150px)} #cabine.feitio{gap:9px} .feitio button{padding:8px 10px}}
 @media (max-height:520px){#lugares canvas{width:40px} #sala p{margin:0}}
+#girar{display:none} #semsom{position:fixed;z-index:8;left:50%;bottom:18%;transform:translateX(-50%);padding:12px 18px;background:#ffec27;color:#0c0a28;font-size:12px;text-transform:uppercase;pointer-events:none} #semsom[hidden]{display:none}
+@media (max-width:700px) and (orientation:portrait){#girar{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:26px;padding:24px;text-align:center;text-transform:uppercase;background:#0c0a28;color:#fff1e8;font-size:9px;line-height:1.8} #girar p{margin:0;color:#ffec27;font-size:19px;line-height:1.5} #girar button{font-size:11px;padding:12px 16px}}
+.fone{width:72px;height:128px;margin:20px;border:8px solid #fff1e8;background:#29adff;box-shadow:inset 0 -10px #0c0a28,0 0 0 4px #0c0a28,0 0 0 8px #29adff;animation:deita 2.4s steps(6) infinite} @keyframes deita{0%,15%{transform:none}55%,100%{transform:rotate(-90deg)}}
+/* ---------- celular ---------- */
+@media (max-height:520px) and (orientation:landscape){ /* deitado: a capa inteira cabe sem rolar */
+  #capa{gap:6px;padding:6px 12px 8px} #capa h1{font-size:clamp(17px,6.4vh,26px)} #capa ul{font-size:9px;line-height:1.5;gap:2px 20px} #capa ul{max-width:94vw} #capa li{padding-left:26px;text-indent:-26px} #capa p{font-size:9px;line-height:1.5}
+  #capa p:has(.voltar){position:absolute;left:8px;top:6px} #capa .voltar{padding:9px 10px;background:#1d1b44;text-decoration:none}
+  #capa button,#capa #ir2,#capa button#ir3{font-size:12px;padding:12px 18px} #sala{padding:6px 8px 36px;gap:5px} #sala #convite{display:none} #sala h2{font-size:18px} #sala #link{padding:5px} #lugares canvas{width:34px}
+}
+@media (max-width:700px) and (orientation:portrait){ /* em pé: botões logo abaixo do título e som numa faixa própria */
+  #capa{gap:18px;padding:16px 14px 74px;align-content:start} #capa h1{order:-3} #capa>div:has(#ir),#capa>#ir{order:-2} #capa li{padding-left:44px;text-indent:-44px} #capa #erro{order:-1} #capa #barra{order:-2}
+  #capa button,#capa #ir2,#capa button#ir3{font-size:14px;padding:15px 14px;margin:6px 5px} #capa .opcoes button{font-size:10px;min-width:0;width:100%;margin:5px 0;padding:13px 6px} #capa .opcoes{width:92%}
+  .cantos{left:0;right:0;bottom:0;padding:10px;gap:8px;justify-content:center;background:#0c0a28} .cantos button{font-size:9px;padding:9px}
+  #sala{padding:14px 10px 64px;gap:16px;place-content:safe center center} #lugares{flex-wrap:wrap;justify-content:center;gap:10px} #lugares li{width:42vw;padding:8px 4px} #lugares canvas{width:64px} #sala button{font-size:11px;padding:12px;margin:6px 4px}
+  #cabine p{max-width:92vw} #cabine .titulo{font-size:18px} .feitio canvas{width:min(34vh,60vw)}
+}

@@ -1,5 +1,6 @@
 // Trilha sonora e efeitos, tudo sintetizado na hora: nenhum arquivo de áudio.
 import { MUSICAS } from './trilha.js';
+import { manterSom, manterTela } from './aparelho.js';
 let ctx, geral, musicaG, chaveMusica, ruidoBuf, tocando = null, relogio = null;
 const guardado = k => { try { return localStorage.getItem(k) === '1' } catch { return false } };
 let mudo = guardado('jogos-mudo'), semMusica = guardado('jogos-sem-musica');
@@ -13,7 +14,7 @@ export function ligarSom(){
     const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
     geral = ctx.createGain(); geral.gain.value = ganhoSom(); geral.connect(comp); musicaG = ctx.createGain(); musicaG.gain.value = .5; chaveMusica = ctx.createGain(); chaveMusica.gain.value = ganhoMusica(); { const g1 = ctx.createBiquadFilter(), g2 = ctx.createBiquadFilter(); g1.type = 'highpass'; g1.frequency.value = 42; g2.type = 'lowshelf'; g2.frequency.value = 160; g2.gain.value = -6; musicaG.connect(g1).connect(g2).connect(chaveMusica).connect(comp) }
     ruidoBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    document.addEventListener('visibilitychange', () => document.hidden ? ctx.suspend() : ctx.resume());
+    manterSom(ctx); manterTela();
   }
   ctx.resume();
 }

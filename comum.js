@@ -15,7 +15,8 @@ export function texto(g, k, s, x, y, tam, cor, al, max){
   const partes = String(s).split(/(:[a-z]+:)/).filter(Boolean).map(p => /^:[a-z]+:$/.test(p) ? { i:p.slice(1, -1) } : { s:p.toUpperCase() });
   let n = Math.max(1, Math.round(tam * .62 / k / 8)), larg; // a fonte só fica nítida em múltiplos de 8
   const lado = () => Math.round(n * 12 + 3) * k, medir = () => { g.font = `${n * 8 * k}px "Press Start 2P",monospace`; larg = 0; for (const p of partes) larg += p.l = p.i ? lado() : g.measureText(p.s).width; return larg };
-  while (medir() > max && n > 1) n--;
+  max ??= g.canvas.width * k; while (medir() > max && n > 1) n--;
+  if (larg > max && /\S \S/.test(s)) { const t = String(s), m = t.length / 2; let c = -1; for (let i = t.indexOf(' '); i >= 0; i = t.indexOf(' ', i + 1)) if (Math.abs(i - m) < Math.abs(c - m)) c = i; if (c > 0) { const h = 7 * k; texto(g, k, t.slice(0, c), x, y - h, tam, cor, al, max); texto(g, k, t.slice(c + 1), x, y + h, tam, cor, al, max); return } } // tela estreita: duas linhas
   const reto = v => Math.round(v / k) * k;
   x = reto(al === 'center' ? x - larg / 2 : al === 'right' ? x - larg : x); const meio = y; y = reto(y + n * 4 * k);
   g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'miter'; g.miterLimit = 2; g.lineWidth = 2 * k * Math.min(n, 3); g.strokeStyle = '#0c0a28'; g.fillStyle = cor;

@@ -199,7 +199,7 @@ function desenhar(agora){
       }
     }
     const falta = J.tipo.findIndex(q => q == null);
-    escrever(!J.solo && falta >= 0 && J.espera > .5 ? `The robot joins in ${Math.ceil(5 - J.espera)}` : 'Hold your hand over one of them', W/2, H*.95, U*.045, AMARELO);
+    escrever(!J.solo && falta >= 0 && J.espera > .5 ? `The robot joins in ${Math.ceil(5 - J.espera)}` : 'Hold your hand over one of them', W/2, H * (innerHeight < 520 ? .84 : .95), U*.045, AMARELO);
     for (const m of gestos.maos) { g.strokeStyle = CORES[m.lado]; g.lineWidth = U*.012; g.beginPath(); g.arc(m.c.x, m.c.y, m.tam * .5, 0, 6.2832); g.stroke() }
     return;
   }

@@ -3,14 +3,15 @@ import { pixelao, texto, icones, fotografar, ROSTOS } from './comum.js';
 import { Gestos } from './gestos.js';
 import { criarPersonagem, meu } from './avatar.js';
 import { ligarSom, botoesSom, FX } from './sons.js';
+import { faixaSom } from './aparelho.js';
 import { preparar, etapas, etapa, carregou } from './carrega.js';
 export const CORES = ['#29adff', '#ffa300'], CREME = '#fff1e8', AMARELO = '#ffec27', FUNDO = '#0c0a28', VERMELHO = '#ff004d', VERDE = '#00e436';
 const $ = id => document.getElementById(id), video = $('v'), cv = $('c');
 export const g = cv.getContext('2d');
 export let W = 0, H = 0, U = 0, K = 1, P = [], gestos = null;
 const aoMudar = [];
-function medir(){ W = innerWidth; H = innerHeight; U = Math.min(W / 1.6, H); K = pixelao(H); cv.width = Math.round(W / K); cv.height = Math.round(H / K); g.setTransform(1/K,0,0,1/K,0,0); aoMudar.forEach(f => f()) }
-addEventListener('resize', medir); medir();
+function medir(){ W = innerWidth; H = innerHeight - faixaSom(); cv.style.height = H + 'px'; U = Math.min(W / 1.6, H); K = pixelao(H); cv.width = Math.round(W / K); cv.height = Math.round(H / K); g.setTransform(1/K,0,0,1/K,0,0); aoMudar.forEach(f => f()) }
+addEventListener('resize', medir); medir(); matchMedia('(orientation:portrait)').addEventListener('change', () => gestos?.calibrar()); // girou o celular: mede o corpo de novo
 export const escrever = (s, x, y, tam, cor = CREME, al = 'center', max = W * .94) => texto(g, K, s, x, y, tam, cor, al, max);
 export const emoji = (s, x, y, t) => icones(g, s, x, y, t);
 export const caixa = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h) };
@@ -78,7 +79,7 @@ export function iniciar({ aoMedir, comecar, quadro, poses, semFoto, online, corp
       ligarSom(); try { speechSynthesis.getVoices() } catch {}
       if (!longe) document.documentElement.requestFullscreen?.().catch(() => {});
       if (!video.srcObject?.active) { await etapa('Starting the camera'); video.srcObject = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' } }); await video.play() }
-      gestos ??= await Gestos.criar({ corpo }); P = gestos.P; gestos.solo = solo; carregou();
+      ligarSom(); gestos ??= await Gestos.criar({ corpo }); P = gestos.P; gestos.solo = solo; carregou();
       $('capa').hidden = true;
       if (!semFoto && !longe && (refazer || !ROSTOS[0] || (!solo && !ROSTOS[1]))) await fotografar(video, gestos.rosto, n => n ? FX.bip() : FX.foto(), { poses, solo });
       if (longe && !meu) await criarPersonagem(video, gestos.rosto, n => n ? FX.bip() : FX.foto());
