@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crazy Defuse</title>
+<link rel="stylesheet" href="arcade.css">
+<link rel="stylesheet" href="comum.css">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crazy Defuse">
+<style>
+/* este jogo tem cara de computador dos anos 2000, não de fliperama */
+html,body{background:#15170f} body,#capa,#capa button,.cantos button{font-family:"Helvetica Neue",Arial,sans-serif;text-transform:none} body::after{display:none}
+#c{display:none} #tela,#hud{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image-rendering:auto} #hud{pointer-events:none}
+#capa{background:linear-gradient(rgba(18,20,12,.55),rgba(18,20,12,.9)),url(bomba/a/capa.webp) center/cover;color:#e9e4d0;z-index:4;gap:20px} #capa h1{font-size:clamp(38px,7vw,92px);font-weight:900;letter-spacing:-.03em;line-height:1;color:#f0b53c;text-shadow:0 3px 0 #0008}
+#capa p,#capa ul{font-size:clamp(13px,1.3vw,18px);line-height:1.5} #capa ul{display:grid;grid-template-columns:auto auto;gap:6px 34px;list-style:none;padding:0;margin:0;text-align:left} #capa li b{color:#f0b53c}
+#capa button,#capa #ir2{font-size:18px;font-weight:700;padding:14px 26px;margin:5px;color:#fff;background:#5b6b3a;border:1px solid #a8b67a;box-shadow:none;border-radius:3px} #capa button:hover{background:#70834a} #capa button:active:not(:disabled){box-shadow:none;background:#4a5730} #capa button:focus-visible{outline:3px solid #f0b53c} #capa button:disabled{opacity:.6}
+#capa button.fraco,#capa button:last-child{font-size:14px;padding:10px 16px;background:#2b2f22;border-color:#6d7355} #capa a{color:#cfd8ae}
+#menu{z-index:5} .cantos{z-index:5} .cantos button{background:#2b2f22;color:#e9e4d0;box-shadow:none;border:1px solid #6d7355;font-size:12px} body:not(:has(#capa[hidden])) #hud{display:none} body:has(#capa[hidden]) .cantos{left:auto;right:12px;bottom:auto;top:calc(50% - 20px);flex-direction:column;opacity:.35} body:has(#capa[hidden]) .cantos:hover{opacity:1} body:has(#capa[hidden]) .cantos .faixa{display:none}
+#pausa{position:fixed;inset:0;z-index:6;display:grid;place-content:center;background:#0009;color:#fff;font:700 28px "Helvetica Neue",Arial,sans-serif;border:0;width:100%;cursor:pointer} #pausa[hidden]{display:none} #barra{border-color:#a8b67a;background:#15170f} #barra i{background:#7d9150} #barra span{font-family:inherit;font-size:12px}
+@media (max-width:700px) and (orientation:portrait){#capa ul{grid-template-columns:auto}}
+@media (max-height:520px){#capa{gap:7px} #capa h1{font-size:30px} #capa p,#capa ul{font-size:12px;line-height:1.3} #capa button{font-size:14px;padding:9px 16px}}
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas><canvas id="hud"></canvas><canvas id="c"></canvas>
+<video id="v" playsinline muted></video>
+<div class="cantos"><button id="som">Sound</button><button id="musica">Music</button><button id="menu" hidden>Menu</button></div>
+<button id="pausa" hidden>Paused. Click to go back</button>
+<div id="capa">
+  <h1>Crazy Defuse</h1>
+  <p>Three against three. Plant the bomb or stop it. First team to win 5 rounds.</p>
+  <ul>
+    <li><b>Left hand:</b> aim. Far to a side: turn</li>
+    <li><b>Right hand closed:</b> fire</li>
+    <li><b>Right elbow up:</b> knife</li>
+    <li><b>Left elbow up:</b> swap rifle and pistol</li>
+    <li><b>Right hand over your head:</b> grenade. Lower it: throw</li>
+    <li><b>Close the raised hand:</b> change grenade</li>
+    <li><b>Move closer or back:</b> walk. <b>Lean:</b> sidestep</li>
+    <li><b>Crouch on the site:</b> plant or defuse</li>
+  </ul>
+  <p class="deite">Turn your phone sideways and prop it up somewhere steady.</p>
+  <div><button id="ir" disabled>Loading…</button><button id="fotos" hidden>x</button></div>
+  <div><button id="nivel" class="fraco">Bots</button><button id="teclado" class="fraco">Test with keyboard and mouse</button></div>
+  <p id="erro" role="alert"></p>
+  <p><a href="./" class="voltar">All games</a></p>
+</div>
+<script type="module" src="bomba/jogo.js"></script>
+</body>
+</html>
