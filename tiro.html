@@ -21,7 +21,7 @@
   <input id="link" readonly aria-label="Room link">
   <div id="partilha"><button id="copiar">Copy link</button><button id="enviar" hidden>Share</button><button id="rosto">Edit my character</button></div>
   <ul id="lugares"></ul>
-  <div id="dono"><button id="robos"></button><button id="comecar">Start</button></div>
+  <div id="dono"><button id="mapaSala"></button><button id="robos"></button><button id="comecar">Start</button></div>
   <p id="recado" role="status"></p>
 </div>
 <div id="capa">
@@ -38,7 +38,7 @@
   </ul>
   <p id="aviso">A robot shows you every move. Reloading is automatic!</p>
   <p class="deite">Turn your phone sideways <i class="ic" data-i="gira"></i> and prop it up somewhere steady.</p>
-  <div class="opcoes"><button id="treino">Training</button></div>
+  <div class="opcoes"><button id="treino">Training</button><button id="mapa">Map</button></div>
   <div><button id="ir" disabled>Loading…</button><button id="ir2" disabled hidden>2 players</button><button id="ir3" disabled hidden>Play online</button><button id="fotos" hidden>New photos</button></div>
   <p id="erro" role="alert"></p>
   <p><a href="./" class="voltar">All games</a></p>
@@ -46,7 +46,7 @@
 <script type="module">
 import { FOTOS, foto } from './comum.js';
 import { AVATARES, criarPersonagem, fecharEditor, limpar, montarAvatar, meu as minhaCara } from './avatar.js';
-import { ARMAS, META, PASSO, AJUDA, criarJogo, passo, computador, comandoVazio, ve, resumo, aplicar, prever, encolheCmd, abreCmd, arredonda } from './tiro.js';
+import { ARMAS, MAPAS, META, PASSO, AJUDA, temArma, criarJogo, passo, computador, comandoVazio, ve, resumo, aplicar, prever, encolheCmd, abreCmd, arredonda } from './tiro.js';
 import { criar3D, desenhar3D, projetar, miraNaTela, nomeMapa } from './tiro-3d.js';
 import { MaosTiro } from './tiro-maos.js';
 import { Treino, PASSOS } from './tiro-treino.js';
@@ -65,6 +65,10 @@ const quem = i => J.cpu[i] ? 'CPU' + (J.m?.p.length > 2 ? ' ' + (i + 1) : '') : 
 // ---------- treino, espera e largada ----------
 let querTreino = true; try { querTreino = localStorage.getItem('tiro-treino') !== '0' } catch {}
 const verTreino = () => { $('treino').textContent = `Robot training: ${querTreino ? 'on' : 'off'}` }, mudaTreino = v => { querTreino = v; try { localStorage.setItem('tiro-treino', v ? '1' : '0') } catch {} verTreino() }; verTreino(); $('treino').onclick = () => mudaTreino(!querTreino);
+// ---------- mapa: um fixo ou um de cada vez ----------
+let mapaFixo = MAPAS.length - 1; try { const v = localStorage.getItem('tiro-mapa'); if (v !== null && +v >= -1 && +v < MAPAS.length) mapaFixo = +v | 0 } catch {}
+const verMapa = () => { for (const b of ['mapa', 'mapaSala']) $(b).textContent = `Map: ${mapaFixo < 0 ? 'take turns' : nomeMapa(mapaFixo)}` }, proximoMapa = () => mapaFixo < 0 ? (J.mapa + 1) % MAPAS.length : mapaFixo;
+$('mapa').onclick = $('mapaSala').onclick = () => { mapaFixo = mapaFixo + 1 < MAPAS.length ? mapaFixo + 1 : -1; try { localStorage.setItem('tiro-mapa', mapaFixo) } catch {} verMapa() }; verMapa();
 function zerar(){ limparEfeitos(); gestos.calibrar(); maos.forEach((_, i) => { maos[i] = new MaosTiro() }); $('menu').hidden = false; musica('menu'); volumeMusica(.5) }
 function irTreino(){ zerar(); J.tela = 'treino'; J.m = null; J.treino = new Treino(J.solo ? [0] : [0,1]); $('pular').hidden = false; volumeMusica(.25) }
 function fimTreino(){ $('pular').hidden = true; J.treino = null; mudaTreino(false); locutor('Training complete!'); J.online ? irSala() : irEspera() }
@@ -72,14 +76,14 @@ $('pular').onclick = fimTreino;
 function irEspera(){ zerar(); Object.assign(J, { tela:'espera', pronto:[0,0], cpu:[false,J.solo], sozinho:0, m:null }) }
 $('menu').onclick = () => { J.missao = 0; J.treino = null; $('pular').hidden = true; J.sala?.fechar(); J.sala = null; $('sala').hidden = true; J.tela = 'parado'; J.m = null; musica('menu'); voltarCapa() };
 function largar(n, cpu, mapa, caras){
-  fecharEditor(); AVATARES.forEach((_, i) => { AVATARES[i] = caras && i < n && !cpu[i] ? montarAvatar(caras[i] ?? {}) : null });
-  Object.assign(J, { tela:'largada', t:3.4, sinal:4, m:criarJogo(n, n > 2 ? 8 : META), cpu, mem:cpu.map(() => ({})), resto:0, mapa:mapa ?? (J.mapa + 1) % 2, ef:{ manchas:[], cacos:[] }, serie:[0,0,0,0], avisou:false, remoto:[], pend:[], envio:0, dica:[0,0] });
-  J.vistas = cpu.map((_, i) => i).filter(meu).map(q => ({ quem:q, x:0, w:0, treme:0, raios:[], marca:0 })); J.m.p.forEach(p => { p.pingos = []; p.dor = 0 }); limparEfeitos(); $('sala').hidden = true; musica('tiro', J.mapa); volumeMusica(.4); locutor(J.solo && !J.online ? 'Mission ' + nomes[J.missao] : 'Get ready!');
+  mapa ??= proximoMapa(); fecharEditor(); AVATARES.forEach((_, i) => { AVATARES[i] = caras && i < n && !cpu[i] ? montarAvatar(caras[i] ?? {}) : null });
+  Object.assign(J, { tela:'largada', t:3.4, sinal:4, m:criarJogo(n, n > 2 ? 8 : META, mapa), cpu, mem:cpu.map(() => ({})), resto:0, mapa, ef:{ manchas:[], cacos:[] }, serie:[0,0,0,0], avisou:false, remoto:[], pend:[], envio:0, dica:[0,0] });
+  J.vistas = cpu.map((_, i) => i).filter(meu).map(q => ({ quem:q, x:0, w:0, treme:0, raios:[], marca:0 })); J.m.p.forEach(p => { p.pingos = []; p.dor = 0 }); limparEfeitos(); $('sala').hidden = true; musica('tiro', J.mapa % 2); volumeMusica(.4); locutor(J.solo && !J.online ? 'Mission ' + nomes[J.missao] : 'Get ready!');
 }
 const missao = () => largar(MISSOES[J.missao][0], Array.from({ length:MISSOES[J.missao][0] }, (_, i) => i > 0));
 // ---------- sala a distância ----------
 const convite = codigoValido(new URLSearchParams(location.search).get('room')?.toUpperCase()) ? new URLSearchParams(location.search).get('room').toUpperCase() : null;
-if (convite) { document.body.classList.add('convite'); $('aviso').textContent = `You were invited to room ${convite}! Your camera never leaves this device.` }
+if (convite) { $('mapa').hidden = true; document.body.classList.add('convite'); $('aviso').textContent = `You were invited to room ${convite}! Your camera never leaves this device.` }
 $('lugares').append(...CORES.map(c => { const l = document.createElement('li'); l.style.setProperty('--cor', c); const d = document.createElement('canvas'); d.width = d.height = 48; l.append(d, document.createElement('span')); return l }));
 // Cada um manda só as características do personagem (cores e proporções); quem abriu a sala repassa a lista para todos
 function mostrarCara(){ const s = J.sala; if (!s || !minhaCara) return; if (s.dono) { J.caras[0] = limpar(minhaCara); espalharCaras() } else s.enviar({ k:'cara', t:minhaCara }) }
@@ -101,14 +105,14 @@ $('copiar').onclick = async () => { try { await navigator.clipboard.writeText($(
 $('enviar').onclick = () => navigator.share({ title:'Crazy Shootout', text:'Play with me!', url:$('link').value }).catch(() => {});
 $('comecar').onclick = () => {
   const s = J.sala; if (!s?.dono || J.tela !== 'sala') return; J.lugar = s.lugares.map((l, i) => l?.pronto ? i : -1).filter(i => i >= 0); if (J.robos) while (J.lugar.length < LUGARES) J.lugar.push(-1); if (J.lugar.length < 2) return;
-  const cpu = J.lugar.map(l => l < 0), mapa = (J.mapa + 1) % 2, caras = J.lugar.map(l => l < 0 ? null : J.caras[l] ?? null); J.lugar.forEach((l, i) => { if (l > 0) s.mandar(l, { k:'comeca', eu:i, cpu, mapa, caras }) }); s.jogando = true; s.contar(); J.eu = 0; largar(cpu.length, cpu, mapa, caras);
+  const cpu = J.lugar.map(l => l < 0), mapa = proximoMapa(), caras = J.lugar.map(l => l < 0 ? null : J.caras[l] ?? null); J.lugar.forEach((l, i) => { if (l > 0) s.mandar(l, { k:'comeca', eu:i, cpu, mapa, caras }) }); s.jogando = true; s.contar(); J.eu = 0; largar(cpu.length, cpu, mapa, caras);
 };
 const UMA = ['troca', 'faca', 'pulo']; // comandos que valem uma vez
 const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
-const eventoBom = v => v && typeof v === 'object' && typeof v.e === 'string' && (v.e === 'fim' || (v.e === 'marca' || v.e === 'estouro' ? inteiro(v.dono, 0, J.m.p.length - 1) && ['x','y','z'].every(k => Number.isFinite(v[k])) : inteiro(v.i, 0, J.m.p.length - 1)) && (v.e !== 'derrubou' && v.e !== 'acerto' || inteiro(v.por, 0, J.m.p.length - 1))) && ['i','por','dono'].every(k => v[k] === undefined || inteiro(v[k], 0, J.m.p.length - 1)) && (v.arma === undefined || inteiro(v.arma, 0, ARMAS.length - 1)) && ['x','y','z','g'].every(k => v[k] === undefined || Number.isFinite(v[k])) && (v.e !== 'marca' || Array.isArray(v.n) && v.n.length === 3 && v.n.every(Number.isFinite));
+const eventoBom = v => v && typeof v === 'object' && typeof v.e === 'string' && (v.e === 'fim' || (v.e === 'marca' || v.e === 'estouro' || v.e === 'agua' ? inteiro(v.dono, 0, J.m.p.length - 1) && ['x','y','z'].every(k => Number.isFinite(v[k])) : inteiro(v.i, 0, J.m.p.length - 1)) && (v.e !== 'derrubou' && v.e !== 'acerto' || inteiro(v.por, 0, J.m.p.length - 1))) && ['i','por','dono'].every(k => v[k] === undefined || inteiro(v[k], 0, J.m.p.length - 1)) && (v.arma === undefined || inteiro(v.arma, 0, ARMAS.length - 1)) && ['x','y','z','g'].every(k => v[k] === undefined || Number.isFinite(v[k])) && (v.e !== 'marca' || Array.isArray(v.n) && v.n.length === 3 && v.n.every(Number.isFinite));
 function receber(lugar, d){
   if (J.sala?.dono) { const i = J.lugar.indexOf(lugar); if (d.k === 'cmd' && J.m && i > 0) { const c = abreCmd(d.c); if (c) { for (const k of UMA) c[k] ||= !!J.remoto[i]?.c[k]; J.remoto[i] = { c, em:performance.now() } } } else if (d.k === 'cara' && inteiro(lugar, 1, LUGARES - 1)) { J.caras[lugar] = limpar(d.t); espalharCaras() } return }
-  if (d.k === 'comeca') { if (Array.isArray(d.cpu) && inteiro(d.cpu.length, 2, LUGARES) && inteiro(d.eu, 0, d.cpu.length - 1) && inteiro(d.mapa, 0, 1) && J.tela !== 'treino') { J.eu = d.eu; largar(d.cpu.length, d.cpu.map(Boolean), d.mapa, Array.isArray(d.caras) ? d.caras.slice(0, LUGARES) : []) } }
+  if (d.k === 'comeca') { if (Array.isArray(d.cpu) && inteiro(d.cpu.length, 2, LUGARES) && inteiro(d.eu, 0, d.cpu.length - 1) && inteiro(d.mapa, 0, MAPAS.length - 1) && J.tela !== 'treino') { J.eu = d.eu; largar(d.cpu.length, d.cpu.map(Boolean), d.mapa, Array.isArray(d.caras) ? d.caras.slice(0, LUGARES) : []) } }
   else if (d.k === 'caras') { if (Array.isArray(d.l)) { J.caras = Array.from({ length:LUGARES }, (_, i) => limpar(d.l[i])); verSala() } }
   else if (d.k === 'cpu') { if (J.m && inteiro(d.i, 0, J.m.p.length - 1)) J.cpu[d.i] = d.v !== false }
   else if (d.k === 'e' && J.m && d.s && typeof d.s === 'object') { if (J.tela === 'largada') { J.tela = 'jogo'; FX.vai() } aplicar(J.m, d.s, J.eu); if (Array.isArray(d.ev)) J.m.eventos.push(...d.ev.slice(0, 80).filter(eventoBom)) }
@@ -121,6 +125,8 @@ function reagir(m){
     const p = m.p[v.i], minha = vista(v.i), dele = vista(v.por);
     if (v.e === 'tiro') { FX['tiro' + (v.arma === 4 ? 0 : v.arma)](); if (!ARMAS[v.arma].dupla) p.coice = 1 } else if (v.e === 'pulou') { if (minha) FX.troca() } else if (v.e === 'vazio') { if (minha) FX.vazio() }
     else if (v.e === 'marca') { J.ef.manchas.push({ ...v, cor:CORES[v.dono], k:J.tempo * 60 % 997 + J.ef.manchas.length }); if (J.ef.manchas.length > 110) J.ef.manchas.shift(); espirra(v.x, v.y + .05, v.z, CORES[v.dono], v.g > 1 ? 20 : 4, v.g > 1 ? 1.5 : .7); if (v.g > 1) FX.zap() }
+    else if (v.e === 'agua') { const g = lim(+v.g || .4, .2, 1); espirra(v.x, v.y + .05, v.z, '#8fe0ff', g > .5 ? 16 : 6, g); if (g > .5 || Math.random() < .3) FX.agua(g) }
+    else if (v.e === 'pegou') { if (minha) { FX.kit(); diz(v.i, ARMAS[v.arma].nome + '!', .06, AMARELO, .6) } }
     else if (v.e === 'estouro') { espirra(v.x, v.y + .2, v.z, CORES[v.dono], 34, 2); FX.explode() }
     else if (v.e === 'acerto') {
       espirra(v.x, v.y, v.z, CORES[v.por], 8); FX.zap(); p.dor = .35; if (minha || dele) gritar(v.i, 'dor'); if (p.pingos.length < 14) p.pingos.push([(Math.random() - .5) * .42, .15 + Math.random() * .45, Math.random() - .35, .12 + Math.random() * .14, CORES[v.por]]);
@@ -175,7 +181,7 @@ function choque(q, w){ // descarga elétrica nas bordas da tela de quem levou o 
 function hud(v, agora){
   const i = v.quem, m = J.m, p = m.p[i], A = ARMAS[p.arma], w = v.w * K, cor = CORES[i], vivo = p.estado === 'vivo', M = maos[gesto(i)], alvo = m.p[p.alvo];
   for (const q of v.raios) choque(q, w);
-  if (vivo) m.p.forEach((o, k) => { if (k === i || o.estado !== 'vivo' || k !== p.alvo && !ve(p, o)) return; const q = projetar(v, o.x, 2.5 - o.baixo * .85, o.z); if (q && q.w > 3) escrever(curto(k), q.x * w, q.y * H, U * .035, CORES[k]) });
+  if (vivo) m.p.forEach((o, k) => { if (k === i || o.estado !== 'vivo' || k !== p.alvo && !ve(m, p, o)) return; const q = projetar(v, o.x, 2.5 - o.baixo * .85, o.z); if (q && q.w > 3) escrever(curto(k), q.x * w, q.y * H, U * .035, CORES[k]) });
   if (vivo) { // mira
     for (const h of A.dupla ? ['2', ''] : ['']) { const q = miraNaTela(v, p, h), x = Math.round(q.x * w / K) * K, y = Math.round(q.y * H / K) * K, a = U * (.02 + A.erro * .35 + p['coice' + h] * .012), l = U * .024, c = v.marca > 0 ? VERMELHO : h ? '#ff9ae0' : '#8ff4ff';
     for (const [cr, f] of [[FUNDO, K], [c, 0]]) for (const s of [-1, 1]) for (const t of [-1, 1]) { const X = x + s * a, Y = y + t * a; caixa(Math.min(X, X + s * l) - f, Y - K - f, l + 2*f, 2*K + 2*f, cr); caixa(X - K - f, Math.min(Y, Y + t * l) - f, 2*K + 2*f, l + 2*f, cr) } caixa(x - K, y - K, 2*K, 2*K, c); // cantos, como um visor; na arma dupla, uma mira para cada mão
@@ -185,12 +191,12 @@ function hud(v, agora){
   const s = U * .11, dir = v === J.vistas[1], bx = dir ? w - U*.03 - s : U*.03, y0 = H * .985 - s - U * .05 - (innerHeight < 520 ? H * 40 / innerHeight : 0), tx = dir ? bx - U*.025 : bx + s + U*.025, al = dir ? 'right' : 'left', bw = U * .24, vx = dir ? tx - bw : tx, qv = bw * p.vida / 100;
   retrato(i, bx, y0, s); caixa(vx - K, y0 + K, bw + 2*K, U*.034 + 2*K, CREME); caixa(vx, y0 + 2*K, bw, U*.034, FUNDO); caixa(dir ? vx + bw - qv : vx, y0 + 2*K, qv, U*.034, p.vida < 35 ? VERMELHO : VERDE);
   const nb = p.balas[p.arma]; escrever(p.rec > 0 ? 'Charging' : `${nb}/${A.pente}`, tx, y0 + U*.085, U*(p.rec > 0 ? .04 : .06), nb <= A.pente * .25 ? VERMELHO : CREME, al);
-  for (let k = 0; k < 5; k++) { const q = U*.052, X = dir ? U*.035 + k * (q + U*.012) : w - U*.035 - (5 - k) * (q + U*.012), on = p.arma === k; caixa(X, y0, q, q, on ? cor : 'rgba(12,10,40,.7)'); g.globalAlpha = on ? 1 : .6; emoji(ICONES[k], X + q/2, y0 + q/2, q * .72); g.globalAlpha = 1 } escrever(A.nome, dir ? U*.035 : w - U*.045, y0 + U*.093, U*.035, cor, dir ? 'left' : 'right');
+  for (let k = 0; k < 5; k++) { const q = U*.052, X = dir ? U*.035 + k * (q + U*.012) : w - U*.035 - (5 - k) * (q + U*.012), on = p.arma === k; caixa(X, y0, q, q, on ? cor : 'rgba(12,10,40,.7)'); g.globalAlpha = on ? 1 : temArma(p, k) ? .7 : .13; emoji(ICONES[k], X + q/2, y0 + q/2, q * .72); g.globalAlpha = 1 } escrever(A.nome, dir ? U*.035 : w - U*.045, y0 + U*.093, U*.035, cor, dir ? 'left' : 'right');
   { const gx = vx, gy = y0 - U*.045, gw = bw, f = M.frente, mx = gx + gw/2 + lim(M.perto / .3, -1, 1) * gw/2, pz = gw * .3; // medidor: onde você está em relação ao seu lugar de parar
     caixa(gx - K, gy - K, gw + 2*K, U*.018 + 2*K, CREME); caixa(gx, gy, gw, U*.018, FUNDO); caixa(gx + gw/2 - pz/2, gy, pz, U*.018, f ? '#1f6b3a' : VERDE); caixa(mx - 2*K, gy - 2*K, 4*K, U*.018 + 4*K, AMARELO); escrever(f > 0 ? 'Walking' : f < 0 ? 'Backing up' : 'Stopped', gx + gw/2, gy - U*.026, U*.03, f ? AMARELO : VERDE, 'center', gw) }
   if (!vivo) { escrever('You got zapped!', w/2, H*.4, U*.07, CORES[p.alvo] ?? CREME, 'center', w*.92); escrever(`Back in ${Math.max(1, Math.ceil(2.6 - p.t))}`, w/2, H*.5, U*.05) }
   else if (J.tela === 'jogo') { // lembrete, só quando a pessoa parece perdida
-    const k = J.vistas.indexOf(v), sem = !M.tem, longe = alvo?.estado === 'vivo' && M.frente <= 0 && !ve(p, alvo), so = A.dupla && !M.tem2; J.dica[k] = sem || longe || so ? J.dica[k] || agora : 0; if (J.dica[k] && agora - J.dica[k] > (sem ? 1200 : 3500)) escrever(sem ? 'Show one open hand :mao:' : so ? 'Twin blasters: show both hands :dupla:' : 'Move closer to walk :perto:', w/2, H*.68, U*.045, AMARELO, 'center', w*.9);
+    const k = J.vistas.indexOf(v), sem = !M.tem, longe = alvo?.estado === 'vivo' && M.frente <= 0 && !ve(m, p, alvo), so = A.dupla && !M.tem2; J.dica[k] = sem || longe || so ? J.dica[k] || agora : 0; if (J.dica[k] && agora - J.dica[k] > (sem ? 1200 : 3500)) escrever(sem ? 'Show one open hand :mao:' : so ? 'Twin blasters: show both hands :dupla:' : 'Move closer to walk :perto:', w/2, H*.68, U*.045, AMARELO, 'center', w*.9);
   }
 }
 const gestosTiro = j => { const M = maos[P.indexOf(j)]; return [[':mao:', M.tem], [':punho:', M.fogo], [':perto:', !!M.frente], [':lados:', Math.abs(M.lado) > .15], performance.now() - M.pulou < 500 ? [':cima:', true] : [':baixo:', M.agacha], [':cotovelo:', performance.now() - M.bateu < 500]] };
@@ -222,7 +228,7 @@ function desenhar(agora){
     painel(agora, U*.1, H*.13, J.online ? [false, true] : J.solo ? [false, true] : J.cpu, gestosTiro, J.online ? [CORES[J.eu], CORES[1]] : CORES);
   }
   desenharTextos(); const solo = J.solo && !J.online;
-  if (J.tela === 'largada') { escrever(solo ? `Mission ${J.missao + 1} of ${MISSOES.length}` : nomeMapa(J.mapa), W/2, H*.34, U*.08, CREME); escrever(Math.max(1, Math.ceil(J.t)), W/2, H*.5, U*.22, AMARELO); escrever('Stay here: this is your stop spot', W/2, H*.66, U*.05, VERDE); escrever('Closer: walk. Farther: go back.', W/2, H*.73, U*.04, CREME) }
+  if (J.tela === 'largada') { escrever(solo ? `Mission ${J.missao + 1} of ${MISSOES.length}` : nomeMapa(J.mapa), W/2, H*.34, U*.08, CREME); escrever(Math.max(1, Math.ceil(J.t)), W/2, H*.5, U*.22, AMARELO); escrever('Stay here: this is your stop spot', W/2, H*.66, U*.05, VERDE); escrever(m.chao.length ? 'Walk to pick up weapons. Lean to choose!' : 'Closer: walk. Farther: go back.', W/2, H*.73, U*.04, CREME) }
   else if (J.tela === 'acabou') escrever(m.fim < 0 ? 'Draw!' : solo ? m.fim ? 'So close!' : 'Mission complete!' : `${quem(m.fim)} ${quem(m.fim) === 'You' ? 'win' : 'wins'}!`, W/2, H*.38, U*.13, AMARELO);
   else if (J.tela === 'fim') {
     caixa(0, 0, W, H, 'rgba(12,10,40,.62)'); const v = m.fim, s = U*.24; if (v >= 0) retrato(v, W/2 - s/2, H*.1, s); else emoji(':toque:', W/2, H*.1 + s/2, s);
