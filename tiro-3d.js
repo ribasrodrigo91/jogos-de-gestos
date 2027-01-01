@@ -1,7 +1,7 @@
 // Motor 3D do tiroteio (WebGL): laboratório e posto avançado de ficção científica, com poucos polígonos, texturas pequenas e pixels grandes, como em 1998.
 import { cara, CARAS } from './caretas.js';
 import { AVATARES } from './avatar.js';
-import { BLOCOS, LADO, ARMAS, olho } from './tiro.js';
+import { MAPAS as REGRAS, LADO, ARMAS, olho, altura } from './tiro.js';
 const VS = `attribute vec3 p,n;attribute vec2 uv;uniform mat4 vp,m;uniform vec3 esc;uniform float rep;varying vec2 t;varying float luz,dist;varying float alt;
 void main(){vec4 w=m*vec4(p,1.);gl_Position=vp*w;dist=gl_Position.w;alt=w.y;vec3 N=normalize(mat3(m)*(n/max(esc*esc,vec3(1e-4))));luz=.62+.38*max(0.,dot(N,normalize(vec3(.35,.8,-.45))))+.1*N.x;
 vec2 e=abs(n.x)>.5?esc.zy:abs(n.y)>.5?esc.xz:esc.xy;t=rep>0.?uv*e*rep:uv;}`;
@@ -52,6 +52,15 @@ function criarTexturas(){
   pintar('fogo', 32, g => { for (const [c, r] of [['#fff', 1]]) { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * .3927, q = (k % 2 ? 5 : 11 + sorte(k) * 5) * r; g.lineTo(16 + Math.cos(a) * q, 16 + Math.sin(a) * q) } g.fill() } });
   pintar('kit', 32, (g, p) => { p('#2c3646', 0, 0, 32, 32); p('#55647a', 0, 0, 32, 2); p('#18202c', 0, 29, 32, 3); p('#5cff9a', 13, 6, 6, 20); p('#5cff9a', 6, 13, 20, 6); p('#e0ffec', 14, 8, 2, 16) });
   pintar('robo', 32, (g, p) => { p('#aeb6c4', 0, 0, 32, 32); p('#d5dbe6', 0, 0, 32, 3); p('#39404f', 4, 9, 24, 9); p('#ff2a3a', 7, 11, 6, 5); p('#ff2a3a', 19, 11, 6, 5); p('#ffd0d0', 8, 12, 2, 2); p('#ffd0d0', 20, 12, 2, 2); for (let k = 0; k < 6; k++) p('#39404f', 7 + k * 3, 22, 2, 5) });
+  // quintal com piscina
+  const azulejos = (nome, n, passo, junta, cores, s) => pintar(nome, n, (g, p) => { p(junta, 0, 0, n, n); for (let x = 0; x < n; x += passo) for (let y = 0; y < n; y += passo) { p(cores[sorte(x * 3 + y * 7 + s) * cores.length | 0], x + 1, y + 1, passo - 1, passo - 1); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x + 1, y + 1, passo - 1, 1) } });
+  azulejos('deque', 64, 16, '#a8977c', ['#e6d8bd','#dfcfb1','#eadfc8','#d9c9aa'], 1); azulejos('azulejo', 32, 8, '#d3f1f7', ['#4fb3d6','#3f9fc8','#62c0de','#3a93bd'], 2);
+  pintar('muro', 64, (g, p) => { p('#ead9b4', 0, 0, 64, 64); sujo(p, 200, 64, 64, ['#e3d0a8','#f1e3c4','#dcc79c'], 3); p('#c9b388', 0, 0, 64, 2); for (let x = 0; x < 64; x += 8) for (const y of [36, 44]) { p('#f4efe0', x, y, 8, 8); p((x + y) / 4 % 4 ? '#2f86b5' : '#4fb3d6', x + 1, y + 1, 7, 7) } p('#b39c70', 0, 34, 64, 2); p('#b39c70', 0, 52, 64, 2); p('#cdb78d', 0, 54, 64, 10) });
+  pintar('madeira', 32, (g, p) => { p('#b07a42', 0, 0, 32, 32); sujo(p, 70, 32, 32, ['#a56f39','#bb8550'], 8); for (const y of [0, 8, 16, 24]) { p('#6f4722', 0, y, 32, 1); p('#c99558', 0, y + 1, 32, 1) } for (let k = 0; k < 32; k++) p('#8a5a2c', k, k, 3, 3); for (const [a, b, w, h] of [[0,0,32,4],[0,28,32,4],[0,0,4,32],[28,0,4,32]]) p('#8a5a2c', a, b, w, h); for (const a of [1, 29]) for (const b of [1, 29]) p('#e8d9b0', a, b, 2, 2) });
+  pintar('listra', 32, (g, p) => { for (let k = 0; k < 4; k++) { p('#fff4e0', k * 8, 0, 4, 32); p('#e2574c', k * 8 + 4, 0, 4, 32) } });
+  pintar('agua', 64, (g, p) => { p('#2fa8d8', 0, 0, 64, 64); for (let k = 0; k < 26; k++) { const x = sorte(k) * 64, y = sorte(k + 40) * 64; g.strokeStyle = k % 3 ? '#6fd0ee' : '#c9f4ff'; for (const [a, b] of [[0,0],[-64,0],[0,-64],[-64,-64]]) { g.beginPath(); g.ellipse(x + a + 32, y + b + 32, 5 + sorte(k + 9) * 6, 3 + sorte(k + 19) * 4, sorte(k) * 3, 0, 4.6); g.stroke() } } });
+  pintar('folha', 32, (g, p) => { for (let y = 0; y < 32; y++) { const w = Math.sin((y + 2) / 34 * 3.14) * 13; for (let x = -w | 0; x <= w; x++) if ((y + Math.abs(x)) % 5 < 4 || Math.abs(x) < 2) p(Math.abs(x) < 1 ? '#a8d45a' : (y + Math.abs(x)) % 5 ? '#3f9a46' : '#2c7a3a', 16 + x, y) } });
+  pintar('ceuDia', 64, (g, p) => { const G = g.createLinearGradient(0, 0, 0, 64); ['#2f7fd0','#5aa9e6','#a4d8f5','#fdf0d0'].forEach((k, i) => G.addColorStop(i / 3 * .92, k)); g.fillStyle = G; g.fillRect(0, 0, 256, 64); for (let k = 0; k < 11; k++) { const x = sorte(k + 4) * 230, y = 10 + sorte(k + 14) * 26; for (let j = 0; j < 5; j++) { const a = x + j * 5, h = 2 + Math.round(Math.sin((j + .8) / 5.6 * 3.14) * 4); p('#ffffff', a, y - h, 6, h); p('#d8ebf7', a, y, 6, 1) } } for (let x = 0; x < 256; x += 5) { const h = 5 + Math.abs(Math.sin(x / 23)) * 7 + sorte(x) * 3; p('#5f9f78', x, 64 - h, 5, h); p('#7fbb8c', x, 64 - h, 5, 1) } }, 256);
   for (const [n, c, lab] of [['ceuLab', ['#0a1420','#16283a','#24425a','#3a6478'], true], ['ceuFora', ['#120a34','#3b1a66','#8a3a86','#f08a6a'], false]]) pintar(n, 64, (g, p) => {
     const G = g.createLinearGradient(0, 0, 0, 64); c.forEach((k, i) => G.addColorStop(i / 3 * .9, k)); g.fillStyle = G; g.fillRect(0, 0, 256, 64);
     if (lab) { for (let x = 0; x < 256; x += 16) { p('#0c1824', x, 0, 3, 64); p('#33566e', x + 3, 0, 1, 64); const h = 14 + sorte(x) * 18; p('#13222f', x + 4, 64 - h, 12, h); for (let k = 0; k < 9; k++) if (sorte(x + k * 7) > .45) p(sorte(x + k) > .75 ? '#ffb84a' : '#6fe4ff', x + 6 + (k % 3) * 3, 67 - h + (k / 3 | 0) * 5, 2, 2) } for (let y = 8; y < 40; y += 12) { p('#0c1824', 0, y, 256, 2); p('#3d6680', 0, y + 2, 256, 1) } for (let x = 8; x < 256; x += 32) { p('#dffaff', x, 4, 14, 2); p('#7fd8f0', x, 6, 14, 1) } }
@@ -73,16 +82,18 @@ const cubo = (M, x, y, z, w, h, d, t = 'liso', cor = '#ffffff', o) => des('cubo'
 const MAPAS = [
   { nome:'Reactor lab', piso:'piso', parede:'painel', ceu:'ceuLab', nevoa:'#1d3647', longe:48, reator:'#dfe6ee', luz:'#4ae4ff', tanque:'#5cf07a', clara:'#eef4fa' },
   { nome:'Alien outpost', piso:'solo', parede:'rocha', ceu:'ceuFora', nevoa:'#7a3a72', longe:46, reator:'#a58cc8', luz:'#5cffd8', tanque:'#ff6ad0', clara:'#e8dcff' },
+  { nome:'Pool party', parede:'muro', ceu:'ceuDia', nevoa:'#cfe6ee', longe:90, luz:'#ffd23e', clara:'#ffffff', quintal:true },
 ];
 export const nomeMapa = i => MAPAS[i].nome;
 function cenario(mapa, m, t, manchas){
   const T = MAPAS[mapa], c = T.clara; nev = rgb(T.nevoa); gl.uniform3f(L.nevoa, ...nev); gl.uniform1f(L.longe, 1e6);
   des('cil', sc(mv(I, 0, 9, 0), 120, 46, 120), T.ceu, '#ffffff', { brilho:1 }); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform1f(L.longe, T.longe);
-  cubo(I, 0, -.5, 0, LADO * 2 + 1, 1, LADO * 2 + 1, T.piso, c, { rep:.33 });
-  for (const [x, z, w, d] of [[0, LADO + .5, LADO*2 + 2, 1], [0, -LADO - .5, LADO*2 + 2, 1], [LADO + .5, 0, 1, LADO*2 + 2], [-LADO - .5, 0, 1, LADO*2 + 2]]) { cubo(I, x, 1.9, z, w, 3.8, d, T.parede, c, { rep:.34 }); cubo(I, x, 3.9, z, w + .2, .24, d + .2, 'concreto', c, { rep:.25 }) }
+  const R = REGRAS[mapa]; if (T.quintal) fundoPiscina(R.piscina); else cubo(I, 0, -.5, 0, LADO * 2 + 1, 1, LADO * 2 + 1, T.piso, c, { rep:.33 });
+  for (const [x, z, w, d] of [[0, LADO + .5, LADO*2 + 2, 1], [0, -LADO - .5, LADO*2 + 2, 1], [LADO + .5, 0, 1, LADO*2 + 2], [-LADO - .5, 0, 1, LADO*2 + 2]]) { cubo(I, x, 1.9, z, w, 3.8, d, T.parede, c, { rep:.34 }); cubo(I, x, 3.9, z, w + .2, .24, d + .2, ...(T.quintal ? ['liso', '#c4693f'] : ['concreto', c, { rep:.25 }])) }
   const pulsa = .5 + .5 * Math.sin(t * 3), aceso = { brilho:1 };
-  for (const x of [-9, -3, 3, 9]) for (const s of [-1, 1]) { cubo(I, x, 3.1, s * (LADO - .06), 2.6, .12, .1, 'liso', T.luz, aceso); cubo(I, s * (LADO - .06), 3.1, x, .1, .12, 2.6, 'liso', T.luz, aceso) }
-  for (const b of BLOCOS) {
+  if (T.quintal) enfeites(t); else for (const x of [-9, -3, 3, 9]) for (const s of [-1, 1]) { cubo(I, x, 3.1, s * (LADO - .06), 2.6, .12, .1, 'liso', T.luz, aceso); cubo(I, s * (LADO - .06), 3.1, x, .1, .12, 2.6, 'liso', T.luz, aceso) }
+  for (const b of R.blocos) {
+    if (T.quintal) { moveis(b, t); continue }
     if (b.t === 'reator') { // núcleo de energia girando dentro da carcaça
       cubo(I, b.x, .45, b.z, b.w, .9, b.d, 'reator', T.reator, { rep:.5 }); cubo(I, b.x, b.h - .2, b.z, b.w, .4, b.d, 'reator', T.reator, { rep:.5 }); for (const s of [-1, 1]) cubo(I, b.x + s * (b.w/2 - .5), b.h/2, b.z, 1, b.h, b.d * .98, 'reator', T.reator, { rep:.5 });
       cubo(I, b.x, 1.5, b.z, b.w - 2, 1.3, b.d * .5, 'liso', escuro(T.luz, .28 + pulsa * .14), aceso); for (let k = 0; k < 4; k++) { const a = t * 1.6 + k * 1.57; des('bola', sc(mv(I, b.x + Math.cos(a) * 1.15, 1.5 + Math.sin(t * 2 + k) * .2, b.z + Math.sin(a) * .75), .34, .34, .34), 'liso', T.luz, aceso) } for (const s of [-1, 1]) cubo(I, b.x, 1.5, b.z + s * b.d * .27, b.w - 2, .08, .04, 'liso', '#ffffff', aceso)
@@ -93,8 +104,39 @@ function cenario(mapa, m, t, manchas){
   }
   gl.depthMask(false); for (const b of manchas) { let M = mv(I, b.x + b.n[0] * .015, b.y + b.n[1] * (.012 + b.k * .00005), b.z + b.n[2] * .015); M = b.n[1] ? rx(M, -Math.PI/2) : ry(M, Math.atan2(b.n[0], b.n[2])); des('placa', sc(rz(M, b.k * 2.4), b.g, b.g, 1), 'marca', b.cor, { a:.94, brilho:.6 }) } gl.depthMask(true);
   for (const k of m.kits) if (k.volta <= 0) { const M = ry(mv(I, k.x, .55 + Math.sin(t * 3) * .1, k.z), t * 1.5); cubo(M, 0, 0, 0, .62, .44, .34, 'kit', '#ffffff', { brilho:.5 }); cubo(M, 0, .26, 0, .2, .08, .08, 'liso', '#444444'); sombra(k.x, k.z, .8) }
+  for (const k of m.chao) if (k.volta <= 0) { // armas para pegar; as da piscina boiam
+    const q = R.piscina, boia = altura(R, k.x, k.z) < q.agua, y = boia ? q.agua + Math.sin(t * 2 + k.x) * .04 : 0; if (boia) { for (let n = 0; n < 10; n++) { const a = n * .6283; des('bola', sc(mv(I, k.x + Math.cos(a) * .5, y + .04, k.z + Math.sin(a) * .5), .36, .24, .36), 'liso', n % 2 ? '#ffffff' : '#ff5a5a') } } else { sombra(k.x, k.z, 1.1); des('cil', sc(mv(I, k.x, .02, k.z), 1.15, .03, 1.15), 'liso', escuro(T.luz, .75 + pulsa * .25), { brilho:.8 }) }
+    const M = rx(ry(mv(I, k.x, y + .5 + Math.sin(t * 2.4 + k.z) * .06, k.z), t * 1.1 + k.x), -.25), g = k.a === 3 ? 1.15 : 1.5; for (const l of ARMAS[k.a].dupla ? [-.13, .13] : [0]) arma(sc(mv(M, l * g, 0, -.2), g, g, g), ARMAS[k.a].dupla ? 0 : k.a, COR_ARMA[k.a], t);
+  }
 }
-function sombra(x, z, g){ gl.depthMask(false); des('placa', sc(rx(mv(I, x, .02, z), -Math.PI/2), g, g, 1), 'sombra', '#000000', { a:.38 }); gl.depthMask(true) }
+const COR_ARMA = ['#ffffff', '#38a8ff', '#ff8a2e', '#b45cff', '#ff5ab0'];
+// ---------- quintal com piscina ----------
+function fundoPiscina(P){
+  const anel = (x, z, X, Z, y, h, tx, rep) => { for (const s of [-1, 1]) { cubo(I, 0, y - h/2, s * (z + Z) / 2, X * 2, h, Z - z, tx, '#ffffff', { rep }); cubo(I, s * (x + X) / 2, y - h/2, 0, X - x, h, z * 2, tx, '#ffffff', { rep }) } }, L2 = LADO + .5;
+  anel(P.x, P.z, L2, L2, 0, 1, 'deque', .33); anel(P.x, P.z, P.x + .3, P.z + .3, .012, .05, 'liso', 0); // borda clara
+  for (let k = 0; k < 3; k++) { const a = P.degrau * k / 3, b = P.degrau * (k + 1) / 3; anel(P.x - b, P.z - b, P.x - a, P.z - a, -P.fundo * (k + 1) / 3, .5, 'azulejo', .8) } cubo(I, 0, -P.fundo - .25, 0, P.x * 2, .5, P.z * 2, 'azulejo', '#d8f2fa', { rep:.8 });
+}
+function agua(P, t){ // por cima de quem está dentro: meio transparente
+  gl.depthMask(false); for (const [y, a, s] of [[0, .5, 1], [.012, .2, -1]]) { const M = sc(rx(mv(I, 0, P.agua + y + Math.sin(t * 1.4) * .015, 0), -Math.PI/2), P.x * 2, P.z * 2, 1); des('placa', M, 'agua', s > 0 ? '#ffffff' : '#d8ffff', { rep:.16 + s * .02 + Math.sin(t * .5) * .002 * s, a, brilho:.35 }) } gl.depthMask(true);
+}
+function coqueiro(x, z, h, t){
+  let M = rz(mv(I, x, 3, z), Math.sin(x * 3) * .1); for (let k = 0; k < 4; k++) cubo(M, 0, (k + .5) * h/4, 0, .42 - k * .05, h/4, .42 - k * .05, 'liso', k % 2 ? '#9a7146' : '#87613a'); M = mv(M, 0, h, 0);
+  for (let k = 0; k < 7; k++) { const a = k * .8976 + x, v = Math.sin(t * 1.1 + k + x) * .05; const F = rx(ry(M, a), 1.15 + v); des('placa', sc(mv(F, 0, .95, 0), 1.1, 2, 1), 'folha', '#ffffff', { brilho:.25 }); des('placa', sc(mv(rx(mv(F, 0, 1.85, 0), .7), 0, .7, 0), .9, 1.5, 1), 'folha', '#d8f0c8', { brilho:.2 }) } for (let k = 0; k < 3; k++) des('bola', sc(mv(M, Math.cos(k * 2.1) * .28, -.15, Math.sin(k * 2.1) * .28), .32, .34, .32), 'liso', '#7a5230');
+}
+function enfeites(t){ for (const [x, z, h] of [[-9, 15.5, 3.4], [3, 16, 4.4], [15.5, 5, 3.6], [16, -8, 4.2], [9, -15.5, 3.4], [-3, -16, 4.4], [-15.5, -5, 3.6], [-16, 8, 4.2]]) coqueiro(x, z, h, t) }
+function moveis(b, t){
+  const ponta = Math.sign(b.z) || 1;
+  if (b.t === 'caixote') for (let y = 0; y < b.h - .1; y += 1.15) cubo(I, b.x, y + .575, b.z, b.w, 1.15, b.d, 'madeira');
+  else if (b.t === 'coluna') { des('cil', sc(mv(I, b.x, b.h/2, b.z), b.w * .78, b.h, b.d * .78), 'liso', '#f3e8d2'); cubo(I, b.x, .25, b.z, b.w, .5, b.d, 'azulejo', '#ffffff', { rep:.8 }); cubo(I, b.x, b.h - .2, b.z, b.w * 1.15, .4, b.d * 1.15, 'liso', '#c4693f'); cubo(I, b.x, 3.1, b.z, b.w * .86, .16, b.d * .86, 'liso', '#2f86b5') }
+  else if (b.t === 'canteiro') { cubo(I, b.x, .42, b.z, b.w, .84, b.d, 'azulejo', '#ffffff', { rep:.8 }); cubo(I, b.x, .85, b.z, b.w + .06, .08, b.d + .06, 'liso', '#f3e8d2'); for (let k = 0; k < 9; k++) { const x = b.x + (k - 4) * .44; des('bola', sc(mv(I, x, .95, b.z + (k % 2 - .5) * .2), .62, .46, .66), 'liso', k % 2 ? '#3f9a46' : '#57b257'); des('bola', sc(mv(I, x + .1, 1.13, b.z + (k % 3 - 1) * .2), .15, .13, .15), 'liso', ['#ff5a8a','#ffd23e','#ffffff'][k % 3], { brilho:.4 }) } }
+  else if (b.t === 'ilha') { des('cil', sc(mv(I, b.x, 0, b.z), b.w * 1.05, b.h * 2, b.d * 1.05), 'azulejo', '#ffffff'); des('cil', sc(mv(I, b.x, b.h, b.z), b.w * 1.15, .1, b.d * 1.15), 'liso', '#f3e8d2'); for (let k = 0; k < 8; k++) { const q = (t * .9 + k / 8) % 1, a = k * 2.4; des('bola', sc(mv(I, b.x + Math.cos(a) * q * .8, b.h + .1 + Math.sin(q * 3.14) * .8, b.z + Math.sin(a) * q * .8), .13, .16, .13), 'liso', '#c9f4ff', { brilho:.6, a:.8 }) } } // chafariz
+  else if (b.t === 'cabine') { cubo(I, b.x, 1.2, b.z, b.w, 2.4, b.d, 'listra', '#ffffff', { rep:.5 }); cubo(I, b.x, 2.5, b.z, b.w * 1.1, .22, b.d * 1.1, 'liso', '#c4693f'); const s = Math.sign(b.x); cubo(I, b.x - s * b.w/2, .95, b.z, .05, 1.8, .9, 'liso', '#2f86b5'); cubo(I, b.x - s * (b.w/2 + .03), .95, b.z + .3, .05, .1, .1, 'liso', '#ffd23e') }
+  else { // espreguiçadeira; uma em cada par tem guarda-sol
+    for (const x of [-.36, .36]) for (const z of [-.8, .8]) cubo(I, b.x + x, .15, b.z + z, .08, .3, .08, 'liso', '#8a5a2c'); cubo(I, b.x, .33, b.z, b.w, .1, b.d, 'liso', '#fff4e0'); cubo(I, b.x, .4, b.z - ponta * .2, b.w * .8, .06, b.d * .72, 'liso', Math.abs(b.x) > 4 ? '#ff7a59' : '#2fa8d8'); cubo(rx(mv(I, b.x, .52, b.z + ponta * .72), ponta * -.6), 0, 0, 0, b.w, .1, .66, 'liso', '#fff4e0');
+    if (Math.abs(b.x) > 4) { const x = b.x - Math.sign(b.x), z = b.z + ponta * .5; cubo(I, x, 1.3, z, .07, 2.6, .07, 'liso', '#f3e8d2'); for (let k = 0; k < 4; k++) des('cil', sc(mv(I, x, 2.4 + k * .13, z), 2.5 - k * .62, .14, 2.5 - k * .62), 'liso', k % 2 ? '#ffffff' : '#e2574c') }
+  }
+}
+function sombra(x, z, g, y = 0){ gl.depthMask(false); des('placa', sc(rx(mv(I, x, y + .02, z), -Math.PI/2), g, g, 1), 'sombra', '#000000', { a:.38 }); gl.depthMask(true) }
 // ---------- armas, viradas para +z, com o punho na origem ----------
 const ESCURO = '#4a5364', PRETO = '#232936', PRATA = '#c4ccd8';
 function arma(M, n, cor, t = 0, forca = 0){ // forca: 0 a 1, o quanto a arma está acesa (disparo)
@@ -108,9 +150,9 @@ function faca(M, cor){ const A = { brilho:1 }; cubo(M, 0, 0, .16, .05, .05, .62,
 const escuro = (c, q) => '#' + rgb(c).map(x => Math.round(x * q * 255).toString(16).padStart(2, '0')).join('');
 // ---------- jogador de armadura ----------
 const FARDA = ['#5d6c86', '#7d6c5a', '#5a7a64', '#7c5c70'];
-function soldado(p, i, t, cor, rival, cpu, v){
+function soldado(p, i, t, cor, rival, cpu, v, piso = 0){
   const morto = p.estado === 'caido', q = morto ? Math.min(1, p.t / .45) : 0, corre = Math.min(1, Math.hypot(p.vx, p.vz) / 4), w = p.anda * 2.6, b = p.baixo, av = !cpu && AVATARES[i], pele = av ? av.t.pele : !cpu && CARAS[i]?.pele ? '#' + CARAS[i].pele.match(/\d+/g).map(n => (+n).toString(16).padStart(2, '0')).join('') : cpu ? '#8b93a3' : '#d99a6c', farda = FARDA[i];
-  if (p.imune > 0 && !morto && Math.floor(t * 12) % 2) return; sombra(p.x, p.z, 1.3 + q);
+  if (p.imune > 0 && !morto && Math.floor(t * 12) % 2) return; sombra(p.x, p.z, 1.3 + q, piso);
   let M = ry(mv(I, p.x, p.y, p.z), p.yaw); if (morto) M = rx(mv(M, 0, .16 * q, -.2 * q), -1.5 * q * (1 + Math.sin(Math.min(1, p.t * 2.2) * 9) * .06 * (1 - Math.min(1, p.t))));
   const bal = Math.abs(Math.sin(w)) * .05 * corre, quad = .92 - b * .42 + bal;
   for (const s of [-1, 1]) { const a = Math.sin(w) * s * .75 * corre + b * -1.25 * (s > 0 ? 1 : .35), j = Math.max(0, -Math.cos(w) * s) * .9 * corre + b * (s > 0 ? 1.45 : 1.75); let C = rx(mv(M, s * .14, quad, 0), a - (morto ? s * .25 : 0)); cubo(C, 0, -.22, 0, .21, .48, .24, 'farda', farda, { rep:2.2 }); C = rx(mv(C, 0, -.44, 0), j); cubo(C, 0, -.2, 0, .18, .42, .2, 'farda', escuro(farda, .85), { rep:2.2 }); cubo(C, 0, -.06, .1, .17, .16, .06, 'liso', PRETO); cubo(C, 0, -.42, .05, .2, .13, .32, 'metal', '#4a5364') }
@@ -149,12 +191,13 @@ export function desenhar3D(m, vistas, larg, alt, mapa, t, cores, cpu, ef){
     if (morto) { const a = p.yaw + .5 + p.t * .25, d = 3.2; cam = camera(Math.max(-LADO + .3, Math.min(LADO - .3, p.x - Math.sin(a) * d)), 2.5, Math.max(-LADO + .3, Math.min(LADO - .3, p.z - Math.cos(a) * d)), a, -.42) } // vê a si mesmo caído
     else cam = camera(p.x, olho(p) + Math.abs(bal), p.z, p.yaw - p.mx * .35, p.my * .35 + p.coice * .012, (v.treme || 0) * Math.sin(t * 60) * .04 - (p.vx * -Math.cos(p.yaw) + p.vz * Math.sin(p.yaw)) * .004);
     v.VP = VP = mul(persp(fy, asp, .06, 160), cam); gl.uniformMatrix4fv(L.vp, false, VP); v.fy = fy; v.asp = asp;
-    cenario(mapa, m, t, ef.manchas); m.p.forEach((o, i) => { if (i !== v.quem || morto) soldado(o, i, t, cores[i], cores[v.quem], cpu[i], m.fim === i) });
+    cenario(mapa, m, t, ef.manchas); m.p.forEach((o, i) => { if (i !== v.quem || morto) soldado(o, i, t, cores[i], cores[v.quem], cpu[i], m.fim === i, altura(m.R, o.x, o.z)) });
     for (const b of m.balas) {
       const cor = cores[b.dono]; if (ARMAS[b.arma].raio) { const r = .34 + Math.sin(t * 30) * .05; des('bola', sc(mv(I, b.x, b.y, b.z), r * .6, r * .6, r * .6), 'liso', '#ffffff', { brilho:1 }); for (let k = 0; k < 3; k++) { const a = t * 12 + k * 2.09; des('bola', sc(mv(I, b.x + Math.cos(a) * r * .8, b.y + Math.sin(a * 1.3) * r * .6, b.z + Math.sin(a) * r * .8), .13, .13, .13), 'liso', cor, { brilho:1 }) } continue }
       const h = Math.hypot(b.vx, b.vz), M = rx(ry(mv(I, b.x, b.y, b.z), Math.atan2(b.vx, b.vz)), -Math.atan2(b.vy, h)), l = [.8, .65, .4, .4, .6][b.arma]; cubo(M, 0, 0, 0, .1, .1, l, 'liso', cor, { brilho:1 }); cubo(M, 0, 0, .04, .05, .05, l, 'liso', '#ffffff', { brilho:1 })
     }
     for (const c of ef.cacos) if (Math.hypot(c.x - p.x, c.z - p.z) > 1.7 || morto) des('cubo', sc(ry(mv(I, c.x, c.y, c.z), c.a), c.g, c.g, c.g), 'liso', c.cor, { brilho:1 });
+    if (m.R.piscina) agua(m.R.piscina, t);
     if (!morto) { // a própria arma, por cima de tudo
       gl.clear(gl.DEPTH_BUFFER_BIT); VP = persp(1, asp, .02, 20); gl.uniformMatrix4fv(L.vp, false, VP); gl.uniform1f(L.longe, 1e6); const cor = cores[v.quem], fc = p.faca > 0 ? Math.sin((.5 - p.faca) / .5 * 3.14) : 0, R = p.rec > 0 ? Math.sin(Math.min(1, (ARMAS[p.arma].rec - p.rec) * 4, p.rec * 4) * 1.57) : Math.max(0, p.espera > .3 && ARMAS[p.arma].cad < .3 ? .6 : 0);
       const manga = FARDA[v.quem], dupla = ARMAS[p.arma].dupla && !fc;

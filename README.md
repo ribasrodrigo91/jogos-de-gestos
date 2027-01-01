@@ -6,7 +6,7 @@ Seis joguinhos para duas pessoas, controlados pela câmera, direto no navegador.
 - **Munch Time** (`comilanca.html`): coma o que faz bem, escape da pimenta e do que não é comida.
 - **Crazy Fight** (`luta.html`): luta de fliperama sem violência, com onze golpes. O personagem nasce da foto e dá para mudar cabelo, músculos, pele, roupa e enfeite.
 - **Crazy Bikes** (`moto.html`): corrida em que se dirige inclinando o corpo, com socos e correntadas de desenho animado. Na capa, dá para escolher o trânsito e a dificuldade.
-- **Crazy Shootout** (`tiro.html`): tiroteio 3D futurista com armas de energia. Mão aberta mira, mão fechada dispara; chegar perto ou longe da câmera anda; o cotovelo direito dá martelada e o esquerdo troca de arma. A arma dupla usa as duas mãos. Um robô ensina cada gesto antes de começar. Também dá para jogar **a distância, até 4 pessoas**.
+- **Crazy Shootout** (`tiro.html`): tiroteio 3D futurista com armas de energia. Mão aberta mira, mão fechada dispara; chegar perto ou longe da câmera anda; o cotovelo direito dá martelada e o esquerdo troca de arma. A arma dupla usa as duas mãos. Um robô ensina cada gesto antes de começar. São três mapas, escolhidos no botão **Map** (na capa ou na sala); no **Pool party**, um quintal com piscina, todos nascem com a pistola e pegam as outras armas pelo chão. Também dá para jogar **a distância, até 4 pessoas**.
 - **Bubble Pop** (`bolhas.html`): estoure as bolhas com as mãos.
 
 A Luta, a Moto e o Tiroteio têm modo para uma pessoa, contra a máquina.
